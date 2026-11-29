@@ -1589,7 +1589,9 @@ This repository uses semantic-release with Conventional Commits to create GitHub
 - `dev` branch creates beta GitHub prereleases such as `2.6.0-beta.1`.
 - `main` branch creates official stable GitHub releases such as `2.6.0`.
 
-Release notes and `CHANGELOG.md` are generated from Conventional Commit messages. Version numbers are synchronized across `skill.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `cli/package.json`, and `cli/package-lock.json` during release preparation.
+Release notes and `CHANGELOG.md` are generated from Conventional Commit messages. To prepare all five version manifests locally, run `node scripts/sync-release-version.mjs <version>` from the repository root. The updater validates the requested version and all five manifests before staging any changes, and restores files already replaced if a later replacement fails. It selects the single marketplace entry whose name matches `.claude-plugin/plugin.json`.
+
+After a GitHub release, the manifest bump workflow runs the same updater with `--skill-only <version>` for `skill.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`. Semantic-release's npm step manages `cli/package.json` and `cli/package-lock.json` for publication.
 
 Use these commit types for correct version bumps:
 

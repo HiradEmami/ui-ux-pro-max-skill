@@ -212,14 +212,34 @@ binary files stay excluded.
 
 [JPEG regression](../../../cli/tests/e2e/catalog-media-sync.spec.ts)
 
+## P2-C02 release manifest updates
+
+The updater validates each required manifest and its release fields before
+staging replacements. It selects exactly one marketplace entry by the name
+declared in `.claude-plugin/plugin.json`. Only the selected version values
+change. A checkout lock serializes updater writes. If a replacement fails,
+the updater restores files it already replaced in reverse order and retains
+the original backup if restoration itself fails.
+
+- All 14 focused Node tests passed, along with the frozen release and assets
+  pipeline test. The tests cover malformed and missing input, duplicate
+  version properties, missing and ambiguous marketplace matches, formatting,
+  a held lock, and byte-for-byte restoration after an injected failure.
+- With the real manifests in disposable copies, the five successful outputs
+  matched the previous updater byte-for-byte. The `--skill-only` command
+  used by the GitHub release workflow updated just the three skill and
+  plugin manifests. The workflow's publish-event trigger was outside local
+  verification. Semantic-release still manages npm publication.
+
+[Release updater regression](../../../scripts/tests/sync-release-version.test.mjs)
+
 ## Open behavior-changing proposals
 
-Twelve proposals remain. The Phase 2 audit records evidence and acceptance
+Eleven proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C02 | Validate and stage version updates across manifests with rollback and explicit marketplace entry selection. |
 | P2-C03 | Use the collection locale for case-insensitive matching, including Turkish dotted and dotless I. |
 | P2-C04 | Return nonzero when the CIP renderer produces no required output. |
 | P2-C05 | Base the gallery theme toggle on the resolved system or explicit theme. |

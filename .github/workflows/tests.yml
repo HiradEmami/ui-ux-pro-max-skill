@@ -24,11 +24,14 @@ on:
       - 'scripts/refresh-google-fonts.py'
       - 'scripts/refresh-icon-catalog.py'
       - 'scripts/relevance_metrics.py'
+      - 'scripts/sync-release-version.mjs'
+      - 'scripts/tests/sync-release-version.test.mjs'
       - 'scripts/validate-agent-guide.py'
       - 'src/ui-ux-pro-max/data/**'
       - 'src/ui-ux-pro-max/scripts/**'
       - 'src/ui-ux-pro-max/templates/**'
       - '.github/workflows/tests.yml'
+      - '.github/workflows/bump-versions.yml'
       - '.github/workflows/refresh-catalogs.yml'
   push:
     branches: [main]
@@ -49,6 +52,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Test release manifest updates
+        run: node --test scripts/tests/sync-release-version.test.mjs
 
       - name: Install pytest
         run: pip install pytest
