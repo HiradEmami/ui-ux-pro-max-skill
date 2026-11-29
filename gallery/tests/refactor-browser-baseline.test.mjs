@@ -15,6 +15,51 @@ async function launchBrowser() {
   return chromium.launch({ executablePath: process.env.UIPRO_BASELINE_BROWSER });
 }
 
+async function assertThemeToggle(browser, origin) {
+  for (const [system, saved] of [['light'], ['dark'], ['light', 'dark'], ['dark', 'light']]) {
+    const initial = saved ?? system;
+    const next = initial === 'dark' ? 'light' : 'dark';
+    const context = await browser.newContext({ colorScheme: system });
+    try {
+      if (saved) await context.addInitScript((preference) => {
+        if (localStorage.getItem('theme') === null) localStorage.setItem('theme', preference);
+      }, saved);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error' && /hydrat|server HTML|did not match/i.test(message.text())) errors.push(message.text());
+      });
+      const label = (theme) => `Switch to ${theme} mode`;
+      const state = () => page.evaluate(() => ({
+        dark: document.documentElement.classList.contains('dark'),
+        saved: localStorage.getItem('theme'),
+      }));
+
+      await page.goto(origin);
+      // Wait for hydration through either button so a wrong initial action fails immediately.
+      await page.getByRole('button', { name: /^Switch to (light|dark) mode$/ }).waitFor();
+      const action = page.getByRole('button', { name: label(next) });
+      assert.equal(await action.count(), 1, `Wrong action for system ${system}, saved ${saved ?? 'none'}`);
+      assert.deepEqual(await state(), { dark: initial === 'dark', saved: saved ?? null });
+      const iconBefore = await action.locator('svg path').getAttribute('d');
+      await action.click();
+      const reverseAction = page.getByRole('button', { name: label(initial) });
+      await reverseAction.waitFor();
+      await page.waitForFunction((theme) => document.documentElement.classList.contains(theme), next);
+      assert.notEqual(await reverseAction.locator('svg path').getAttribute('d'), iconBefore);
+      assert.deepEqual(await state(), { dark: next === 'dark', saved: next });
+
+      await page.reload();
+      await reverseAction.waitFor();
+      assert.deepEqual(await state(), { dark: next === 'dark', saved: next });
+      assert.deepEqual(errors, [], `Hydration errors for system ${system}, saved ${saved ?? 'none'}`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 test('gallery preserves the catalog and keyboard workflow in Chromium', { timeout: 70_000 }, async () => {
   const root = process.env.UIPRO_REFACTOR_GALLERY_ROOT;
   assert.ok(root, 'Set UIPRO_REFACTOR_GALLERY_ROOT to the isolated gallery package with installed dependencies.');
@@ -46,7 +91,9 @@ test('gallery preserves the catalog and keyboard workflow in Chromium', { timeou
     assert.equal(loaded?.status, 200, startupOutput);
     const ssr = await loaded.text();
     assert.match(ssr, /Style Gallery/);
+    assert.doesNotMatch(ssr, /<button[^>]+aria-label="Switch to (?:light|dark) mode"/);
     browser = await launchBrowser();
+    await assertThemeToggle(browser, origin);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

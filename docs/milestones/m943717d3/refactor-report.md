@@ -273,14 +273,22 @@ an existing presentation intact.
 
 [CIP pipeline regression](../../../src/ui-ux-pro-max/scripts/tests/test_refactor_pipeline_baseline.py)
 
+## P2-C05 gallery theme toggle
+
+The toggle uses the resolved theme for its action, label, and icon. It
+renders a placeholder until hydration and theme resolution are complete.
+The Edge regression reproduced the original first-click failure on fresh
+system dark. The corrected component passed fresh system light and dark,
+saved light and dark with opposing system settings, persistence after reload,
+and hydration checks. Both browser tests and all 15 gallery unit tests passed.
+
 ## Open behavior-changing proposals
 
-Nine proposals remain. The Phase 2 audit records evidence and acceptance
+Eight proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C05 | Base the gallery theme toggle on the resolved system or explicit theme. |
 | P2-C06 | Make the stack design audit use actual keyboard reachability and accessible names. |
 | P2-C07 | Report clipboard failures accessibly and handle overlapping copy feedback. |
 | P2-C08 | Decide how search handles conflicting CLI modes and unknown Python API domains. |
