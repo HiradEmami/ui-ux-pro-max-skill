@@ -15,6 +15,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf-8'));
 
+function validateAIType(ai: AIType | undefined): AIType | undefined {
+  if (ai && !AI_TYPES.includes(ai)) {
+    console.error(`Invalid AI type: ${ai}`);
+    console.error(`Valid types: ${AI_TYPES.join(', ')}`);
+    process.exit(1);
+  }
+  return ai;
+}
+
 const program = new Command();
 
 program
@@ -32,13 +41,8 @@ program
   .option('-t, --token <token>', 'GitHub Personal Access Token for higher API rate limits')
   .option('--dry-run', 'Preview install actions without writing files')
   .action(async (options) => {
-    if (options.ai && !AI_TYPES.includes(options.ai)) {
-      console.error(`Invalid AI type: ${options.ai}`);
-      console.error(`Valid types: ${AI_TYPES.join(', ')}`);
-      process.exit(1);
-    }
     await initCommand({
-      ai: options.ai as AIType | undefined,
+      ai: validateAIType(options.ai),
       force: options.force,
       offline: options.offline,
       global: options.global,
@@ -60,13 +64,8 @@ program
   .option('-g, --global', 'Update global installation in home directory (~/)')
   .option('-t, --token <token>', 'GitHub Personal Access Token for higher API rate limits')
   .action(async (options) => {
-    if (options.ai && !AI_TYPES.includes(options.ai)) {
-      console.error(`Invalid AI type: ${options.ai}`);
-      console.error(`Valid types: ${AI_TYPES.join(', ')}`);
-      process.exit(1);
-    }
     await updateCommand({
-      ai: options.ai as AIType | undefined,
+      ai: validateAIType(options.ai),
       global: options.global,
       token: options.token,
     });
@@ -78,13 +77,8 @@ program
   .option('-a, --ai <type>', `AI assistant type (${AI_TYPES.join(', ')})`)
   .option('-g, --global', 'Uninstall from home directory (~/) instead of current project')
   .action(async (options) => {
-    if (options.ai && !AI_TYPES.includes(options.ai)) {
-      console.error(`Invalid AI type: ${options.ai}`);
-      console.error(`Valid types: ${AI_TYPES.join(', ')}`);
-      process.exit(1);
-    }
     await uninstallCommand({
-      ai: options.ai as AIType | undefined,
+      ai: validateAIType(options.ai),
       global: options.global,
     });
   });

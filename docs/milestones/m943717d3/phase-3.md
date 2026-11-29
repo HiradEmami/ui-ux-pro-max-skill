@@ -37,3 +37,7 @@ Completed. The all-platform loops pass the config they already loaded into priva
 ## P2-P09
 
 Completed. The existing Tests job now covers gallery and static preview browser behavior and the stack setup/audit contract. Relevant PR paths are included. The hosted steps reuse the existing locked Playwright installation and Chromium. Representative trigger assertions and all three local browser/setup checks passed using the existing Windows runner and Edge. The hosted Ubuntu workflow remains unrun.
+
+## P2-P10
+
+Completed. Init, update, and uninstall now share the same optional AI validation. The Phase 2 row named platforms in error. The compiled installer passed its original expected CLI and filesystem contract, including invalid selectors on all three commands, accepted arguments, help and command behavior.
