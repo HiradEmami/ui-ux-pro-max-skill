@@ -8,10 +8,17 @@ on:
       - '.claude/skills/**'
       - 'cli/assets/skills/**'
       - 'cli/assets/templates/**'
+      - 'cli/scripts/**'
       - 'cli/src/**'
       - 'cli/tests/**'
       - 'cli/package.json'
+      - 'cli/package-lock.json'
+      - 'cli/bun.lock'
+      - 'cli/playwright.config.ts'
+      - 'cli/tsconfig.json'
       - 'gallery/**'
+      - 'preview/**'
+      - 'stack/**'
       - 'scripts/evaluate-relevance.py'
       - 'scripts/generate-catalog-summary.py'
       - 'scripts/refresh-google-fonts.py'
@@ -71,6 +78,18 @@ jobs:
         run: |
           npm test
           npm run build
+
+      - name: Test gallery and static preview browser behavior
+        env:
+          UIPRO_REFACTOR_GALLERY_ROOT: ${{ github.workspace }}/gallery
+        run: node --test gallery/tests/refactor-browser-baseline.test.mjs
+
+      - name: Test stack setup and design audit behavior
+        env:
+          UIPRO_REFACTOR_STACK_ROOT: ${{ github.workspace }}/stack
+        run: |
+          ln -s ../cli/node_modules stack/node_modules
+          node --test stack/tests/refactor-stack-baseline.test.mjs
 
       - name: Upload Playwright report
         if: always()

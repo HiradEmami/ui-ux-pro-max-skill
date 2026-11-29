@@ -33,3 +33,7 @@ Completed. Reads still use current file bytes, and each generator receives detac
 ## P2-P08
 
 Completed. The all-platform loops pass the config they already loaded into private plan/install helpers. Public helpers still load their own config, and deduplication and fallback order are preserved. Before/after all-platform CLI output and fixture file digests matched with a missing config, legacy cleanup, skip, and force planning. Compiled installer and dry-run specs passed against the current bundled inputs.
+
+## P2-P09
+
+Completed. The existing Tests job now covers gallery and static preview browser behavior and the stack setup/audit contract. Relevant PR paths are included. The hosted steps reuse the existing locked Playwright installation and Chromium. Representative trigger assertions and all three local browser/setup checks passed using the existing Windows runner and Edge. The hosted Ubuntu workflow remains unrun.
