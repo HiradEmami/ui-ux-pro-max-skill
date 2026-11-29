@@ -636,10 +636,16 @@ def _domain_keywords():
     return _DOMAIN_KEYWORDS
 
 
-def _contains_phrase(text, phrase):
+@lru_cache(maxsize=1024)
+def _phrase_pattern(phrase):
     if re.search(r"\w", phrase):
-        return bool(re.search(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)', text))
-    return phrase in text
+        return re.compile(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)')
+    return None
+
+
+def _contains_phrase(text, phrase):
+    pattern = _phrase_pattern(phrase)
+    return phrase in text if pattern is None else bool(pattern.search(text))
 
 
 def _rewrite_query_for_domain(query, domain, index):

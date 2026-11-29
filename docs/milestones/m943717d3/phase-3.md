@@ -9,3 +9,7 @@ Completed. Bounded reuse applies to pure identity tokens while every lookup read
 ## P2-P02
 
 Completed. The dashboard reuses the existing field walker and scans image-source paths once. The paginated API remains available as captured. Field, shared override, and dashboard tests passed. A 650-node mixed fixture returned the same 500 fields in the same order with one image-source scan, and the frozen dashboard case matched exactly. Candidate asset sync and the compiled installer copy contract passed.
+
+## P2-P03
+
+Completed. Reuses bounded compiled patterns by exact phrase. Literal punctuation, Unicode boundaries, ordering, and frozen rankings held. The focused tokenizer, routing and search suites and the live mirror check passed. Seven alternating microbenchmark samples each exercised 45 warm routings. before: median=120.65ms, range=112.87..188.66ms. after: median=23.51ms, range=19.79..27.69ms.
