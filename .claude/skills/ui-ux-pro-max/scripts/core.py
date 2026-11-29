@@ -342,14 +342,14 @@ class BM25:
         return [w for w in text.split() if len(w) >= 2 and w not in _STOPWORDS]
 
     def fit(self, documents):
-        """Build BM25 index from documents"""
+        """Rebuild the BM25 index from the supplied documents."""
         self.corpus = [self.tokenize(doc) for doc in documents]
         self.N = len(self.corpus)
-        if self.N == 0:
-            return
         self.doc_lengths = [len(doc) for doc in self.corpus]
-        self.avgdl = sum(self.doc_lengths) / self.N or 1.0
+        self.avgdl = (sum(self.doc_lengths) / self.N or 1.0) if self.N else 0
 
+        self.idf.clear()
+        self.doc_freqs.clear()
         self._term_freqs = []
         for doc in self.corpus:
             tf = defaultdict(int)

@@ -69,6 +69,26 @@ class TestBm25CoreBehavior(unittest.TestCase):
         self.assertEqual(bm25.score("anything"), [])
         self.assertEqual(bm25.vocabulary(), [])
 
+    def test_refits_match_fresh_index_state_and_scores(self):
+        reused = BM25(k1=1.2, b=0.5)
+        corpora = (
+            ("alpha alpha", "alpha shared", "alpha"),
+            ("beta shared", "shared shared"),
+            ("beta shared", "shared shared"),
+            (),
+            ("the", "and"),
+            ("alpha", "beta beta"),
+        )
+        for documents in corpora:
+            with self.subTest(documents=documents):
+                fresh = BM25(k1=1.2, b=0.5)
+                reused.fit(documents)
+                fresh.fit(documents)
+                self.assertEqual(vars(reused), vars(fresh))
+                self.assertEqual(reused.vocabulary(), fresh.vocabulary())
+                for query in ("alpha", "beta", "alpha shared", "missing"):
+                    self.assertEqual(reused.score(query), fresh.score(query))
+
     def test_bm25_cache_rebuilds_after_file_mtime_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "search.csv"

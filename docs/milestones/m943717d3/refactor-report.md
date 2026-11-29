@@ -308,14 +308,21 @@ existing compatibility warning. All 61 focused tests passed, including the
 frozen search suite, valid modes, and RTL filtering. Asset sync passed on the
 isolated C08 checkout.
 
+## P2-C09 BM25 refits
+
+Refitting resets document lengths, term counts, frequencies, and inverse
+document frequencies. Seven focused tests passed, including frozen search
+behavior. Reused indexes matched a fresh index's state and scores after
+overlapping, repeated, empty, stop-word-only, and repopulated corpora.
+Asset sync passed on the isolated C09 checkout.
+
 ## Open behavior-changing proposals
 
-Five proposals remain. The Phase 2 audit records evidence and acceptance
+Four proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C09 | Reset all BM25 state on refit so a reused instance matches a fresh one. |
 | P2-C10 | Make icon CLI discovery usable offline without the optional Google SDK. |
 | P2-C11 | Decide whether to exclude tests from the published and installed payload. |
 | P2-C12 | Confirm consumers before deleting the coverage DB or companion JSON. |
