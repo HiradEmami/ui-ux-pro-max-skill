@@ -1,0 +1,249 @@
+{
+  "help": {
+    "exit": 0,
+    "stdout": [
+      "Usage: uipro [options] [command]",
+      "CLI to install UI/UX Pro Max skill for AI coding assistants",
+      "Options:",
+      "  -V, --version        output the version number",
+      "  -h, --help           display help for command",
+      "Commands:",
+      "  init [options]       Install UI/UX Pro Max skill to current project",
+      "  versions [options]   List available versions",
+      "  update [options]     Update UI/UX Pro Max to latest version",
+      "  uninstall [options]  Remove UI/UX Pro Max skill from current project or",
+      "                       globally",
+      "  help [command]       display help for command"
+    ],
+    "stderr": []
+  },
+  "version": {
+    "exit": 0,
+    "stdout": [
+      "2.5.0"
+    ],
+    "stderr": []
+  },
+  "invalid": {
+    "init": {
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Invalid AI type: baseline-missing",
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+      ]
+    },
+    "update": {
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Invalid AI type: baseline-missing",
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+      ]
+    },
+    "uninstall": {
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Invalid AI type: baseline-missing",
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+      ]
+    }
+  },
+  "unknown": {
+    "exit": 1,
+    "stdout": [],
+    "stderr": [
+      "error: unknown command 'baseline-missing'"
+    ]
+  },
+  "dryRun": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Installer",
+      "info Installing for: Amazon Q Developer (.amazonq/rules/)",
+      "info Planned install actions (nothing will be written):",
+      "  · Would write: <PROJECT>/.amazonq/rules/ui-ux-pro-max.md",
+      "  · Would copy data + scripts: <PROJECT>/.amazonq/skills/ui-ux-pro-max",
+      "  · Would copy 6 sub-skills (banner-design, brand, design, design-system, slides, ui-styling): <PROJECT>/.amazonq/skills",
+      "success Dry run complete — no files were written."
+    ],
+    "stderr": []
+  },
+  "dryRunFiles": {
+    "count": 1,
+    "hash": "f0b278dcefc97307d46e29366a1a08be6ebe7e12676869db68ca5d09586e3529",
+    "roots": [
+      "keep.txt"
+    ]
+  },
+  "init": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Installer",
+      "info Installing for: Amazon Q Developer (.amazonq/rules/)",
+      "info Installed folders:",
+      "  + .amazonq",
+      "success UI/UX Pro Max installed successfully!",
+      "Next steps:",
+      "  1. Restart your AI coding assistant",
+      "  2. Try: \"Build a landing page for a SaaS product\""
+    ],
+    "stderr": [
+      "Installing files...",
+      "Generated from templates!"
+    ]
+  },
+  "installed": {
+    "count": 363,
+    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "roots": [
+      ".amazonq",
+      "keep.txt"
+    ]
+  },
+  "skip": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Installer",
+      "info Installing for: Amazon Q Developer (.amazonq/rules/)",
+      "info Planned install actions (nothing will be written):",
+      "  · Would skip (exists, use --force): <PROJECT>/.amazonq/rules/ui-ux-pro-max.md",
+      "success Dry run complete — no files were written."
+    ],
+    "stderr": []
+  },
+  "previousSkill": "Older installed skill\n",
+  "update": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Updater",
+      "info Refreshing installed skill files from this CLI package...",
+      "UI/UX Pro Max Installer",
+      "info Installing for: Amazon Q Developer (.amazonq/rules/)",
+      "info Installed folders:",
+      "  + .amazonq",
+      "success UI/UX Pro Max installed successfully!",
+      "Next steps:",
+      "  1. Restart your AI coding assistant",
+      "  2. Try: \"Build a landing page for a SaaS product\""
+    ],
+    "stderr": [
+      "Checking for updates...",
+      "Latest version: v2.5.0",
+      "Installing files...",
+      "Generated from templates!"
+    ]
+  },
+  "updated": {
+    "count": 363,
+    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "roots": [
+      ".amazonq",
+      "keep.txt"
+    ]
+  },
+  "uninstallCancelled": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Uninstaller",
+      "warn Uninstall cancelled"
+    ],
+    "stderr": []
+  },
+  "cancelledFiles": {
+    "count": 363,
+    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "roots": [
+      ".amazonq",
+      "keep.txt"
+    ]
+  },
+  "uninstall": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Uninstaller",
+      "info Removed:",
+      "  - .amazonq/rules/ui-ux-pro-max.md",
+      "  - .amazonq/skills/ui-ux-pro-max",
+      "  - .amazonq/skills/banner-design",
+      "  - .amazonq/skills/brand",
+      "  - .amazonq/skills/design",
+      "  - .amazonq/skills/design-system",
+      "  - .amazonq/skills/slides",
+      "  - .amazonq/skills/ui-styling",
+      "success UI/UX Pro Max uninstalled successfully!"
+    ],
+    "stderr": [
+      "Removing skill files...",
+      "Skill files removed!"
+    ]
+  },
+  "removed": {
+    "count": 1,
+    "hash": "f0b278dcefc97307d46e29366a1a08be6ebe7e12676869db68ca5d09586e3529",
+    "roots": [
+      "keep.txt"
+    ]
+  },
+  "versions": {
+    "exit": 0,
+    "stdout": [
+      "Available versions:",
+      "  * v9.1.0 (<DATE>) [latest]",
+      "    v8.2.0 (<DATE>)",
+      "Update the CLI package first, then run: uipro init --ai <platform>"
+    ],
+    "stderr": [
+      "Fetching available versions...",
+      "Found 2 version(s)"
+    ]
+  },
+  "emptyVersions": {
+    "exit": 0,
+    "stdout": [],
+    "stderr": [
+      "Fetching available versions...",
+      "No releases found"
+    ]
+  },
+  "rateLimit": {
+    "exit": 1,
+    "stdout": [
+      "error GitHub API rate limit exceeded (429 Too Many Requests).",
+      "To increase your GitHub API rate limit, set the UI_PRO_MAX_GITHUB_TOKEN environment variable",
+      "to a GitHub Personal Access Token (no scopes needed for public repos).",
+      "Create one at: https://github.com/settings/tokens",
+      "Example: UI_PRO_MAX_GITHUB_TOKEN=ghp_xxx uipro init",
+      "Or pass it directly: uipro init --token ghp_xxx"
+    ],
+    "stderr": [
+      "Fetching available versions...",
+      "Failed to fetch versions"
+    ]
+  },
+  "unpackedUpdate": {
+    "exit": 0,
+    "stdout": [
+      "UI/UX Pro Max Updater",
+      "warn Installed CLI is 2.5.0; latest release is preview.",
+      "info Update the CLI package: npm install -g ui-ux-pro-max-cli@preview",
+      "info Then rerun: uipro init --ai amazonq --force"
+    ],
+    "stderr": [
+      "Checking for updates...",
+      "Latest version: preview"
+    ]
+  },
+  "updateFailure": {
+    "exit": 1,
+    "stdout": [
+      "UI/UX Pro Max Updater",
+      "error Failed to fetch latest release: 503 Unavailable"
+    ],
+    "stderr": [
+      "Checking for updates...",
+      "Update check failed"
+    ]
+  }
+}

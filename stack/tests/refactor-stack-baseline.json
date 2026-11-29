@@ -1,0 +1,132 @@
+{
+  "setupCases": {
+    "success": {
+      "exit": 0,
+      "stdout": [
+        "==> Installing audit dependencies (Playwright)…",
+        "npm <install>",
+        "==> Installing the Chromium browser for Playwright…",
+        "npx <playwright> <install> <chromium>",
+        "==> Installing the ui-ux-pro-max skill (knowledge layer)…",
+        "npx <--yes> <ui-ux-pro-max-cli> <init> <--ai> <claude>",
+        "==> CLI setup done.",
+        "",
+        "Two steps to finish inside Claude Code (plugins install from the app):",
+        "  1. Enable plugins, then run:",
+        "       /plugin install frontend-design@anthropics/claude-code",
+        "  2. Start Claude Code in this folder — .mcp.json (Playwright + Chrome DevTools + shadcn)",
+        "     and CLAUDE.md load automatically. Approve the MCP servers when prompted.",
+        "",
+        "Optional add-ons: see docs/SETUP.md (Figma Dev Mode MCP, 21st.dev Magic MCP)."
+      ],
+      "stderr": ""
+    },
+    "optional_failure": {
+      "exit": 0,
+      "stdout": [
+        "==> Installing audit dependencies (Playwright)…",
+        "npm <install>",
+        "==> Installing the Chromium browser for Playwright…",
+        "npx <playwright> <install> <chromium>",
+        "  (Chromium already present or managed by the environment — continuing.)",
+        "==> Installing the ui-ux-pro-max skill (knowledge layer)…",
+        "npx <--yes> <ui-ux-pro-max-cli> <init> <--ai> <claude>",
+        "  Could not auto-install ui-ux-pro-max-cli. Install it later with:",
+        "    npx ui-ux-pro-max-cli init --ai claude",
+        "==> CLI setup done.",
+        "",
+        "Two steps to finish inside Claude Code (plugins install from the app):",
+        "  1. Enable plugins, then run:",
+        "       /plugin install frontend-design@anthropics/claude-code",
+        "  2. Start Claude Code in this folder — .mcp.json (Playwright + Chrome DevTools + shadcn)",
+        "     and CLAUDE.md load automatically. Approve the MCP servers when prompted.",
+        "",
+        "Optional add-ons: see docs/SETUP.md (Figma Dev Mode MCP, 21st.dev Magic MCP)."
+      ],
+      "stderr": ""
+    },
+    "required_failure": {
+      "exit": 9,
+      "stdout": [
+        "==> Installing audit dependencies (Playwright)…",
+        "npm <install>"
+      ],
+      "stderr": ""
+    }
+  },
+  "audit": {
+    "missingInput": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Provide --url <http…> or --file <path>\n"
+    },
+    "url": {
+      "exit": 0,
+      "mode": "http:",
+      "findings": [],
+      "consoleErrors": [],
+      "images": [
+        "desktop-1440.png",
+        "laptop-1024.png",
+        "mobile-360.png",
+        "mobile-390.png",
+        "tablet-768.png",
+        "wide-1920.png"
+      ]
+    },
+    "file": {
+      "exit": 2,
+      "mode": "file:",
+      "findings": [
+        {
+          "severity": "high",
+          "check": "viewport-meta",
+          "message": "Missing <meta name=\"viewport\"> — mobile rendering will break.",
+          "viewports": [
+            "mobile-360",
+            "mobile-390",
+            "tablet-768",
+            "laptop-1024",
+            "desktop-1440",
+            "wide-1920"
+          ]
+        },
+        {
+          "severity": "medium",
+          "check": "headings",
+          "message": "No <h1> on the page.",
+          "viewports": [
+            "mobile-360",
+            "mobile-390",
+            "tablet-768",
+            "laptop-1024",
+            "desktop-1440",
+            "wide-1920"
+          ]
+        },
+        {
+          "severity": "medium",
+          "check": "html-lang",
+          "message": "Missing lang attribute on <html>.",
+          "viewports": [
+            "mobile-360",
+            "mobile-390",
+            "tablet-768",
+            "laptop-1024",
+            "desktop-1440",
+            "wide-1920"
+          ]
+        }
+      ],
+      "consoleErrors": [],
+      "images": [
+        "desktop-1440.png",
+        "laptop-1024.png",
+        "mobile-360.png",
+        "mobile-390.png",
+        "tablet-768.png",
+        "wide-1920.png"
+      ]
+    }
+  }
+}

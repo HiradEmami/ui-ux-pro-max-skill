@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Exercise the compiled public command. Confine every write to the project
+// fixture and make any unexpected outbound request fail the test.
+export async function collectCliBaseline(packagePath, project) {
+  await mkdir(project, { recursive: true });
+  const bin = join(packagePath, 'dist', 'index.js');
+  const preload = join(packagePath, 'baseline-preload.mjs');
+  await writeFile(preload, `
+import prompts from 'prompts';
+
+const mode = process.env.UIPRO_BASELINE_FIXTURE;
+const version = process.env.UIPRO_BASELINE_VERSION;
+if (mode === 'remove' || mode === 'cancel') prompts.inject([mode === 'remove']);
+
+globalThis.fetch = async (input) => {
+  const url = new URL(input);
+  const base = 'https://api.github.com/repos/nextlevelbuilder/ui-ux-pro-max-skill/releases';
+  if (url.href === base) {
+    if (mode === 'empty') return Response.json([]);
+    if (mode === 'rate-limit') return new Response('', { status: 429 });
+    if (mode === 'versions') return Response.json([
+      { tag_name: 'v9.1.0', published_at: '2026-01-01T00:00:00Z' },
+      { tag_name: 'v8.2.0', published_at: '2025-12-30T00:00:00Z' },
+    ]);
+  }
+  if (url.href === base + '/latest') {
+    if (mode === 'current') return Response.json({ tag_name: 'v' + version });
+    if (mode === 'unpackaged') return Response.json({ tag_name: 'preview' });
+    if (mode === 'update-error') return new Response('', { status: 503, statusText: 'Unavailable' });
+  }
+  throw new Error('Unexpected network request in baseline test');
+};
+`);
+  const { version } = JSON.parse(await readFile(join(packagePath, 'package.json'), 'utf8'));
+  const normalize = (value) => value.replaceAll('\r\n', '\n').replaceAll('\\', '/')
+    .replaceAll(project.replaceAll('\\', '/'), '<PROJECT>')
+    .replace(/(v9\.1\.0|v8\.2\.0) \([^)]+\)/g, '$1 (<DATE>)')
+    .split('\n')
+    .map((line) => line.trimEnd().replace(/^[-✔✖⚠√×‼ℹ𝑖i]\s+(?=[A-Z])/, ''))
+    .filter((line) => line.trim());
+  const run = (mode, ...args) => {
+    const env = { ...process.env, CI: 'true', NO_COLOR: '1', TZ: 'UTC',
+      UIPRO_BASELINE_FIXTURE: mode, UIPRO_BASELINE_VERSION: version };
+    // Real credentials are irrelevant to controlled response fixtures.
+    for (const key of ['GITHUB_TOKEN', 'UI_PRO_MAX_GITHUB_TOKEN', 'FORCE_COLOR']) delete env[key];
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, bin, ...args], {
+      cwd: project, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000,
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.signal, null);
+    return { exit: result.status, stdout: normalize(result.stdout), stderr: normalize(result.stderr) };
+  };
+
+  const manifest = async (directory, prefix = '') => {
+    const files = [];
+    const content = createHash('sha256');
+    async function visit(root, base) {
+      const entries = (await readdir(root, { withFileTypes: true }))
+        .sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
+      for (const entry of entries) {
+        const relative = base + entry.name;
+        const entryPath = join(root, entry.name);
+        if (entry.isDirectory()) {
+          await visit(entryPath, relative + '/');
+        } else {
+          const raw = await readFile(entryPath);
+          const bytes = /\.(?:md|csv|txt|py|json|html|css|js|sh|mjs)$/i.test(entry.name)
+            ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n')) : raw;
+          files.push(relative);
+          content.update(relative + '\0');
+          content.update(createHash('sha256').update(bytes).digest());
+        }
+      }
+    }
+    await visit(directory, prefix);
+    return { count: files.length, hash: content.digest('hex'), roots: [...new Set(files.map((file) => file.split('/')[0]))] };
+  };
+
+  await writeFile(join(project, 'keep.txt'), 'keep fixture data\n');
+  const before = await manifest(project);
+  const cases = {
+    help: run('disabled', '--help'),
+    version: run('disabled', '--version'),
+    invalid: Object.fromEntries(['init', 'update', 'uninstall'].map((command) =>
+      [command, run('disabled', command, '--ai', 'baseline-missing')])),
+    unknown: run('disabled', 'baseline-missing'),
+    dryRun: run('disabled', 'init', '--ai', 'amazonq', '--dry-run'),
+  };
+  cases.dryRunFiles = await manifest(project);
+  assert.deepEqual(cases.dryRunFiles, before);
+
+  cases.init = run('disabled', 'init', '--ai', 'amazonq');
+  assert.equal(cases.init.exit, 0, JSON.stringify(cases.init));
+  cases.installed = await manifest(project);
+  const skill = join(project, '.amazonq', 'rules', 'ui-ux-pro-max.md');
+  await writeFile(skill, 'Older installed skill\n');
+  cases.skip = run('disabled', 'init', '--ai', 'amazonq', '--dry-run');
+  cases.previousSkill = await readFile(skill, 'utf8');
+  cases.update = run('current', 'update', '--ai', 'amazonq');
+  cases.updated = await manifest(project);
+  cases.uninstallCancelled = run('cancel', 'uninstall', '--ai', 'amazonq');
+  cases.cancelledFiles = await manifest(project);
+  cases.uninstall = run('remove', 'uninstall', '--ai', 'amazonq');
+  cases.removed = await manifest(project);
+  cases.versions = run('versions', 'versions');
+  cases.emptyVersions = run('empty', 'versions');
+  cases.rateLimit = run('rate-limit', 'versions');
+  cases.unpackedUpdate = run('unpackaged', 'update', '--ai', 'amazonq');
+  cases.updateFailure = run('update-error', 'update', '--ai', 'amazonq');
+  return cases;
+}

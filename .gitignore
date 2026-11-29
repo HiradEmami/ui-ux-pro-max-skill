@@ -38,6 +38,7 @@ build/
 out/
 
 # Cache
+/.temp/
 .cache/
 .parcel-cache/
 .turbo/

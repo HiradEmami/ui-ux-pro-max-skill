@@ -1,0 +1,392 @@
+{
+  "cli": {
+    "design-cli": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": {
+        "characters": 3053,
+        "sha256": "0680896705604f282dc0c93fc84b4b38f728ca734d0252717e79919d60e2a563"
+      }
+    },
+    "design-cli-error": {
+      "exit": 2,
+      "stderr": {
+        "diagnostic": "design_system.py: error: argument --format/-f: invalid choice: 'json' (choose from 'ascii', 'markdown')",
+        "usage": true
+      },
+      "stdout": {
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "persist": {
+      "exit": 0,
+      "stderr": "\n============================================================\n✅ Design system persisted to <workdir>\\design-system\\phase-one/\n   📄 <workdir>\\design-system\\phase-one\\MASTER.md\n   📄 <workdir>\\design-system\\phase-one\\tokens.json\n   📄 <workdir>\\design-system\\phase-one\\tokens.css\n\n📖 Usage: When building a page, check <workdir>\\design-system\\phase-one/pages/[page].md first.\n   If it exists, its rules override MASTER.md. Otherwise, use MASTER.md.\n============================================================\n\n============================================================\n✅ Design system preview: <workdir>\\design-system\\phase-one\\preview.html\n============================================================\n",
+      "stdout": {
+        "characters": 767,
+        "sha256": "cf8b700ce2423b97850790c30a681a2b01c831ffc16507c4189087ffff75756c"
+      }
+    },
+    "persisted-outputs": {
+      "design-system/phase-one/MASTER.md": {
+        "characters": 6079,
+        "sha256": "03672daaa51949a885d37f471dbbffc72e3d69b61c769a25d3ee231d0845485c"
+      },
+      "design-system/phase-one/preview.html": {
+        "characters": 19482,
+        "sha256": "b96aacb86777e1b06e60d5a64b07c1640fe44edbd1ab9cabf833c64d8a094f67"
+      },
+      "design-system/phase-one/tokens.css": {
+        "characters": 767,
+        "sha256": "cf8b700ce2423b97850790c30a681a2b01c831ffc16507c4189087ffff75756c"
+      },
+      "design-system/phase-one/tokens.json": {
+        "characters": 3318,
+        "sha256": "e53bf046784867eb406530915390a83a346f45d288072628d3a710c987c68ece"
+      }
+    },
+    "search-cli-error": {
+      "exit": 2,
+      "stderr": {
+        "diagnostic": "search.py: error: --preview requires --design-system",
+        "usage": true
+      },
+      "stdout": {
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "search-stack-json": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": {
+        "count": 1,
+        "domain": "stack",
+        "file": "stacks/angular.csv",
+        "query": "Angular standalone Angular components",
+        "results": [
+          {
+            "Applies To": "angular 22.x",
+            "Category": "Components",
+            "Code Bad": "@NgModule({ declarations: [MyComp] })",
+            "Code Good": "@Component({ imports: [CommonModule] })",
+            "Description": "Standalone components are the default in current Angular",
+            "Do": "Standalone components for all new code",
+            "Docs URL": "https://angular.dev/guide/components/importing",
+            "Don't": "NgModule-based components for new projects",
+            "Guideline": "Use standalone components",
+            "Severity": "High",
+            "Status": "active",
+            "Verified At": "2026-08-13"
+          }
+        ],
+        "stack": "angular"
+      }
+    },
+    "search-text": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": {
+        "characters": 494,
+        "sha256": "73acdf1c151865e99a2b1ee6f7562fe7a8e309e96bd22f2d10032003684ae5e8"
+      }
+    }
+  },
+  "design": {
+    "default": {
+      "characters": 6904,
+      "sha256": "01179206a2d6aab2f6d8cd6924521befc7a4235ff61811d16b81ae37466adf8b"
+    },
+    "invalid-options": {
+      "message": "Locked colors require palette generation",
+      "type": "ValueError"
+    },
+    "tokenized": {
+      "characters": 12534,
+      "sha256": "e979d2f1e097737289c84d640a2b348e8e892d0837072b627085d0db44910adb"
+    }
+  },
+  "search": {
+    "domains": {
+      "chart": {
+        "characters": 2738,
+        "sha256": "df75d43f8f7735edcde01c492c25be3b952b22d31ad24ab01c518b445f0d75dc"
+      },
+      "color": {
+        "characters": 1424,
+        "sha256": "2fd3d2241ac9a822159996a50de57361c1cc9b3d20fbcad21ccfd2fb81675dde"
+      },
+      "google-fonts": {
+        "characters": 1141,
+        "sha256": "493efcf4b77e45104b83a97ecdad96cf8100ef00c3cb49a5aa7a7ade09d8ce64"
+      },
+      "gsap": {
+        "characters": 2276,
+        "sha256": "de901458350eb04ba94c98417b9fcd92e1a10d9f353f290b68a7df9f4a396281"
+      },
+      "icons": {
+        "characters": 2266,
+        "sha256": "25344a129ce521a6ce6e975d612f1076d60ee9d72e405d0a342f583bdaf084e5"
+      },
+      "landing": {
+        "characters": 2411,
+        "sha256": "b18e0d53e9fa21ecd9bf77d790a37a10b14a061999f3904b797e01d27a1e7fa5"
+      },
+      "product": {
+        "characters": 1341,
+        "sha256": "c6a35ee088b30d9f26e0eab4074dd7fb6f06e4cf9a806c2e53ae52ced530bbeb"
+      },
+      "react": {
+        "characters": 1394,
+        "sha256": "4f53efa224f94d89c27ecfbc9eab8b10ddc5cd8fbe450d6de281ae37cc7bf229"
+      },
+      "style": {
+        "characters": 2102,
+        "sha256": "80f213cf1fddfcdc23d128f55b3cd6593591af64cf09844e9b77d963e03ed2d6"
+      },
+      "typography": {
+        "characters": 3056,
+        "sha256": "c2bb09e165d19810798c2b62e24c16094d6d87e97363d92d49bbaa15bd93e117"
+      },
+      "ux": {
+        "characters": 1458,
+        "sha256": "86644917b42024c5fee678d47b6910066f156e15a5f9330ae4250152c38eea8b"
+      },
+      "web": {
+        "characters": 1446,
+        "sha256": "703de9d6c1c30a0ea68581bbed09c577296f2d6fd115f08aab2ef2c7ff60a305"
+      }
+    },
+    "edge": {
+      "arabic-auto": {
+        "auto_detected": true,
+        "count": 2,
+        "diagnostics": {
+          "abstained": false,
+          "calibration_version": "2026-08-12-v1",
+          "margin": 0.464905317848,
+          "normalized_query": "dashboard analytics saas",
+          "query_rewrites": [],
+          "reason": "matched",
+          "runner_up_score": 7.937720654701,
+          "search_query": "لوحة تحكم",
+          "token_coverage": 1.0,
+          "top_score": 8.402625972549
+        },
+        "domain": "product",
+        "file": "products.csv",
+        "query": "لوحة تحكم",
+        "results": [
+          {
+            "Color Palette Focus": "Cool→Hot gradients + neutral grey",
+            "Dashboard Style (if applicable)": "Drill-Down Analytics + Comparative",
+            "Keywords": "kpi, metric, funnel, conversion, cohort, retention, segment, attribution, ab-test, dashboard-data, business-intelligence",
+            "Landing Page Pattern": "N/A - Analytics focused",
+            "Primary Style Recommendation": "Data-Dense Dashboard + Heat Map & Heatmap Style",
+            "Product Type": "Analytics Dashboard",
+            "Secondary Styles": "Minimalism & Swiss Style , Dark Mode (OLED)",
+            "rtl_level": "partial"
+          },
+          {
+            "Color Palette Focus": "Dark + Status indicator colors",
+            "Dashboard Style (if applicable)": "Real-Time Monitoring",
+            "Keywords": "admin, analytics, dashboard, data, home, iot, panel, smart",
+            "Landing Page Pattern": "Interactive Product Demo",
+            "Primary Style Recommendation": "Glassmorphism + Dark Mode (OLED)",
+            "Product Type": "Smart Home/IoT Dashboard",
+            "Secondary Styles": "Minimalism & Swiss Style , AI-Native UI",
+            "rtl_level": "partial"
+          }
+        ]
+      },
+      "invalid-limit": {
+        "domain": "ux",
+        "error": "max_results must be an integer from 1 to 20"
+      },
+      "legacy-svelte": {
+        "characters": 2021,
+        "sha256": "cac896eca6e120ba4bed9e2bf08dd44c02337560d6c566812561970af67dc8cb"
+      },
+      "query-abstention": {
+        "count": 0,
+        "diagnostics": {
+          "abstained": true,
+          "calibration_version": "2026-08-12-v1",
+          "margin": 0,
+          "normalized_query": "zzqvv-nine-nonesuch",
+          "query_rewrites": [],
+          "reason": "low-confidence",
+          "runner_up_score": 0,
+          "search_query": "zzqvv-nine-nonesuch",
+          "token_coverage": 0.0,
+          "top_score": 0
+        },
+        "domain": "ux",
+        "file": "ux-guidelines.csv",
+        "query": "zzqvv-nine-nonesuch",
+        "results": [],
+        "suggestions": [
+          "inline",
+          "line"
+        ]
+      },
+      "rtl-full": {
+        "count": 1,
+        "diagnostics": {
+          "abstained": false,
+          "calibration_version": "2026-08-12-v1",
+          "margin": 0.0,
+          "normalized_query": "minimal dashboard",
+          "query_rewrites": [],
+          "reason": "exact-identity",
+          "runner_up_score": 0.0,
+          "search_query": "minimal dashboard",
+          "token_coverage": 1.0,
+          "top_score": 0.0
+        },
+        "domain": "style",
+        "file": "styles.csv",
+        "query": "minimal dashboard",
+        "results": [
+          {
+            "AI Prompt Keywords": "Design a minimalist landing page. Use: white space, geometric layouts, sans-serif fonts, high contrast, grid-based structure, essential elements only. Avoid shadows and gradients. Focus on clarity and functionality.",
+            "Accessibility": "risk:low|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion",
+            "Aliases": "Minimal|Minimalism|Minimalism (Frame)",
+            "Best For": "Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools",
+            "CSS/Technical Keywords": "display: grid, gap: 2rem, font-family: sans-serif, color: #000 or #FFF, max-width: 1200px, clean borders, no box-shadow unless necessary",
+            "Complexity": "Low",
+            "Dark Mode ✓": "supported",
+            "Design System Variables": "--spacing: 2rem, --border-radius: 0px, --font-weight: 400-700, --shadow: none, --accent-color: single primary only",
+            "Effects & Animation": "Subtle hover (200-250ms), smooth transitions, sharp shadows if any, clear type hierarchy, fast loading",
+            "Framework Compatibility": "tailwind|bootstrap|mui",
+            "Implementation Checklist": "☐ Grid-based layout 12-16 columns, ☐ Typography hierarchy clear, ☐ No unnecessary decorations, ☐ text contrast measured against the chosen project target, ☐ Mobile responsive grid",
+            "Keywords": "Clean, simple, spacious, functional, white space, high contrast, geometric, sans-serif, grid-based, essential",
+            "Light Mode ✓": "supported",
+            "Parent Style ID": "",
+            "Performance": "cost:low|drivers:none",
+            "Preferred Mode": "auto",
+            "Primary Colors": "Monochromatic, Black #000000, White #FFFFFF",
+            "Status": "active",
+            "Style Category": "Minimalism & Swiss Style",
+            "Style ID": "minimalism-and-swiss-style",
+            "Type": "General",
+            "rtl_level": "full"
+          }
+        ]
+      },
+      "unknown-stack": {
+        "error": "Unknown stack: not-a-stack. Available: react, nextjs, vue, svelte, astro, swiftui, react-native, flutter, nuxtjs, nuxt-ui, html-tailwind, shadcn, jetpack-compose, threejs, angular, laravel, javafx, wpf, winui, avalonia, uno, uwp"
+      },
+      "unsupported-library": {
+        "count": 0,
+        "diagnostics": {
+          "abstained": true,
+          "calibration_version": "2026-08-12-v1",
+          "margin": 6.498680282489,
+          "normalized_query": "lucide bell",
+          "query_rewrites": [],
+          "reason": "unsupported-library",
+          "runner_up_score": 0.0,
+          "search_query": "lucide bell",
+          "token_coverage": 0.5,
+          "top_score": 6.498680282489
+        },
+        "domain": "icons",
+        "file": "icons.csv",
+        "query": "lucide bell",
+        "results": [],
+        "suggestions": []
+      }
+    },
+    "stacks": {
+      "angular": {
+        "characters": 1551,
+        "sha256": "ca766758c935b9e4002578a90e2f5892609a7b543db7e815db2c5c76372821c9"
+      },
+      "astro": {
+        "characters": 1483,
+        "sha256": "ddc83f3dff6efd11c6cacf9362788c967ffe070e31c86933b6810355c69b0275"
+      },
+      "avalonia": {
+        "characters": 1531,
+        "sha256": "774435f8150f40b5393f42af10a1bae8da700d531d85544c73ebf3e71d3f7c6d"
+      },
+      "flutter": {
+        "characters": 1413,
+        "sha256": "b4085ef312629b171e76c8626a57ab1481b58142ef60de215e9470fe52bd1701"
+      },
+      "html-tailwind": {
+        "characters": 1312,
+        "sha256": "74fd486d8f2eeec2a1d70f18a7aa9cc5e81dd2688b4424d1b85b42421b55806a"
+      },
+      "javafx": {
+        "characters": 1780,
+        "sha256": "6460d2af836ee2ccb11ba76d3405e30ad05077debcaf34f08bd93895071747a6"
+      },
+      "jetpack-compose": {
+        "characters": 1230,
+        "sha256": "f50625ae70eb954b3060712425a94f78c5f28972ed04846eff57aee25e2d3d9d"
+      },
+      "laravel": {
+        "characters": 1584,
+        "sha256": "dce80db573d383f1834b84c3adfd7e206c1a53ce44b491e4da9ec47509c8fc2b"
+      },
+      "nextjs": {
+        "characters": 1411,
+        "sha256": "46642e2eac001377b84828e0b33782d26e83d0c866d5ef970b949ab7c7f7a55e"
+      },
+      "nuxt-ui": {
+        "characters": 1602,
+        "sha256": "123c29c39aae36f2a34b2adbba5bc10c3a70fd60c47bc2e762c39172cad6a54d"
+      },
+      "nuxtjs": {
+        "characters": 1451,
+        "sha256": "a2a9d581bc7ea6fcef36d0446c6ea7f69490219eb822cc16b5fc9c5e97efe008"
+      },
+      "react": {
+        "characters": 1507,
+        "sha256": "713864ca311abf23e3e7f46f69f2121a9210ce29eaaebcead3aff6c9cb1f7cf5"
+      },
+      "react-native": {
+        "characters": 1419,
+        "sha256": "6a5a53d12daa01165091ba2ef3b9192deefda0327f9ca6537e9a82d2f0f5916e"
+      },
+      "shadcn": {
+        "characters": 1584,
+        "sha256": "d1e03efcd1ed92082c915eb257cc50d556011114a3c736820080d51a614009b4"
+      },
+      "svelte": {
+        "characters": 1345,
+        "sha256": "6437e9bc1d42436884e87802bee236fae0e8d20676b97a7a743227eed69829ef"
+      },
+      "swiftui": {
+        "characters": 1496,
+        "sha256": "70cf0d4056d4aba51040e50a0b7fbd8e82f4e8392847457d43f7f01f65c9886e"
+      },
+      "threejs": {
+        "characters": 2335,
+        "sha256": "b1d8171e30e6c243c95d322be3ab685d42470ae62955c0a43b0208c78008e3ee"
+      },
+      "uno": {
+        "characters": 1671,
+        "sha256": "73f06d82c0cce331c8772218104e4fa66a0ebd9bdfbe33f2aef511cedc6420aa"
+      },
+      "uwp": {
+        "characters": 1724,
+        "sha256": "5691cc7a713d636d4935085315f58b6a6516bc662e1c5432eeadd5d88549a6fd"
+      },
+      "vue": {
+        "characters": 1387,
+        "sha256": "612febc3e203a3fb70d868bed7ec5f34a97dd700d6d1b55e617acb5d8b091905"
+      },
+      "winui": {
+        "characters": 1893,
+        "sha256": "1535d96b33ba99254ef5fc482bcc5a49eb2b8b2d5b37a4a28b644c600247b778"
+      },
+      "wpf": {
+        "characters": 1835,
+        "sha256": "7eb792bda84460c99fb6af5eb6354143746c7d35c6f5d69f0e90a26468fbad24"
+      }
+    }
+  }
+}

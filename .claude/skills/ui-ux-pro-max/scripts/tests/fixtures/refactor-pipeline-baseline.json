@@ -1,0 +1,564 @@
+{
+  "baselineRevision": "b5139a6195c5aeadb79969f59be3c8352fd17c84",
+  "cases": {
+    "agent-guide-current": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Agent guide validation passed: 25 platforms and 3 locked examples checked.\n"
+    },
+    "assets-current": {
+      "exit": 0,
+      "outputs": {
+        "assets-fixture/<skills>/ui-ux-pro-max/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/data/styles.csv": {
+          "bytes": 14,
+          "sha256": "15bacb84b18814ec51593059ad5d015ed206fa0e031cf6f4ffc331e8d53083fe"
+        },
+        "assets-fixture/cli/assets/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/skills/design/SKILL.md": {
+          "bytes": 9,
+          "sha256": "ab4b56eeb9f2f80d5d5f7ef35ba2cdc47e02f70d06ed455259c30a11f73b52ef"
+        },
+        "assets-fixture/cli/assets/templates/base.md": {
+          "bytes": 19,
+          "sha256": "6585cdc17c2b7cd6e7084431e4569880006556000d4e7bc5280af7cc11156a9b"
+        },
+        "assets-fixture/gallery/data/styles.csv": {
+          "bytes": 14,
+          "sha256": "15bacb84b18814ec51593059ad5d015ed206fa0e031cf6f4ffc331e8d53083fe"
+        }
+      },
+      "stderr": "",
+      "stdout": "Assets are in sync.\n"
+    },
+    "assets-stale": {
+      "exit": 1,
+      "outputs": {
+        "assets-fixture/<skills>/ui-ux-pro-max/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/data/styles.csv": {
+          "bytes": 14,
+          "sha256": "15bacb84b18814ec51593059ad5d015ed206fa0e031cf6f4ffc331e8d53083fe"
+        },
+        "assets-fixture/cli/assets/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/skills/design/SKILL.md": {
+          "bytes": 9,
+          "sha256": "ab4b56eeb9f2f80d5d5f7ef35ba2cdc47e02f70d06ed455259c30a11f73b52ef"
+        },
+        "assets-fixture/cli/assets/templates/base.md": {
+          "bytes": 19,
+          "sha256": "6585cdc17c2b7cd6e7084431e4569880006556000d4e7bc5280af7cc11156a9b"
+        },
+        "assets-fixture/gallery/data/styles.csv": {
+          "bytes": 12,
+          "sha256": "9885eec5e6ea8c708e3e4042f6dabdc9277cfb2977a6e25c40f68d290ae2241a"
+        }
+      },
+      "stderr": "Assets are out of sync with src/ui-ux-pro-max:\n  - stale asset file: gallery/data/styles.csv\n\nRun: npm run sync:assets\n",
+      "stdout": ""
+    },
+    "assets-sync": {
+      "exit": 0,
+      "outputs": {
+        "assets-fixture/<skills>/ui-ux-pro-max/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/data/styles.csv": {
+          "bytes": 14,
+          "sha256": "15bacb84b18814ec51593059ad5d015ed206fa0e031cf6f4ffc331e8d53083fe"
+        },
+        "assets-fixture/cli/assets/scripts/search.py": {
+          "bytes": 18,
+          "sha256": "f60fabe523988670cf59c8508f9869964b0b1ffe73e0800462bcbf1b9479018e"
+        },
+        "assets-fixture/cli/assets/skills/design/SKILL.md": {
+          "bytes": 9,
+          "sha256": "ab4b56eeb9f2f80d5d5f7ef35ba2cdc47e02f70d06ed455259c30a11f73b52ef"
+        },
+        "assets-fixture/cli/assets/templates/base.md": {
+          "bytes": 19,
+          "sha256": "6585cdc17c2b7cd6e7084431e4569880006556000d4e7bc5280af7cc11156a9b"
+        },
+        "assets-fixture/gallery/data/styles.csv": {
+          "bytes": 14,
+          "sha256": "15bacb84b18814ec51593059ad5d015ed206fa0e031cf6f4ffc331e8d53083fe"
+        }
+      },
+      "stderr": "",
+      "stdout": {
+        "bytes": 143,
+        "sha256": "8ee50407127e3b9594b86613a01bed944cbbb9fe454476fbf78d9cc0cf7ca209"
+      }
+    },
+    "brand-context-json": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": {
+        "attributes": [],
+        "colors": {
+          "neutral": [
+            "#FFFFFF",
+            "#F9FAFB",
+            "#111827",
+            "#6B7280",
+            "#E5E7EB"
+          ],
+          "primary": [
+            "#2563EB",
+            "#1D4ED8"
+          ],
+          "secondary": [
+            "#8B5CF6",
+            "#10B981"
+          ],
+          "semantic": [
+            "#22C55E",
+            "#F59E0B",
+            "#EF4444",
+            "#3B82F6"
+          ]
+        },
+        "extractedAt": "<timestamp>",
+        "imageStyle": {
+          "basePrompt": "{DESCRIBE YOUR VISUAL STYLE HERE - mood, colors with hex codes, lighting, atmosphere}",
+          "donts": [
+            "{Item to avoid}"
+          ],
+          "examplePrompts": [],
+          "keywords": [
+            "{e.g.",
+            "soft lighting",
+            "dramatic",
+            "natural}",
+            "{e.g.",
+            "professional",
+            "energetic",
+            "calm}",
+            "{e.g.",
+            "centered",
+            "rule of thirds",
+            "minimal}",
+            "{e.g.",
+            "high contrast",
+            "muted",
+            "vibrant}",
+            "{e.g.",
+            "modern",
+            "vintage",
+            "minimalist}"
+          ],
+          "mood": [
+            "{Mood descriptor 1}",
+            "{Mood descriptor 2}",
+            "{Mood descriptor 3}"
+          ]
+        },
+        "source": "<scratch>/docs/brand-guidelines.md",
+        "typography": {
+          "body": "Inter",
+          "heading": "Inter",
+          "mono": "JetBrains Mono"
+        },
+        "voice": {
+          "personality": "Professional, Helpful, Clear, Confident",
+          "prohibited": [
+            "Revolutionary",
+            "Vague claim",
+            "Seamless",
+            "Corporate jargon",
+            "Leverage"
+          ],
+          "traits": [
+            "Professional",
+            "Helpful",
+            "Clear",
+            "Confident"
+          ]
+        }
+      }
+    },
+    "brand-context-missing": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "Error: Brand guidelines not found at <scratch>/missing.md\nCreate brand guidelines at docs/brand-guidelines.md or specify a path.\n",
+      "stdout": ""
+    },
+    "brand-invalid-asset": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"path\": \"<scratch>/missing.svg\",\n  \"filename\": \"missing.svg\",\n  \"valid\": false,\n  \"issues\": [\n    \"File not found: <scratch>/missing.svg\"\n  ],\n  \"warnings\": [],\n  \"suggestions\": [],\n  \"checks\": {}\n}\n"
+    },
+    "brand-palette-json": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"primary\": [\n    \"#2563EB\",\n    \"#1D4ED8\"\n  ],\n  \"secondary\": [\n    \"#8B5CF6\",\n    \"#10B981\"\n  ],\n  \"neutral\": [\n    \"#FFFFFF\",\n    \"#F9FAFB\",\n    \"#111827\",\n    \"#6B7280\",\n    \"#E5E7EB\"\n  ],\n  \"semantic\": [\n    \"#22C55E\",\n    \"#F59E0B\",\n    \"#EF4444\",\n    \"#3B82F6\"\n  ],\n  \"all\": [\n    \"#2563EB\",\n    \"#1D4ED8\",\n    \"#8B5CF6\",\n    \"#10B981\",\n    \"#FFFFFF\",\n    \"#F9FAFB\",\n    \"#111827\",\n    \"#6B7280\",\n    \"#E5E7EB\",\n    \"#22C55E\",\n    \"#F59E0B\",\n    \"#EF4444\",\n    \"#3B82F6\"\n  ]\n}\n"
+    },
+    "brand-sync-conflict": {
+      "exit": 1,
+      "outputs": {
+        "assets/design-tokens.css": null,
+        "assets/design-tokens.json": {
+          "bytes": 7184,
+          "sha256": "5444f477b06bab9c72e2cc289d4a9104efef653391c9639972bcb712d5f2d81e"
+        }
+      },
+      "stderr": "❌ Existing design-token source detected:\n   - assets/design-tokens.json\nRefusing to create or replace token files. Review the detected source and re-run with --force only if replacement is intentional.\n",
+      "stdout": "🔄 Syncing brand guidelines → design tokens\n\n"
+    },
+    "brand-sync-forced": {
+      "exit": 0,
+      "outputs": {
+        "assets/design-tokens.css": {
+          "bytes": 5479,
+          "sha256": "d4d9e261ae15c31a0f26fda0bfb9f2feab3368c5b96d69132526edddd81bb430"
+        },
+        "assets/design-tokens.json": {
+          "bytes": 13912,
+          "sha256": "8d27adde455077f42479c7c43ccd424871c01c46d0aeede5d398b1e45328f829"
+        }
+      },
+      "stderr": "",
+      "stdout": "🔄 Syncing brand guidelines → design tokens\n\n📊 Extracted colors:\n   Primary: primary (#2563EB)\n   Secondary: secondary (#8B5CF6)\n   Accent: accent (#10B981)\n\n✅ Updated: assets/design-tokens.json\nGenerated: <scratch>/assets/design-tokens.css\n✅ Regenerated: assets/design-tokens.css\n\n✨ Brand sync complete!\n"
+    },
+    "cip-deliverable-search": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"domain\": \"deliverable\",\n  \"query\": \"business card\",\n  \"file\": \"deliverables.csv\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"Deliverable\": \"Business Card\",\n      \"Category\": \"Stationery\",\n      \"Keywords\": \"namecard card contact professional\",\n      \"Description\": \"Professional contact card with brand identity\",\n      \"Dimensions\": \"3.5x2 inches 85x55mm\",\n      \"File Format\": \"PDF AI print-ready\",\n      \"Logo Placement\": \"Front center or corner\",\n      \"Color Usage\": \"Primary secondary colors\",\n      \"Typography Notes\": \"Name title contact details\",\n      \"Mockup Context\": \"Marble wood desk surface\",\n      \"Best Practices\": \"Premium paper stock spot UV foil\",\n      \"Avoid\": \"Cluttered design too many fonts cheap paper\"\n    }\n  ]\n}\n"
+    },
+    "cip-no-images": {
+      "exit": 0,
+      "outputs": {
+        "cip.html": null
+      },
+      "stderr": "",
+      "stdout": "Error: No PNG images found in <scratch>/images\n"
+    },
+    "cip-prompt-only": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"prompt\": \"Professional corporate identity mockup photograph, showing Business Card for brand 'Baseline', Professional contact card with brand identity, corporate design style, using colors #6366F1 #0EA5E9 #10B981, Geometric sans modern typography, logo placement: Front center or corner, premium quality materials with professional finish, Marble wood desk surface setting, Innovative forward-thinking mood, photorealistic product photography, soft natural lighting, high quality professional shot, 8k resolution detailed\",\n  \"deliverable\": \"Business Card\",\n  \"style\": \"corporate\",\n  \"brand\": \"Baseline\",\n  \"colors\": \"#6366F1 #0EA5E9 #10B981\",\n  \"mockup_context\": \"Marble wood desk surface\",\n  \"logo_placement\": \"Front center or corner\"\n}\n"
+    },
+    "cip-render-html": {
+      "exit": 0,
+      "outputs": {
+        "cip.html": {
+          "bytes": 6714,
+          "sha256": "b80e85b08fcd1ca0b3afe3a7d7b31fdc5ad73e141218c68b99aced5096ad281b"
+        }
+      },
+      "stderr": "",
+      "stdout": "✅ HTML presentation generated: <scratch>/cip.html\n"
+    },
+    "csv-current": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "CSV validation passed: 35 runtime CSV files checked.\n"
+    },
+    "csv-invalid-shape": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "CSV validation failed:\n  - src/ui-ux-pro-max/data/shape.csv: blank header columns [2]\n  - src/ui-ux-pro-max/data/shape.csv: duplicate headers ['name']\n  - src/ui-ux-pro-max/data/shape.csv:2: expected 3 fields, got 2\n  - src/ui-ux-pro-max/data/shape.csv:3: blank row\n  - src/ui-ux-pro-max/data/shape.csv:4: expected 3 fields, got 4\n\nChecked 1 runtime CSV files.\n",
+      "stdout": ""
+    },
+    "font-api-write": {
+      "exit": 0,
+      "outputs": {
+        "fonts.csv": {
+          "bytes": 568,
+          "sha256": "4059f13b2960d6b7633445f720f5dbca875ea111e76fefcaaeb96723eac8c53a"
+        },
+        "licenses.json": {
+          "bytes": 677,
+          "sha256": "4e18339b9d36944e1485011623ea94e0bc713041a3334190530bf1553403b972"
+        }
+      },
+      "stderr": "",
+      "stdout": "{\"addedFamilies\": [], \"excludedFamilies\": [], \"metadataChangedFamilies\": [\"Alpha Sans\", \"Zeta Serif\"], \"removedFamilies\": []}\n"
+    },
+    "font-catalog-write": {
+      "exit": 0,
+      "outputs": {
+        "fonts.csv": {
+          "bytes": 568,
+          "sha256": "4059f13b2960d6b7633445f720f5dbca875ea111e76fefcaaeb96723eac8c53a"
+        },
+        "licenses.json": {
+          "bytes": 677,
+          "sha256": "4e18339b9d36944e1485011623ea94e0bc713041a3334190530bf1553403b972"
+        }
+      },
+      "stderr": "",
+      "stdout": "{\"addedFamilies\": [], \"excludedFamilies\": [], \"metadataChangedFamilies\": [\"Alpha Sans\", \"Zeta Serif\"], \"removedFamilies\": []}\n"
+    },
+    "font-review-required": {
+      "exit": 2,
+      "outputs": {
+        "fonts.csv": null,
+        "licenses.json": null
+      },
+      "stderr": "refresh-google-fonts: family-set changes require --approve-changes after review; no outputs published\n",
+      "stdout": "{\"addedFamilies\": [\"Zeta Serif\"], \"excludedFamilies\": [], \"metadataChangedFamilies\": [\"Alpha Sans\"], \"removedFamilies\": []}\n"
+    },
+    "html-token-file-missing": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "\n============================================================\nHTML DESIGN TOKEN VALIDATION SUMMARY\n============================================================\n\n✗ SPECIFIED: 0/1 passed\n  ✗ missing.html\n      ├─ File not found\n\n------------------------------------------------------------\n✗ FAILED: 1/1 files have issues (1 total errors)\n------------------------------------------------------------\n"
+    },
+    "icon-count-mismatch": {
+      "exit": 2,
+      "outputs": {
+        "icons.json": null
+      },
+      "stderr": "refresh-icon-catalog: Phosphor catalog expected 3 icons, got 2\n",
+      "stdout": ""
+    },
+    "icon-pre-parser-provider-missing": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Error: google-genai package not installed.\nInstall with: pip install google-genai\n"
+    },
+    "icon-style-inventory": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Available icon styles:\n  outlined: outlined stroke icons, 2px stroke width, no fill, clean open paths...\n  filled: solid filled icons, no stroke, flat color fills, bold shapes...\n  duotone: duotone style with primary color at full opacity and secondary color a...\n  thin: thin line icons, 1px or 1.5px stroke width, delicate minimalist lines...\n  bold: bold thick line icons, 3px stroke width, heavy weight, impactful...\n  rounded: rounded icons with round line caps and joins, soft corners, friendly f...\n  sharp: sharp angular icons, square line caps and mitered joins, precise edges...\n  flat: flat design icons, solid fills, no gradients or shadows, geometric sim...\n  gradient: linear or radial gradient fills, modern vibrant color transitions...\n  glassmorphism: glassmorphism style with semi-transparent fills, blur backdrop effect ...\n  pixel: pixel art style icons on a grid, retro 8-bit aesthetic, crisp edges...\n  hand-drawn: hand-drawn sketch style, slightly irregular strokes, organic feel, imp...\n  isometric: isometric 3D projection, 30-degree angles, dimensional depth...\n  glyph: simple glyph style, single solid shape, minimal detail, pictogram...\n  animated-ready: animated-ready SVG with named groups and IDs for CSS/JS animation targ...\n"
+    },
+    "icon-write": {
+      "exit": 0,
+      "outputs": {
+        "icons.json": {
+          "bytes": 1581,
+          "sha256": "093dc9965d3e5a3f339bebd2d829f852efa804ce442630b9e2e9f1e1278b9414"
+        }
+      },
+      "stderr": "",
+      "stdout": ""
+    },
+    "logo-generator-invalid-flags": {
+      "exit": 2,
+      "outputs": {},
+      "stderr": "--pro is only available with --provider gemini; use --muapi-model nano-banana-pro for MuAPI",
+      "stdout": ""
+    },
+    "logo-style-inventory": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Available styles:\n  minimalist: minimalist, simple geometric shapes, clean lines, lots of wh...\n  vintage: vintage, retro, badge style, distressed texture, heritage fe...\n  modern: modern, sleek, gradient colors, tech-forward, innovative fee...\n  luxury: luxury, elegant, gold accents, refined, premium feel, serif ...\n  playful: playful, fun, colorful, friendly, approachable, rounded shap...\n  corporate: corporate, professional, trustworthy, stable, conservative c...\n  organic: organic, natural, flowing lines, earth tones, sustainable fe...\n  geometric: geometric, abstract, mathematical precision, symmetrical...\n  hand-drawn: hand-drawn, artisan, sketch-like, authentic, imperfect lines...\n  3d: 3D, dimensional, depth, shadows, isometric perspective...\n  abstract: abstract mark, conceptual, symbolic, non-literal representat...\n  lettermark: lettermark, single letter or initials, typographic, monogram...\n  wordmark: wordmark, logotype, custom typography, brand name as logo, d...\n  emblem: emblem, badge, crest style, enclosed design, traditional, au...\n  mascot: mascot, character, friendly face, personified, memorable fig...\n  gradient: gradient, color transition, vibrant, modern digital feel, sm...\n  lineart: line art, single stroke, continuous line, elegant simplicity...\n  negative-space: negative space, clever use of white space, hidden meaning, d...\n"
+    },
+    "logo-style-search": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"domain\": \"style\",\n  \"query\": \"minimal geometric\",\n  \"file\": \"styles.csv\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"Style Name\": \"Outline/Stroke\",\n      \"Category\": \"Minimal\",\n      \"Keywords\": \"hollow, transparent, modern, light\",\n      \"Primary Colors\": \"Single color or gradient\",\n      \"Secondary Colors\": \"Background contrast\",\n      \"Typography\": \"Matching weight typeface\",\n      \"Effects\": \"Stroke only, no fill, see-through\",\n      \"Best For\": \"Fashion tech modern minimal brands\",\n      \"Avoid For\": \"Bold impactful needs\",\n      \"Complexity\": \"Low\",\n      \"Era\": \"Modern\"\n    }\n  ]\n}\n"
+    },
+    "python-launcher-encoding-and-exit": {
+      "exit": 7,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Baseline café\n"
+    },
+    "release-usage": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "Usage: node scripts/sync-release-version.mjs <version>\n",
+      "stdout": ""
+    },
+    "release-write": {
+      "exit": 0,
+      "outputs": {
+        ".claude-plugin/marketplace.json": {
+          "bytes": 133,
+          "sha256": "5b5f20afe1550031e3614c014d2511b93bda844dde6777b2ae0b86ecd4934246"
+        },
+        ".claude-plugin/plugin.json": {
+          "bytes": 48,
+          "sha256": "7bcb49836d2084cf519b22d75d0f61dc9efd15974359e3187e079bcc7d679e5c"
+        },
+        "cli/package-lock.json": {
+          "bytes": 91,
+          "sha256": "0f0faf8975b38ba7c226b7ce4ed36c35ba5359101911f6482044edf66f22edbd"
+        },
+        "cli/package.json": {
+          "bytes": 48,
+          "sha256": "7bcb49836d2084cf519b22d75d0f61dc9efd15974359e3187e079bcc7d679e5c"
+        },
+        "skill.json": {
+          "bytes": 48,
+          "sha256": "7bcb49836d2084cf519b22d75d0f61dc9efd15974359e3187e079bcc7d679e5c"
+        }
+      },
+      "stderr": "",
+      "stdout": "Synced release version 2.5.317 across skill, plugin, marketplace, and CLI manifests.\n"
+    },
+    "relevance-invalid-fixture": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "Invalid relevance fixture:\n- schemaVersion must be 1\n- fixture must contain 60-100 cases\n- hard-negative domain applicability must cover every registered domain\n- hard-negative stack applicability must cover every registered stack\n- positive coverage missing domains: chart, color, google-fonts, gsap, icons, landing, product, react, style, typography, ux, web\n- positive coverage missing stacks: angular, astro, avalonia, flutter, html-tailwind, javafx, jetpack-compose, laravel, nextjs, nuxt-ui, nuxtjs, react, react-native, shadcn, svelte, swiftui, threejs, uno, uwp, vue, winui, wpf\n",
+      "stdout": ""
+    },
+    "relevance-single-held-out": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"metrics\": {\n    \"designSystemCoherence\": 0.0,\n    \"mrrAt3\": 1.0,\n    \"ndcgAt3\": 1.0,\n    \"negativeAbstention\": 0.0,\n    \"precisionAt1\": 1.0,\n    \"precisionAt3\": 0.3333333333333333,\n    \"routingAccuracy\": 0.0,\n    \"typoRecoveryAt3\": 0.0\n  },\n  \"samples\": {\n    \"cases\": 1,\n    \"designSystem\": 0,\n    \"domain:style\": 1,\n    \"negativeChecks\": 0,\n    \"retrieval\": 1,\n    \"routing\": 0,\n    \"typo\": 0\n  },\n  \"splits\": {\n    \"calibration\": {\n      \"metrics\": {\n        \"designSystemCoherence\": 0.0,\n        \"mrrAt3\": 0.0,\n        \"ndcgAt3\": 0.0,\n        \"negativeAbstention\": 0.0,\n        \"precisionAt1\": 0.0,\n        \"precisionAt3\": 0.0,\n        \"routingAccuracy\": 0.0,\n        \"typoRecoveryAt3\": 0.0\n      },\n      \"samples\": {\n        \"cases\": 0,\n        \"designSystem\": 0,\n        \"negativeChecks\": 0,\n        \"retrieval\": 0,\n        \"routing\": 0,\n        \"typo\": 0\n      }\n    },\n    \"held_out\": {\n      \"metrics\": {\n        \"designSystemCoherence\": 0.0,\n        \"mrrAt3\": 1.0,\n        \"ndcgAt3\": 1.0,\n        \"negativeAbstention\": 0.0,\n        \"precisionAt1\": 1.0,\n        \"precisionAt3\": 0.3333333333333333,\n        \"routingAccuracy\": 0.0,\n        \"typoRecoveryAt3\": 0.0\n      },\n      \"samples\": {\n        \"cases\": 1,\n        \"designSystem\": 0,\n        \"negativeChecks\": 0,\n        \"retrieval\": 1,\n        \"routing\": 0,\n        \"typo\": 0\n      }\n    }\n  }\n}\n"
+    },
+    "semantic-current": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "OK: validated 12 domain files, 22 stack files, and ui-reasoning.csv\n"
+    },
+    "shadcn-pinned-command": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Would run: npx shadcn@2.3.0 add button card\n"
+    },
+    "shadcn-uninitialized": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "shadcn not initialized. Run 'npx shadcn@latest init' first\n"
+    },
+    "slide-background-types": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "\nAvailable slide types (curated images):\n  hero: 3 images\n  vision: 3 images\n  team: 3 images\n  testimonial: 2 images\n  cta: 2 images\n  problem: 2 images\n  solution: 2 images\n  hook: 2 images\n  social: 2 images\n  demo: 2 images\n"
+    },
+    "slide-render-html": {
+      "exit": 0,
+      "outputs": {
+        "deck.html": {
+          "bytes": 12808,
+          "sha256": "7840f0be25aada04c9009ef838684393ffd53e803ab58f75d3df58d837a55de1"
+        }
+      },
+      "stderr": "",
+      "stdout": "Deck generated: <scratch>/deck.html\n"
+    },
+    "slide-search-json": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "{\n  \"domain\": \"strategy\",\n  \"query\": \"investor pitch\",\n  \"file\": \"slide-strategies.csv\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"strategy_name\": \"Guy Kawasaki 10/20/30\",\n      \"keywords\": \"kawasaki, pitch, investor, 10 slides, venture\",\n      \"slide_count\": \"10\",\n      \"structure\": \"1.Title 2.Problem/Opportunity 3.Value Proposition 4.Underlying Magic 5.Business Model 6.Go-to-Market 7.Competition 8.Team 9.Projections 10.Status/Timeline/Ask\",\n      \"goal\": \"Pitch to investors in 20 min\",\n      \"audience\": \"VCs angel investors\",\n      \"tone\": \"Confident not arrogant\",\n      \"narrative_arc\": \"Hook\\u2192Magic\\u2192Proof\\u2192Ask\",\n      \"sources\": \"Guy Kawasaki Blog\"\n    }\n  ]\n}\n"
+    },
+    "slide-token-wrapper-missing": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "\n============================================================\nHTML DESIGN TOKEN VALIDATION SUMMARY\n============================================================\n\n✗ SPECIFIED: 0/1 passed\n  ✗ missing.html\n      ├─ File not found\n\n------------------------------------------------------------\n✗ FAILED: 1/1 files have issues (1 total errors)\n------------------------------------------------------------\n"
+    },
+    "smoke-domains-registry-guard": {
+      "exit": 2,
+      "outputs": {},
+      "stderr": "FAIL: CSV_CONFIG has 12 domains, expected 999\n      Set EXPECTED_DOMAIN_COUNT after an intentional registry change.\n",
+      "stdout": ""
+    },
+    "smoke-stacks-registry-guard": {
+      "exit": 2,
+      "outputs": {},
+      "stderr": "FAIL: STACK_CONFIG has 22 stacks, expected 999\n      Set EXPECTED_STACK_COUNT to override after an intentional change.\n",
+      "stdout": ""
+    },
+    "summary-check": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Catalog summary is current.\n"
+    },
+    "summary-invalid-date": {
+      "exit": 2,
+      "outputs": {},
+      "stderr": "generate-catalog-summary: verified-at must use YYYY-MM-DD\n",
+      "stdout": ""
+    },
+    "summary-write": {
+      "exit": 0,
+      "outputs": {
+        "pipeline/src/ui-ux-pro-max/data/catalog-summary.json": {
+          "bytes": 1229,
+          "sha256": "483c7e998f927a619ea6fdae55c44c6b6786822ea87571e87d15161444287f42"
+        }
+      },
+      "stderr": "",
+      "stdout": "Generated catalog summary.\n"
+    },
+    "summary-write-then-check": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Catalog summary is current.\n"
+    },
+    "tailwind-create": {
+      "exit": 0,
+      "outputs": {
+        "tailwind.config.ts": {
+          "bytes": 395,
+          "sha256": "36dc483c11983688eee3b2f3b39b577c2fd5165f4882f50504654d2e7e6e3902"
+        }
+      },
+      "stderr": "",
+      "stdout": "Configuration written to <scratch>/tailwind.config.ts\n"
+    },
+    "tailwind-existing-protected": {
+      "exit": 1,
+      "outputs": {
+        "tailwind.config.ts": {
+          "bytes": 395,
+          "sha256": "36dc483c11983688eee3b2f3b39b577c2fd5165f4882f50504654d2e7e6e3902"
+        }
+      },
+      "stderr": "Tailwind configuration already exists: <scratch>/tailwind.config.ts. Refusing to create or overwrite a competing config; re-run with --force only if this is intentional.\n",
+      "stdout": ""
+    },
+    "tokens-css-write": {
+      "exit": 0,
+      "outputs": {
+        "assets/design-tokens.css": {
+          "bytes": 3698,
+          "sha256": "8e0eb0df89b39a8739954503ac203a38a1aac672b5b1f4b723d82219d5d2929b"
+        }
+      },
+      "stderr": "",
+      "stdout": "Generated: <scratch>/assets/design-tokens.css\n"
+    },
+    "tokens-embed-minimal": {
+      "exit": 0,
+      "outputs": {},
+      "stderr": "",
+      "stdout": {
+        "bytes": 1517,
+        "sha256": "de6d51c2fc5f64f7bc7b5d9b09efbb53533a814e09d2480d76098faf96ad2b58"
+      }
+    },
+    "tokens-validation-violations": {
+      "exit": 1,
+      "outputs": {},
+      "stderr": "",
+      "stdout": "Scanning <scratch>/component for token violations...\n\n⚠️  Found 2 potential token violations:\n\n📁 <scratch>/component/style.css\n   Line 1: Hardcoded hex color\n   Found: #1a2b3c\n   Suggestion: Use var(--color-*) token\n   Context: .card { color: #1a2b3c; padding: 16px; }\n\n   Line 1: Hardcoded pixel value\n   Found: : 16px\n   Suggestion: Use var(--space-*) or var(--radius-*) token\n   Context: .card { color: #1a2b3c; padding: 16px; }\n\n\n📊 Summary:\n   Hardcoded hex color: 1\n   Hardcoded pixel value: 1\n\n"
+    }
+  }
+}

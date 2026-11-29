@@ -1,6 +1,6 @@
 # Phase 0 checkpoint
 
-**Status** Blocked by the checkpoint whitespace check on 2026-11-29.
+**Status** Passed on 2026-11-29 after the whitespace cleanup.
 
 The refactor scope is the whole repository. The local baseline on
 `feature/hirad-adoption` is `0e73641cfd34fcd47f2d54b3173fb39ae4a077f5`, based
@@ -9,7 +9,7 @@ on `6ec2bb58334ca3014573c4cbd4834ee3a40afd9d`. The checkpoint contains
 the checks. The `.codex/` scratch directory and `.temp/` are covered by
 repository-local exclude rules. The checkpoint contains neither directory.
 
-## Starting checks
+## First attempt on the original checkpoint
 
 | Check | Result |
 | --- | --- |
@@ -35,7 +35,25 @@ spaces on three Markdown hard-break lines in
 [`template-validation-findings.md`](../../template-validation-findings.md).
 [Full whitespace output](../../../.temp/m943717d3/test-evidence/checkpoint-whitespace.txt)
 
-Phase 1 did not start. The aggregate data run, regression suites, Playwright,
-and gallery build remain unverified on the checkpoint. The source in the
-checkpoint was preserved so the recorded failure can be addressed separately.
+Phase 1 stayed on hold after the first attempt. The checkpoint source was
+preserved for the separate whitespace repair.
 Raw logs are in [the milestone workspace](../../../.temp/m943717d3/test-evidence/).
+
+## Rerun from the clean baseline
+
+The Phase 1 source baseline is
+`b5139a6195c5aeadb79969f59be3c8352fd17c84` on `feature/hirad-adoption`.
+Git reported a clean worktree before and after the 11 starting checks.
+Both whitespace checks, all four validation scripts, asset sync, both shipped
+skill contracts, and the domain and stack smoke tests passed.
+[Rerun log](../../../.temp/m943717d3/test-evidence/phase-0-rerun/revision.txt)
+
+The repairs removed the blank EOF line in each of the 15 Python copies and
+used backslash hard breaks for the three Markdown lines. Each Python file
+produced an identical AST and identical compiled bytecode. The complete
+Markdown document produced identical HTML before and after the cleanup.
+[Python proof](../../../.temp/m943717d3/test-evidence/whitespace-behavior.txt) ·
+[Markdown proof](../../../.temp/m943717d3/test-evidence/whitespace-markdown.txt)
+
+The full aggregate, regression suites, Playwright, and gallery build are
+reserved for Phase 4 under the milestone's test policy.
