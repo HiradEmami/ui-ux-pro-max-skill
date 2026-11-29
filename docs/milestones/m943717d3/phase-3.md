@@ -41,3 +41,7 @@ Completed. The existing Tests job now covers gallery and static preview browser 
 ## P2-P10
 
 Completed. Init, update, and uninstall now share the same optional AI validation. The Phase 2 row named platforms in error. The compiled installer passed its original expected CLI and filesystem contract, including invalid selectors on all three commands, accepted arguments, help and command behavior.
+
+## P2-P11
+
+Completed. Uses sets for file membership and retains the sorted union and comparison order. The scratch A/B check matched clean and stale/missing/extra output, with a CRLF versus LF fixture. The live mirror check and the frozen asset/release writer slice passed.

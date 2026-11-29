@@ -116,17 +116,17 @@ async function diffDir(sourceDir, targetDir, label, drift) {
     return;
   }
 
-  const sourceFiles = (await listFiles(sourceDir)).filter((f) => !isExcludedAssetFile(f));
-  const targetFiles = (await listFiles(targetDir)).filter((f) => !isExcludedAssetFile(f));
+  const sourceFiles = new Set((await listFiles(sourceDir)).filter((f) => !isExcludedAssetFile(f)));
+  const targetFiles = new Set((await listFiles(targetDir)).filter((f) => !isExcludedAssetFile(f)));
   const allFiles = [...new Set([...sourceFiles, ...targetFiles])].sort();
 
   for (const file of allFiles) {
     const sourcePath = join(sourceDir, file);
     const targetPath = join(targetDir, file);
 
-    if (!sourceFiles.includes(file)) {
+    if (!sourceFiles.has(file)) {
       drift.push(`extra asset file: ${label}/${file}`);
-    } else if (!targetFiles.includes(file)) {
+    } else if (!targetFiles.has(file)) {
       drift.push(`missing asset file: ${label}/${file}`);
     } else if ((await fileHash(sourcePath)) !== (await fileHash(targetPath))) {
       drift.push(`stale asset file: ${label}/${file}`);
