@@ -139,13 +139,21 @@ working diff passed whitespace checks.
 
 ## Reproduce locally
 
-Use a fresh output folder with the ordinary renderer. The timing and browser
-tools in the review directory exercise the same local endpoints and files.
+From the repository root, use the tracked Fieldwork input bundles and
+fresh output directories. Each bundle supplies its configuration, content,
+and local media to the normal renderer.
 
-```powershell
-python -B src/ui-ux-pro-max/scripts/render_site.py --data-dir out/catalog-redesign/data --output-dir out/catalog-redesign/rebuild
-node out/catalog-redesign/capture.cjs rebuild
-node out/catalog-redesign/workflows.cjs after picker
-node cli/scripts/run-python.mjs -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p 'test_*.py'
-node cli/scripts/sync-assets.mjs --check
+```sh
+node cli/scripts/run-python.mjs -B src/ui-ux-pro-max/scripts/render_site.py --data-dir projects/fieldwork-supply/data --output-dir out/fieldwork-store-review
+node cli/scripts/run-python.mjs -B src/ui-ux-pro-max/scripts/render_site.py --data-dir projects/fieldwork-operations/data --output-dir out/fieldwork-operations-review
 ```
+
+Open the storefront at `out/fieldwork-store-review/pages/store/index.html`.
+The operations dashboard and delivery catalog are under
+`out/fieldwork-operations-review/pages/overview/index.html` and
+`out/fieldwork-operations-review/pages/catalog/index.html`.
+
+The review fixtures, browser captures, and capture scripts in
+`out/catalog-redesign/` are optional historical evidence from a separate
+run. The Fieldwork commands reproduce the current showcase, with the
+original review inputs documented above.

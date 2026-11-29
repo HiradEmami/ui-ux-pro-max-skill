@@ -3,7 +3,9 @@
 The November 28, 2026 validation reproduced three defects across search,
 maintenance recovery, and locale-aware number formatting. The normal
 acceptance paths passed. The cases below capture the inputs, observed
-results, and checks needed to close each finding.
+results, and checks needed to close each finding. The reproduction and cause
+sections describe the November 28 snapshot. The verification notes below
+record the checks on the current renderer.
 
 ## 1. Search misses displayed prices and equivalent Unicode text
 
@@ -32,14 +34,21 @@ their raw fallback text, and localized formatting changes the displayed
 price afterward. The runtime lowercases the index values and query without
 normalizing their Unicode representation. [Collection controls](../src/ui-ux-pro-max/scripts/template_preset_collection_controls.py)
 
-- [ ] Searching with either the displayed French price or `1234.50 EUR`
+- [x] Searching with either the displayed French price or `1234.50 EUR`
   finds the product when `price` is a configured search field.
-- [ ] Both Unicode representations of `Café` match the same product.
+- [x] Both Unicode representations of `Café` match the same product.
 - [ ] A collection configured to search only titles does not match a query
   that appears only in a price. Category filters still combine with search,
   and clearing the controls restores the full collection.
 - [ ] The browser regression uses the actual rendered price and both
   Unicode representations as search input.
+
+**Current verification.** The shipped collection script matched the
+rendered French price, its raw equivalent, and both Unicode forms of
+the product title in a Node DOM harness. A title-only fixture excluded
+the price. The dedicated browser regression and the combined category
+and clear-control criterion still need direct verification.
+[Collection regression](../src/ui-ux-pro-max/scripts/tests/test_template_collection_controls.py)
 
 ## 2. A shortcut URL loses its styles after maintenance is disabled
 
@@ -75,15 +84,22 @@ requested URL without first redirecting the no-slash form to its
 canonical URL. The browser resolves relative links from the original
 URL. [Local preview routing](../src/ui-ux-pro-max/scripts/site_maintenance_preview.py)
 
-- [ ] In normal mode, `/manual/pages/overview` redirects to the canonical
+- [x] In normal mode, `/manual/pages/overview` redirects to the canonical
   directory URL, and the page and shared styles load with HTTP 200.
   The explicit `index.html` URL continues to load directly.
-- [ ] The mounted entry point `/manual` redirects to `/manual/`.
-- [ ] With maintenance enabled, managed page routes still return HTTP 503.
+- [x] The mounted entry point `/manual` redirects to `/manual/`.
+- [x] With maintenance enabled, managed page routes still return HTTP 503.
   HEAD sends an empty body, the configured retry header remains optional,
   and maintenance CSS and an exempt status route still return HTTP 200.
-- [ ] Regression tests verify directory URLs at the root and under a
+- [x] Regression tests verify directory URLs at the root and under a
   mount, including the stylesheet request after following the redirect.
+
+**Current verification.** The loopback regressions assert query-preserving
+GET and HEAD redirects, stylesheet HTTP 200 after following the redirect,
+direct index access, and bare-mount redirects. The maintenance-on test
+also checks the 503 responses, the optional retry header, and reachable
+assets and exempt routes.
+[Maintenance regressions](../src/ui-ux-pro-max/scripts/tests/test_site_maintenance.py)
 
 ## 3. Tiny nonzero metrics display as zero
 
@@ -110,14 +126,21 @@ The decimal formatter caps the output at 20 fractional digits. The valid
 input falls below the display precision and is rounded to zero.
 [Locale-aware number formatter](../src/ui-ux-pro-max/scripts/template_localized_value.py)
 
-- [ ] The dashboard displays `1e-21` and `-1e-21` as distinguishable nonzero
+- [x] The dashboard displays `1e-21` and `-1e-21` as distinguishable nonzero
   values in `en-GB` and `fr-FR`. Locale-aware scientific notation is
   acceptable for values below the ordinary decimal display precision.
-- [ ] A true zero still displays as zero. Ordinary numbers keep their
+- [x] A true zero still displays as zero. Ordinary numbers keep their
   locale-specific separators. JPY and KWD retain their currency
   precision, and raw values and no-script fallbacks stay intact.
 - [ ] A browser regression checks the visible metric text as well as the
   raw input, including the positive, negative, and exact-zero cases.
+
+**Current verification.** The shipped number formatter was exercised
+in a Node DOM harness for positive and negative tiny values, true zero,
+ordinary decimals, and JPY and KWD precision. The HTML regression checks
+retained raw values and no-script text. A dedicated browser check of
+the tiny values remains open.
+[Localized value regressions](../src/ui-ux-pro-max/scripts/tests/test_template_localized_values.py)
 
 ## Scratch export
 
