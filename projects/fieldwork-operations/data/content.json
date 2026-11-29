@@ -1,0 +1,521 @@
+{
+  "pages": {
+    "overview": {
+      "title": "Release overview",
+      "description": "Fieldwork CSV export is in final review. Peak-traffic testing and the production fixture are still open.",
+      "action": "Jump to release activity",
+      "metrics": [
+        {
+          "label": "Work items ready",
+          "value": 5
+        },
+        {
+          "label": "Open risks",
+          "value": 2
+        },
+        {
+          "label": "Blocked inputs",
+          "value": 1
+        }
+      ],
+      "attention": [
+        {
+          "title": "Peak-traffic export test",
+          "status": "High impact",
+          "detail": "Run the last load test at 250 concurrent exports before approval.",
+          "url": "../risks/index.html"
+        },
+        {
+          "title": "Production-shaped fixture",
+          "status": "Blocked",
+          "detail": "Data Platform owns the fixture. It is due Thursday at 2:00 p.m.",
+          "url": "../dependencies/index.html"
+        }
+      ],
+      "reports_title": "Release activity",
+      "reports": [
+        {
+          "name": {
+            "$data": "delivery.name"
+          },
+          "owner": {
+            "$data": "delivery.owner"
+          },
+          "status": {
+            "$data": "delivery.status"
+          }
+        },
+        {
+          "name": "Column mapping",
+          "owner": "Data Platform",
+          "status": "Ready"
+        },
+        {
+          "name": "Export recovery path",
+          "owner": "Reliability",
+          "status": "Ready"
+        },
+        {
+          "name": "Support runbook",
+          "owner": "Customer Operations",
+          "status": "Ready"
+        }
+      ],
+      "presets": {
+        "readiness": {
+          "title": "Release checks passed",
+          "kind": "bar",
+          "unit": "out of 10",
+          "points": [
+            {
+              "label": "Mon",
+              "value": {
+                "type": "number",
+                "value": 5
+              }
+            },
+            {
+              "label": "Tue",
+              "value": {
+                "type": "number",
+                "value": 7
+              }
+            },
+            {
+              "label": "Wed",
+              "value": {
+                "type": "number",
+                "value": 8
+              }
+            },
+            {
+              "label": "Thu",
+              "value": {
+                "type": "number",
+                "value": 9
+              }
+            }
+          ]
+        }
+      }
+    },
+    "weekly-report": {
+      "title": "Weekly report",
+      "description": "The export release is ready for final review once one load test and the retry copy are signed off.",
+      "action": "Read the decision",
+      "sections": [
+        {
+          "kind": "callout",
+          "title": "Decision needed",
+          "rows": [
+            [
+              "Retry message",
+              "Approve the recovery copy before the release goes live."
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "This week’s evidence",
+          "rows": [
+            [
+              "Work item",
+              "Status",
+              "Evidence"
+            ],
+            [
+              "CSV export",
+              "Ready",
+              "Keyboard and mobile review"
+            ],
+            [
+              "Retry message",
+              "Awaiting approval",
+              "Reviewed error states"
+            ]
+          ]
+        },
+        {
+          "kind": "timeline",
+          "title": "Next checkpoint",
+          "rows": [
+            [
+              {
+                "$data": "delivery.deadline"
+              },
+              {
+                "$data": "delivery.name"
+              },
+              {
+                "$data": "delivery.owner"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "risks": {
+      "title": "Risks",
+      "description": "Two risks are open for the CSV export launch.",
+      "action": "Review open risks",
+      "sections": [
+        {
+          "kind": "table",
+          "title": "Open risks",
+          "rows": [
+            [
+              "Risk",
+              "Likelihood",
+              "Impact",
+              "Owner",
+              "Next step"
+            ],
+            [
+              "Slow exports at peak traffic",
+              "High",
+              "High",
+              "Reliability",
+              "Run a load test"
+            ],
+            [
+              "Missing production-shaped fixture",
+              "Medium",
+              "Medium",
+              "Data Platform",
+              {
+                "$data": "delivery.deadline"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "facts",
+          "title": "Release context",
+          "rows": [
+            [
+              "Delivery",
+              {
+                "$data": "delivery.name"
+              }
+            ],
+            [
+              "Status",
+              {
+                "$data": "delivery.status"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "dependencies": {
+      "title": "Dependencies",
+      "description": "Review the inputs the release needs, who owns them, and when they are due.",
+      "action": "Review required inputs",
+      "sections": [
+        {
+          "kind": "table",
+          "title": "Required inputs",
+          "rows": [
+            [
+              "Input",
+              "Owner",
+              "Due",
+              "Status"
+            ],
+            [
+              "Production-shaped fixture",
+              "Data Platform",
+              {
+                "$data": "delivery.deadline"
+              },
+              "Blocked"
+            ],
+            [
+              "Retry message",
+              "Content Design",
+              "Wednesday",
+              "Ready for review"
+            ]
+          ]
+        },
+        {
+          "kind": "steps",
+          "title": "Accepting an input",
+          "rows": [
+            [
+              "Run the fixture",
+              "Exercise the CSV export path with the production-shaped data."
+            ],
+            [
+              "Record the result",
+              "Add the evidence to the delivery record."
+            ]
+          ]
+        }
+      ]
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "description": "Review the handoff package and the two items still waiting for approval.",
+      "action": "Review the handoff",
+      "sections": [
+        {
+          "kind": "facts",
+          "title": "Handoff summary",
+          "rows": [
+            [
+              "Delivery",
+              {
+                "$data": "delivery.name"
+              }
+            ],
+            [
+              "Owner",
+              {
+                "$data": "delivery.owner"
+              }
+            ],
+            [
+              "Status",
+              {
+                "$data": "delivery.status"
+              }
+            ],
+            [
+              "Next checkpoint",
+              {
+                "$data": "delivery.deadline"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "Delivery items",
+          "rows": [
+            [
+              "Item",
+              "Evidence",
+              "Status"
+            ],
+            [
+              "CSV export",
+              "Keyboard and mobile review",
+              "Ready"
+            ],
+            [
+              "Retry message",
+              "Reviewed error states",
+              "Awaiting approval"
+            ]
+          ]
+        }
+      ]
+    },
+    "costs": {
+      "title": "Costs",
+      "description": "Follow the approved budget, spend to date, and forecast for the export release.",
+      "action": "Review cost breakdown",
+      "sections": [
+        {
+          "kind": "stats",
+          "title": "Budget position",
+          "rows": [
+            [
+              {
+                "$data": "costs.budget"
+              },
+              "Approved budget"
+            ],
+            [
+              {
+                "$data": "costs.actual"
+              },
+              "Spend to date"
+            ],
+            [
+              {
+                "$data": "costs.forecast"
+              },
+              "Forecast at completion"
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "Spend by workstream",
+          "rows": [
+            [
+              "Workstream",
+              "Budget",
+              "Spend to date"
+            ],
+            [
+              "Infrastructure",
+              "$3,500",
+              "$3,100"
+            ],
+            [
+              "Testing",
+              "$6,000",
+              "$3,400"
+            ],
+            [
+              "Tools and access",
+              "$10,500",
+              "$5,900"
+            ]
+          ]
+        },
+        {
+          "kind": "list",
+          "title": "Next review",
+          "rows": [
+            [
+              "Infrastructure",
+              "Reconcile the load test invoice against the estimate."
+            ]
+          ]
+        }
+      ]
+    },
+    "catalog": {
+      "title": "The Fieldwork delivery book",
+      "description": "The decisions, evidence, and handoff behind Fieldwork’s CSV export release.",
+      "label": "Product Delivery Catalog",
+      "overview": [
+        {
+          "title": "Release scope",
+          "description": "CSV exports for order and inventory data, with a recovery path for interrupted exports."
+        },
+        {
+          "title": "Handoff owners",
+          "description": "Reporting owns the release. Reliability owns recovery. Customer Operations owns first-day support."
+        }
+      ],
+      "stats": [
+        {
+          "label": "Chapters",
+          "value": 2
+        },
+        {
+          "label": "Evidence pages",
+          "value": 3
+        },
+        {
+          "label": "Release scope",
+          "value": "Pilot"
+        }
+      ],
+      "chapters": [
+        {
+          "title": "Discovery",
+          "pages": [
+            {
+              "key": "handoff-path",
+              "title": "A shorter handoff path",
+              "summary": "The release team consolidated ownership, status, and support instructions into a single handoff.",
+              "starting_point": "Reviewers had to ask who owned CSV export and where to find the latest decision.",
+              "what_changed": "The release overview linked to its current owner, open decisions, and support handoff from one page.",
+              "findings": [
+                "Five of six pilot reviewers reached the support instructions without help.",
+                "One reviewer expected the owner to appear beside the release date."
+              ],
+              "takeaway": "Keep the owner next to the date and link the support handoff from the release overview.",
+              "status": "Reviewed",
+              "metrics": [
+                {
+                  "label": "Unaided handoffs",
+                  "value": 5,
+                  "max": 6
+                }
+              ],
+              "sources": [
+                {
+                  "label": "Release overview"
+                },
+                {
+                  "label": "Release readiness",
+                  "url": "#book-page-readiness"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Delivery",
+          "pages": [
+            {
+              "key": "readiness",
+              "title": "Release readiness",
+              "summary": "The release is in final review. Nine of ten checks passed, with peak-traffic testing still open.",
+              "starting_point": "The release checklist covered deployment. Recovery steps lived in a separate document.",
+              "what_changed": "The team added a recovery rehearsal and named an owner for the first day.",
+              "findings": [
+                "Two reviewers located the correct recovery instructions without help.",
+                "The release archive includes build notes and the recovery walkthrough."
+              ],
+              "takeaway": "Run the peak-traffic test and review the recovery walkthrough with the package before approval.",
+              "status": "In final review",
+              "metrics": [
+                {
+                  "label": "Release checks passed",
+                  "value": 9,
+                  "max": 10
+                }
+              ],
+              "sources": [
+                {
+                  "label": "Weekly decision and evidence"
+                },
+                {
+                  "label": "Open release risks"
+                }
+              ]
+            },
+            {
+              "key": "first-day",
+              "title": "First-day support",
+              "summary": "A short runbook gives Customer Operations the approved answers for export delays and retries.",
+              "starting_point": "Support had the release date and feature list, with general troubleshooting guidance.",
+              "what_changed": "The handoff added the two common scenarios and a direct link to the change log.",
+              "findings": [
+                "Customer Operations resolved both rehearsal scenarios using the runbook.",
+                "The recovery handoff now points to Reliability when an export does not resume."
+              ],
+              "takeaway": "Update the runbook when the same question recurs and keep the escalation owner visible.",
+              "status": "Ready",
+              "sources": [
+                {
+                  "label": "Delivery handoff"
+                },
+                {
+                  "label": "Release readiness",
+                  "url": "#book-page-readiness"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cover_image": {
+        "src": "images/fieldwork-planning-pad.jpg",
+        "alt": "Close-up of a ruled Fieldwork planning pad and its cloth binding."
+      }
+    }
+  },
+  "data": {
+    "delivery": {
+      "name": "CSV export release",
+      "owner": "Reporting",
+      "status": "In final review",
+      "deadline": "Thursday, 2:00 p.m."
+    },
+    "costs": {
+      "budget": "$20,000",
+      "actual": "$12,400",
+      "forecast": "$18,600"
+    }
+  }
+}

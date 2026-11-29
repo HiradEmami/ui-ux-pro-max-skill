@@ -1,0 +1,131 @@
+.uipro-inspect-mode, .uipro-inspect-mode * {
+  cursor: crosshair !important;
+}
+
+.uipro-inspect-mode .uipro-inspect-hover {
+  outline: 2px dashed #7c3aed !important;
+  outline-offset: -2px !important;
+}
+
+.uipro-inspect-mode .uipro-inspect-picked {
+  outline: 3px solid #6d28d9 !important;
+  outline-offset: -3px !important;
+}
+
+.uipro-inspect-mode :where(.uipro-inspect-grip-parent, .uipro-inspect-drop-parent) {
+  position: relative;
+}
+
+.uipro-inspect-mode .uipro-inspect-grip {
+  position: absolute;
+  inset-block-start: .375rem;
+  inset-inline-end: .375rem;
+  z-index: 2;
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  place-items: center;
+  border: 1px solid #6d28d9;
+  border-radius: .5rem;
+  background: #fff;
+  color: #5b21b6;
+  cursor: grab !important;
+  touch-action: none;
+  user-select: none;
+}
+
+.uipro-inspect-mode .uipro-inspect-grip::after {
+  inline-size: .75rem;
+  block-size: 1.125rem;
+  background: radial-gradient(circle, currentColor 1.25px, transparent 1.5px) 0 0 / 6px 6px;
+  content: "";
+  pointer-events: none;
+}
+
+.uipro-inspect-mode .uipro-inspect-grip-moving {
+  cursor: grabbing !important;
+}
+
+.uipro-inspect-mode .uipro-inspect-drop-guide {
+  position: absolute;
+  z-index: 2;
+  border-radius: 4px;
+  background: #6d28d9;
+  pointer-events: none;
+}
+
+.uipro-inspect-drop-block-start,
+.uipro-inspect-drop-block-end {
+  inset-inline: 0;
+  block-size: 4px;
+}
+
+.uipro-inspect-drop-inline-start,
+.uipro-inspect-drop-inline-end {
+  inset-block: 0;
+  inline-size: 4px;
+}
+
+.uipro-inspect-drop-block-start { inset-block-start: 0; }
+.uipro-inspect-drop-block-end { inset-block-end: 0; }
+.uipro-inspect-drop-inline-start { inset-inline-start: 0; }
+.uipro-inspect-drop-inline-end { inset-inline-end: 0; }
+
+.uipro-inspect-drop-parent:has(.uipro-inspect-drop-block-start) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: 0 .3rem;
+}
+.uipro-inspect-drop-parent:has(.uipro-inspect-drop-block-end) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: 0 -.3rem;
+}
+.uipro-inspect-drop-parent:has(.uipro-inspect-drop-inline-start) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: .3rem 0;
+}
+.uipro-inspect-drop-parent:has(.uipro-inspect-drop-inline-end) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: -.3rem 0;
+}
+.uipro-inspect-drop-parent:dir(rtl):has(.uipro-inspect-drop-inline-start) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: -.3rem 0;
+}
+.uipro-inspect-drop-parent:dir(rtl):has(.uipro-inspect-drop-inline-end) > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) {
+  translate: .3rem 0;
+}
+.uipro-inspect-pin {
+  position: fixed;
+  z-index: 10000;
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid white;
+  border-radius: 50% 50% 50% 12%;
+  background: #6d28d9;
+  box-shadow: 0 0 0 1px #6d28d9;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+.uipro-inspect-pin[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .uipro-inspect-mode .uipro-inspect-hover { transition: outline-color .12s ease, outline-offset .12s ease; }
+  .uipro-inspect-mode .uipro-inspect-picked {
+    animation: inspect-selection .16s ease-out;
+    transition: color .12s ease;
+  }
+  .uipro-inspect-drop-guide { animation: inspect-insertion .12s ease-out; }
+  .uipro-inspect-drop-parent > :not(.uipro-inspect-drop-guide, .uipro-inspect-grip) { transition: translate .12s ease-out; }
+  .uipro-inspect-pin:not([hidden]) { animation: inspect-insertion .16s ease-out; }
+}
+@keyframes inspect-selection { from { box-shadow: inset 0 0 0 4px rgb(109 40 217 / .25); } }
+@keyframes inspect-insertion { from { opacity: .55; } }
+
+@media (prefers-color-scheme: dark) {
+  .uipro-inspect-mode .uipro-inspect-hover {
+    outline-color: #c4b5fd !important;
+  }
+
+  .uipro-inspect-mode .uipro-inspect-picked {
+    outline-color: #ddd6fe !important;
+  }
+
+  .uipro-inspect-mode .uipro-inspect-drop-guide {
+    background: #ddd6fe;
+  }
+}

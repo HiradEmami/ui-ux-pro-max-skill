@@ -1,0 +1,150 @@
+/* Publication layout for the editable Fieldwork catalog. */
+@media screen {
+  .product-delivery-book {
+    --publication-paper: light-dark(#fdfbf6, #22211e);
+    --publication-ink: light-dark(#211f1c, #f2eee6);
+    --publication-muted: light-dark(#59564f, #c8c2b8);
+    --publication-rule: light-dark(#d8d3c8, #514d44);
+    --publication-serif: Georgia, "Times New Roman", serif;
+    --book-panel: var(--publication-paper);
+    --book-trim: var(--publication-rule);
+    --book-serif: var(--publication-serif);
+    font-family: var(--fieldwork-ui);
+  }
+  .product-delivery-book[data-presentation-width] { --presentation-width: var(--fieldwork-shell); }
+  .product-delivery-book .book-masthead {
+    margin-block-end: clamp(.6rem, 2vw, 1.35rem);
+    padding-block: .4rem;
+    background: var(--color-background);
+  }
+  .product-delivery-book .book-brand { color: var(--publication-ink); font-size: .88rem; font-weight: 700; }
+  .product-delivery-book .book-brand::before { display: none; }
+  .product-delivery-book .book-print { border-radius: .3rem; font-size: .85rem; font-weight: 630; }
+  .product-delivery-book .book-progress { margin: 0; }
+  .product-delivery-book .book-sheet {
+    border: 1px solid var(--publication-rule);
+    border-radius: 0;
+    background: var(--publication-paper);
+    color: var(--publication-ink);
+    box-shadow: none;
+  }
+  .product-delivery-book .book-cover {
+    padding: clamp(1.35rem, 4vw, 3.75rem);
+    border: 0;
+    border-radius: 0;
+    background: var(--publication-paper);
+    color: var(--publication-ink);
+  }
+  .product-delivery-book .book-cover h1 {
+    max-inline-size: 13ch;
+    margin: 0 0 clamp(.7rem, 2vw, 1.35rem);
+    color: inherit;
+    font-family: var(--publication-serif);
+    font-size: clamp(2.6rem, 5.2vw, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -.06em;
+    text-wrap: initial;
+  }
+  .product-delivery-book :is(.book-cover, .book-opening) p {
+    max-inline-size: 40ch;
+    margin-block: 0;
+    color: var(--publication-muted);
+    line-height: 1.6;
+  }
+  .product-delivery-book .book-cover .book-command {
+    margin-block-start: clamp(.7rem, 2vw, 1.5rem);
+    border-radius: .25rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    outline-color: var(--color-ring);
+    font-size: .88rem;
+  }
+  .product-delivery-book .book-cover .book-command:hover { text-decoration: underline; text-underline-offset: .17em; }
+  .product-delivery-book .book-cover-image { margin: 1.2rem 0 0; }
+  .product-delivery-book .book-cover-image img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
+    object-position: center 45%;
+    filter: grayscale(1);
+  }
+  .product-delivery-book .book-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.4rem, 1.2vw, 1rem);
+    border-block-start: 1px solid var(--publication-rule);
+    background: var(--publication-paper);
+    color: var(--publication-ink);
+  }
+  .product-delivery-book .book-stat { border: 0; }
+  .product-delivery-book .book-stat + .book-stat { border-inline-start: 1px solid var(--publication-rule); }
+  .product-delivery-book .book-stat dt { color: var(--publication-muted); }
+  .product-delivery-book .book-stat dd { font-size: clamp(1.38rem, 3vw, 2.2rem); }
+  .product-delivery-book :is(.book-cover-notes, .book-page-notes) { line-height: 1.65; }
+  .product-delivery-book .book-intro-sections h2 {
+    margin-block-end: .25rem;
+    font-family: var(--publication-serif);
+    font-size: clamp(1.45rem, 3.1vw, 2.1rem);
+    font-weight: 400;
+    letter-spacing: -.035em;
+  }
+  .product-delivery-book .book-opening { border-block-start: .22rem solid var(--publication-ink); }
+  .product-delivery-book .book-opening h2 {
+    max-inline-size: 20ch;
+    color: var(--publication-ink);
+    font-family: var(--publication-serif);
+    font-size: clamp(2.2rem, 5vw, 4.75rem);
+    font-weight: 400;
+    letter-spacing: -.055em;
+    line-height: 1;
+  }
+  .product-delivery-book .book-opening .book-meta {
+    color: var(--publication-ink);
+    font-size: .76rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .product-delivery-book .book-opening .book-status {
+    margin-block-start: .8rem;
+    border-radius: .2rem;
+    border-color: var(--publication-rule);
+    color: var(--publication-ink);
+    font-weight: 640;
+  }
+  .product-delivery-book .book-notes h3 { font-family: var(--fieldwork-ui); font-size: .98rem; font-weight: 670; }
+  .product-delivery-book .book-findings { border-block-start-width: 1px; }
+  .product-delivery-book .book-metrics {
+    margin-block-start: 1.05rem;
+    padding: .7rem 0;
+    border-block: 1px solid var(--publication-rule);
+    color: var(--publication-ink);
+    font-weight: 650;
+  }
+  .product-delivery-book .book-takeaway {
+    padding: .1rem 0 .1rem .9rem;
+    border-color: var(--publication-ink);
+    background: transparent;
+    color: var(--publication-ink);
+  }
+  .product-delivery-book .book-notes a { text-underline-offset: .16em; }
+  .product-delivery-book .book-side-index { padding-inline: 0; }
+  .product-delivery-book .book-search label { color: var(--publication-muted); font-size: .83rem; font-weight: 650; }
+  .product-delivery-book .book-index a { text-decoration: none; }
+  .product-delivery-book .book-index a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  .product-delivery-book .book-paging .book-command { border-radius: .25rem; }
+  @media (min-width: 52rem) {
+    .product-delivery-book .book-layout {
+      grid-template-columns: minmax(10rem, 1fr) minmax(0, 4.4fr);
+      gap: clamp(1rem, 2.6vw, 2.25rem);
+    }
+    .product-delivery-book .book-cover:has(.book-cover-image) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+      align-items: center;
+      gap: clamp(1rem, 2.7vw, 2.5rem);
+    }
+    .product-delivery-book .book-cover-image { margin: 0; }
+    .product-delivery-book .book-cover-image img { aspect-ratio: 4 / 5; }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "pages": [
+    {
+      "template": "dashboard",
+      "slug": "overview",
+      "presentation": {
+        "presets": [
+          {
+            "preset": "chart",
+            "key": "readiness"
+          }
+        ]
+      }
+    },
+    {
+      "template": "dev-report-owner-weekly",
+      "slug": "weekly-report",
+      "presentation": {
+        "width": "reading"
+      }
+    },
+    {
+      "template": "delivery-risk-register",
+      "slug": "risks"
+    },
+    {
+      "template": "delivery-dependency-board",
+      "slug": "dependencies"
+    },
+    {
+      "template": "delivery-receipt",
+      "slug": "deliveries",
+      "presentation": {
+        "width": "standard"
+      }
+    },
+    {
+      "template": "finance-budget-review",
+      "slug": "costs"
+    },
+    {
+      "slug": "catalog",
+      "template": "product-delivery-catalog",
+      "layout": {
+        "mobile_navigation": [
+          "catalog"
+        ]
+      }
+    }
+  ],
+  "layout": {
+    "header": true,
+    "footer": true,
+    "navigation": "top",
+    "mobile_navigation": [
+      "overview"
+    ],
+    "mobile_drawer": true,
+    "left_panel": "hidden",
+    "right_panel": "hidden",
+    "icons": "start",
+    "animation": false
+  },
+  "presentation": {
+    "width": "wide",
+    "density": "comfortable"
+  },
+  "themes": {
+    "default": "light",
+    "light": {
+      "brand_colors": [
+        "primary=#2455A4",
+        "secondary=#424D60",
+        "accent=#2455A4"
+      ]
+    },
+    "dark": {
+      "brand_colors": [
+        "primary=#A9C5FF",
+        "secondary=#C0C9D7",
+        "accent=#A9C5FF"
+      ]
+    }
+  },
+  "brief": "Fieldwork’s CSV export release workspace and product delivery catalog",
+  "language": "en-US",
+  "brand_colors": [
+    "#2455a4"
+  ],
+  "brand": {
+    "name": "Fieldwork Operations"
+  }
+}

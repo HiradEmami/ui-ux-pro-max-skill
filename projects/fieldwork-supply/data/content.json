@@ -1,0 +1,202 @@
+{
+  "pages": {
+    "home": {
+      "title": "Fieldwork Supply",
+      "description": "Useful objects for your everyday work.",
+      "action": "Browse the collection",
+      "features": [
+        {
+          "title": "Weekly planning",
+          "description": "Choose the next three priorities."
+        }
+      ],
+      "action_url": "../store/index.html"
+    },
+    "store": {
+      "title": "Good tools for the workday",
+      "description": "Paper, planning, and small things that keep your desk ready.",
+      "action": "Browse desk essentials",
+      "sections": [
+        {
+          "kind": "products",
+          "title": "Desk essentials",
+          "rows": [
+            [
+              "Weekly desk pad",
+              "$14",
+              "A wide sheet for priorities and follow-ups."
+            ],
+            [
+              "Cable clips",
+              "$9",
+              "Six low-profile clips for a tidy desktop."
+            ],
+            [
+              "Task notebook",
+              "$18",
+              "A compact book with a page for each workday."
+            ]
+          ],
+          "images": [
+            {
+              "src": "images/desk-pad.jpg",
+              "alt": "Weekly planning pad with a pencil on a light desk"
+            },
+            {
+              "src": "images/cable-clips.jpg",
+              "alt": "A row of low tabletop cable clips"
+            },
+            {
+              "src": "images/task-notebook.jpg",
+              "alt": "A pocket notebook on a desk"
+            }
+          ],
+          "links": [
+            "../product/index.html",
+            null,
+            null
+          ]
+        },
+        {
+          "kind": "navigation",
+          "title": "Browse by need",
+          "rows": [
+            [
+              "Planning",
+              "Find pads and notebooks."
+            ],
+            [
+              "Organization",
+              "Keep supplies in reach."
+            ]
+          ]
+        },
+        {
+          "kind": "faq",
+          "title": "Before you order",
+          "rows": [
+            [
+              "Can I order one item?",
+              "Yes. Products can be bought individually."
+            ]
+          ]
+        }
+      ]
+    },
+    "product": {
+      "title": "Weekly desk pad",
+      "description": "A wide sheet for priorities and follow-ups.",
+      "action": "Continue to checkout",
+      "sections": [
+        {
+          "kind": "gallery",
+          "title": "Product views",
+          "rows": [
+            [
+              "Weekly spread",
+              "Seven columns and a priority strip."
+            ],
+            [
+              "Paper edge",
+              "A top binding keeps loose sheets aligned."
+            ]
+          ],
+          "images": [
+            {
+              "src": "images/desk-pad.jpg",
+              "alt": "Weekly planning pad with a pencil on a light desk"
+            },
+            {
+              "src": "images/desk-pad-binding.jpg",
+              "alt": "Top edge of the weekly pad and bound pages"
+            }
+          ]
+        },
+        {
+          "kind": "facts",
+          "title": "Specifications",
+          "rows": [
+            [
+              "Price",
+              "$14"
+            ],
+            [
+              "Size",
+              "11 × 7 inches"
+            ],
+            [
+              "Sheets",
+              "52 undated pages"
+            ]
+          ]
+        }
+      ],
+      "action_url": "../checkout/index.html"
+    },
+    "checkout": {
+      "title": "Shipping details",
+      "description": "Enter example delivery details and review the order summary.",
+      "action": "Review shipping fields",
+      "sections": [
+        {
+          "kind": "form",
+          "title": "Delivery information",
+          "rows": [
+            [
+              "Full name",
+              "text",
+              "Taylor Rivera"
+            ],
+            [
+              "Email address",
+              "email",
+              "name@example.com"
+            ],
+            [
+              "Street address",
+              "text",
+              "Street and unit number"
+            ],
+            [
+              "Postal code",
+              "text",
+              "Postal or ZIP code"
+            ]
+          ]
+        },
+        {
+          "kind": "order",
+          "title": "Order summary",
+          "rows": [
+            [
+              "Weekly desk pad",
+              "$14"
+            ],
+            [
+              "Shipping",
+              "$5"
+            ],
+            [
+              "Total before tax",
+              "$19"
+            ]
+          ]
+        },
+        {
+          "kind": "steps",
+          "title": "Checkout progress",
+          "rows": [
+            [
+              "Shipping",
+              "Confirm the destination."
+            ],
+            [
+              "Review",
+              "Check items and delivery together."
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -25,6 +25,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 from core import search, DATA_DIR
+from palette import analyze_palettes, parse_locks, parse_seeds
 from reasoning_contract import apply_decision_rules, parse_decision_rules
 
 # Force UTF-8 for stdout/stderr to handle emojis/box-drawing chars on Windows (cp1252 default)
@@ -472,7 +473,8 @@ class DesignSystemGenerator:
         return search_result.get("results", [])
 
     def generate(self, query: str, project_name: str = None,
-                 variance: int = None, motion: int = None, density: int = None) -> dict:
+                 variance: int = None, motion: int = None, density: int = None,
+                 color_mode: str = None) -> dict:
         """Generate complete design system recommendation.
 
         variance/motion/density are optional 1-10 dials (see DIAL_TIERS) that bias
@@ -515,7 +517,7 @@ class DesignSystemGenerator:
         # Resolve the mode from the style + query first, then pick a palette that
         # agrees with it. Ranking colors independently is what let a dark-primary
         # style ship with a light background.
-        color_mode = reasoning.get("preferred_mode") or _resolve_color_mode(query, best_style)
+        color_mode = color_mode or reasoning.get("preferred_mode") or _resolve_color_mode(query, best_style)
         best_color = _select_palette_for_mode(color_results, color_mode, category)
         best_typography = typography_results[0] if typography_results else {}
         best_landing = next(
@@ -1103,12 +1105,124 @@ def format_tokens_css(tokens: dict) -> str:
     return css
 
 
+def _palette_catalog(query: str, category: str, mode: str, default_category: str) -> list:
+    """Find related CSV rows and convert them to their final light/dark roles."""
+    related = search(query, "color", max_results=20).get("results", [])
+    priorities = dict.fromkeys(
+        [category, default_category] + [row.get("Product Type") for row in related]
+    )
+    order = {name: index for index, name in enumerate(priorities)}
+    with (DATA_DIR / "colors.csv").open(encoding="utf-8", newline="") as handle:
+        rows = [row for row in csv.DictReader(handle) if row["Product Type"] in order]
+    rows.sort(key=lambda row: order[row["Product Type"]])
+
+    candidates = []
+    for row in rows:
+        is_dark = _palette_is_dark(row)
+        if mode == "light" and is_dark:
+            continue
+        final_row = _derive_dark_palette(row) if mode == "dark" and not is_dark else row
+        colors = {
+            role: final_row.get("Accent" if role == "accent" else
+                                "On Accent" if role == "on_accent" else label, "")
+            for label, role, _ in SEMANTIC_COLOR_ENTRIES
+        }
+        candidates.append({
+            "id": f"catalog-{row['No']}",
+            "category": row["Product Type"],
+            "colors": colors,
+            "source": {
+                "kind": "catalog",
+                "row": row["No"],
+                "category": row["Product Type"],
+                "mode_derivation": final_row.get("_mode_derivation"),
+                "notes": row.get("Notes", ""),
+            },
+        })
+    return candidates
+
+
+def _apply_palette(design_system: dict, candidate: dict) -> dict:
+    """Apply one verified palette with the existing semantic and legacy role names."""
+    colors = candidate["colors"]
+    source = candidate["source"]
+    return {
+        **design_system,
+        "colors": {
+            **colors,
+            "notes": source.get("notes", "") if source.get("kind") == "catalog" else candidate["reason"],
+            "cta": colors["accent"],
+            "text": colors["foreground"],
+            "on_cta": colors["on_accent"],
+        },
+        "source_identities": {
+            **design_system["source_identities"],
+            "color": source.get("category") if source.get("kind") == "catalog" else candidate["id"],
+        },
+        "source_derivations": {
+            **design_system["source_derivations"],
+            "color_mode": source.get("mode_derivation"),
+        },
+    }
+
+
+def format_palette_analysis(analysis: dict) -> str:
+    """Describe recommendations and contrast failures without changing token streams."""
+    lines = [
+        "## Palette analysis", "", f"Mode: {analysis['mode']}", analysis["message"],
+    ]
+    for seed in analysis["seeds"]:
+        lines.append(f"- {seed['role']}: {seed['original']} → {seed['normalized']} ({seed['origin']})")
+    if analysis["candidates"]:
+        lines.append(f"Selected: {analysis['selected']}")
+        for candidate in analysis["candidates"]:
+            lines.append(f"- {candidate['id']}: {candidate['reason']}")
+            for match in candidate["matches"]:
+                lines.append(f"  - {match['role']}: {match['value']} (distance {match['distance']:.6f})")
+        selected = next(candidate for candidate in analysis["candidates"]
+                        if candidate["id"] == analysis["selected"])
+        for change in selected["changes"]:
+            before = change["from"] or "unset"
+            lines.append(f"- {change['role']}: {before} → {change['to']} ({change['reason']})")
+    for candidate in analysis["rejected"]:
+        for pair in candidate["contrast"]:
+            if pair["passed"]:
+                continue
+            ratio = "missing/invalid color" if pair["ratio"] is None else f"{pair['ratio']:.9g}:1"
+            lines.append(
+                f"- Rejected {candidate['id']}: {pair['foreground_role']} on "
+                f"{pair['background_role']}, {ratio} (requires {pair['threshold']:g}:1)"
+            )
+    return "\n".join(lines)
+
+
+def _compare_palettes(base: dict, analysis: dict, output_dir: str, force: bool) -> dict:
+    from palette_preview import write_palette_preview
+
+    candidates = analysis["candidates"]
+    selected_id = analysis["selected"]
+    ordered = sorted(candidates, key=lambda candidate: candidate["id"] != selected_id)
+    variants = []
+    for candidate in ordered[:2]:
+        design = _apply_palette(base, candidate)
+        tokens = build_design_tokens(design)
+        variants.append({
+            **candidate,
+            "design_system": design,
+            "css": format_tokens_css(tokens),
+            "dtcg": format_tokens_dtcg(tokens),
+        })
+    return write_palette_preview(variants, output_dir=output_dir, force=force)
+
+
 # ============ MAIN ENTRY POINT ============
 def generate_design_system(query: str, project_name: str = None, output_format: str = "ascii",
                            persist: bool = False, page: str = None, output_dir: str = None,
                            variance: int = None, motion: int = None, density: int = None,
                            force: bool = False, preview: bool = False,
-                           token_format: str = None) -> dict:
+                           token_format: str = None, *, brand_colors=None,
+                           generate_palettes: bool = False, locked_colors=None,
+                           palette_mode: str = None, palette_id: str = None) -> dict:
     """
     Main entry point for design system generation.
 
@@ -1129,6 +1243,11 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
                document and persist writes tokens.json (and tokens.css for css)
                next to MASTER.md. Tokens are master-level only; --page does not
                emit page-specific token files.
+        brand_colors: Iterable of HEX or ROLE=HEX values. Prefix with image: to label an image seed.
+        generate_palettes: Opt into new combinations instead of ranking existing catalog palettes.
+        locked_colors: Iterable of semantic ROLE=HEX values that generation must preserve.
+        palette_mode: Optional explicit light/dark mode for analysis and comparison.
+        palette_id: Optional eligible candidate ID to select for output and export.
 
     Returns:
         dict with keys: "text" (formatted design system or token string),
@@ -1137,26 +1256,67 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
         persist_design_system(), or None if persist=False), and "preview"
         (result of write_preview_html(), or None if preview=False)
     """
-    generator = DesignSystemGenerator()
-    design_system = generator.generate(query, project_name, variance=variance, motion=motion, density=density)
+    seeds = parse_seeds(brand_colors if brand_colors is not None else ())
+    if locked_colors and not generate_palettes:
+        raise ValueError("Locked colors require palette generation")
+    if (palette_mode is not None or palette_id is not None) and not (seeds or generate_palettes):
+        raise ValueError("Palette mode and selection require a brand color or palette generation")
+    if palette_mode not in (None, "light", "dark"):
+        raise ValueError("Palette mode must be light or dark")
+    locks = parse_locks(locked_colors if locked_colors is not None else ())
 
-    tokens = build_design_tokens(design_system) if token_format else None
+    generator = DesignSystemGenerator()
+    base = generator.generate(query, project_name, variance=variance, motion=motion, density=density,
+                              **({"color_mode": palette_mode} if palette_mode else {}))
+    design_system = base
+    analysis = None
+    if seeds or generate_palettes:
+        category, mode = base["category"], base["color_mode"]
+        locked_background = locks.get("background")
+        if locked_background and _palette_is_dark({"Background": locked_background}) != (mode == "dark"):
+            raise ValueError(
+                f"Locked background {locked_background} does not fit {mode} mode. "
+                "Change the lock or choose the matching --palette-mode."
+            )
+        rows = _palette_catalog(query, category, mode, base["source_identities"]["color"])
+        analysis = analyze_palettes(
+            rows, seeds, category=category, mode=mode,
+            contrast_ratio=_contrast_ratio, generate=generate_palettes, locked=locks,
+        )
+        candidates = analysis["candidates"]
+        if palette_id is None:
+            selected = next(iter(candidates), None)
+        else:
+            selected = next((candidate for candidate in candidates if candidate["id"] == palette_id), None)
+            if selected is None:
+                raise ValueError(f"Unknown or ineligible palette: {palette_id}")
+        analysis["selected"] = selected["id"] if selected else None
+        design_system = _apply_palette(base, selected) if selected else None
+
+    tokens = build_design_tokens(design_system) if token_format and design_system is not None else None
 
     persistence_result = None
-    if persist:
+    if persist and design_system is not None:
         persistence_result = persist_design_system(
             design_system, page, output_dir, query, force=force,
             token_format=token_format, tokens=tokens,
         )
 
     preview_result = None
-    if preview:
+    if preview and analysis is not None:
+        comparison_dir = output_dir
+        if persist:
+            comparison_dir = Path(output_dir or Path.cwd()) / "design-system" / safe_slug(base["project_name"])
+        preview_result = _compare_palettes(base, analysis, comparison_dir, force)
+    elif preview:
         from preview import write_preview_html
         preview_result = write_preview_html(
             design_system, persist=persist, output_dir=output_dir, force=force
         )
 
-    if token_format == "css":
+    if design_system is None:
+        text = "" if token_format else format_palette_analysis(analysis)
+    elif token_format == "css":
         text = format_tokens_css(tokens)
     elif token_format == "dtcg":
         text = format_tokens_dtcg(tokens)
@@ -1165,13 +1325,19 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
     else:
         text = format_ascii_box(design_system)
 
-    return {
+    if analysis is not None and design_system is not None and not token_format:
+        text += "\n\n" + format_palette_analysis(analysis)
+
+    result = {
         "text": text,
         "design_system": design_system,
         "persistence": persistence_result,
         "preview": preview_result,
         "tokens": tokens,
     }
+    if analysis is not None:
+        result["palette_analysis"] = analysis
+    return result
 
 
 # ============ PERSISTENCE FUNCTIONS ============

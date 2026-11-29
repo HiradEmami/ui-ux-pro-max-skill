@@ -106,38 +106,18 @@ def _role_contrast(colors: dict, key: str):
     return _contrast_ratio(colors.get(key, ""), colors.get(pair_key, ""))
 
 
-def format_preview_html(design_system: dict) -> str:
-    """Render a dependency-free HTML page for the generated design system."""
-    project = design_system.get("project_name") or "Design system"
-    # Detect RTL preview via explicit direction/lang metadata or Arabic script in project_name.
-    is_arabic = bool(
+def _is_rtl_preview(design_system: dict) -> bool:
+    return bool(
         design_system.get("direction") == "rtl"
         or design_system.get("lang") == "ar"
-        or re.search(r"[\u0600-\u06FF]", str(project))
+        or re.search(r"[\u0600-\u06FF]", str(design_system.get("project_name") or ""))
     )
-    html_lang = "ar" if is_arabic else "en"
-    html_dir = ' dir="rtl"' if is_arabic else ""
-    eyebrow_spacing = "0" if is_arabic else "0.08em"
-    eyebrow_transform = "none" if is_arabic else "uppercase"
-    badge_spacing = "0" if is_arabic else "0.04em"
-    category = design_system.get("category") or ""
-    style = design_system.get("style") or {}
-    colors = design_system.get("colors") or {}
-    typography = design_system.get("typography") or {}
-    effects = design_system.get("key_effects") or ""
-    anti_patterns = design_system.get("anti_patterns") or ""
-    notes = colors.get("notes") or ""
-    heading_font = typography.get("heading") or "sans-serif"
-    body_font = typography.get("body") or "sans-serif"
-    google_href = _google_fonts_href(typography.get("google_fonts_url") or "")
-    dark = _is_dark(design_system)
 
-    css_vars = []
-    for _label, key, css_var in SEMANTIC_COLOR_ENTRIES:
-        hex_val = _css_color(colors.get(key, ""))
-        if hex_val:
-            css_vars.append(f"    {css_var}: {hex_val};")
 
+_PREVIEW_COLOR_VARS = {key: css_var for _label, key, css_var in SEMANTIC_COLOR_ENTRIES}
+
+
+def _preview_rule_colors(colors: dict) -> dict:
     background = _css_color(colors.get("background"), "#FFFFFF") or "#FFFFFF"
     foreground = _css_color(colors.get("foreground"), "#111111") or "#111111"
     card = _css_color(colors.get("card"), background) or background
@@ -157,9 +137,305 @@ def format_preview_html(design_system: dict) -> str:
     border = _css_color(colors.get("border"), foreground) or foreground
     ring = _css_color(colors.get("ring"), primary) or primary
     secondary_text = _css_color(_button_outline_text_color(colors), foreground) or foreground
+    return {
+        "background": background,
+        "foreground": foreground,
+        "card": card,
+        "card_foreground": card_fg,
+        "primary": primary,
+        "on_primary": on_primary,
+        "secondary": secondary,
+        "on_secondary": on_secondary,
+        "accent": accent,
+        "on_accent": on_accent,
+        "destructive": destructive,
+        "on_destructive": on_destructive,
+        "muted": muted,
+        "muted_foreground": muted_fg,
+        "border": border,
+        "ring": ring,
+        "outline_text": secondary_text,
+    }
+
+
+def specimen_color_css(design_system: dict) -> str:
+    """Build the editable shared palette for an external specimen stylesheet."""
+    colors = _preview_rule_colors(design_system.get("colors") or {})
+    color_scheme = "dark" if _is_dark(design_system) else "light"
+    outline_role = "primary" if colors["outline_text"] == colors["primary"] else "foreground"
+    declarations = "\n".join(
+        f"  {css_var}: {colors[key]};" for key, css_var in _PREVIEW_COLOR_VARS.items()
+    )
+    return (
+        f":root {{\n  color-scheme: {color_scheme};\n{declarations}\n"
+        f"  --color-outline-text: var({_PREVIEW_COLOR_VARS[outline_role]});\n"
+        "}\n"
+    )
+
+
+def specimen_base_css(design_system: dict, *, include_colors: bool = True) -> str:
+    """Build the shared CSS for a preview or a standalone specimen."""
+    is_arabic = _is_rtl_preview(design_system)
+    eyebrow_spacing = "0" if is_arabic else "0.08em"
+    eyebrow_transform = "none" if is_arabic else "uppercase"
+    badge_spacing = "0" if is_arabic else "0.04em"
+    typography = design_system.get("typography") or {}
+    heading_font = typography.get("heading") or "sans-serif"
+    body_font = typography.get("body") or "sans-serif"
+
+    if include_colors:
+        colors = design_system.get("colors") or {}
+        role_colors = _preview_rule_colors(colors)
+        css_vars = {
+            css_var: role_colors[key]
+            for key, css_var in _PREVIEW_COLOR_VARS.items()
+        }
+        css_vars["--color-outline-text"] = role_colors["outline_text"]
+    else:
+        role_colors = {key: f"var({css_var})" for key, css_var in _PREVIEW_COLOR_VARS.items()}
+        role_colors["outline_text"] = "var(--color-outline-text)"
+        css_vars = {}
 
     heading_stack = f'"{_css_font(heading_font)}", system-ui, -apple-system, "Segoe UI", sans-serif'
     body_stack = f'"{_css_font(body_font)}", system-ui, -apple-system, "Segoe UI", sans-serif'
+    css_vars_block = "\n".join(f"    {name}: {value};" for name, value in css_vars.items())
+    return f"""    :root {{
+{css_vars_block}
+      --font-heading: {heading_stack};
+      --font-body: {body_stack};
+      --ui-canvas: var(--color-background);
+      --ui-text: var(--color-foreground);
+      --ui-surface: var(--color-card);
+      --ui-surface-text: var(--color-card-foreground);
+      --ui-muted: var(--color-muted);
+      --ui-muted-text: var(--color-muted-foreground);
+      --ui-border: var(--color-border);
+      --ui-focus: var(--color-ring);
+      --ui-action: var(--color-primary);
+      --ui-action-text: var(--color-on-primary);
+      --ui-danger: var(--color-destructive);
+      --ui-danger-text: var(--color-on-destructive);
+      --ui-success: var(--color-secondary);
+      --ui-success-text: var(--color-on-secondary);
+      --ui-space-1: .25rem;
+      --ui-space-2: .5rem;
+      --ui-space-3: .75rem;
+      --ui-space-4: 1rem;
+      --ui-space-6: 1.5rem;
+      --ui-control-radius: .5rem;
+      --ui-panel-radius: .75rem;
+    }}
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    html {{ font-size: 16px; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background: var(--ui-canvas);
+      color: var(--ui-text);
+      line-height: 1.5;
+    }}
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {{
+      outline: 3px solid var(--ui-focus);
+      outline-offset: 2px;
+    }}
+    header, main {{
+      width: min(1100px, calc(100% - 2rem));
+      margin-inline: auto;
+    }}
+    header {{
+      padding: 2.5rem 0 1.5rem;
+      border-bottom: 1px solid var(--ui-border);
+    }}
+    .eyebrow {{
+      margin: 0 0 0.35rem;
+      text-transform: {eyebrow_transform};
+      letter-spacing: {eyebrow_spacing};
+      font-size: 0.75rem;
+      color: {role_colors["muted_foreground"]};
+    }}
+    h1, h2, h3, .specimen-heading {{
+      font-family: var(--font-heading);
+      line-height: 1.2;
+      margin: 0 0 0.5rem;
+    }}
+    html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .specimen-heading {{
+      letter-spacing: 0;
+    }}
+    h1 {{ font-size: 2.25rem; }}
+    h2 {{ font-size: 1.5rem; }}
+    h3 {{ font-size: 1.2rem; }}
+    main {{ padding: 2rem 0 4rem; display: grid; gap: 2.5rem; }}
+    section {{
+      background: var(--ui-surface);
+      color: var(--ui-surface-text);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-panel-radius);
+      padding: var(--ui-space-6);
+    }}
+    .swatches {{
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }}
+    .swatch {{
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }}
+    .swatch-chip {{
+      width: 3rem;
+      height: 3rem;
+      border-radius: 8px;
+      border: 1px solid {role_colors["border"]};
+      flex-shrink: 0;
+    }}
+    .swatch-meta p {{ margin: 0; font-size: 0.9rem; }}
+    .swatch-role {{ font-weight: 600; }}
+    .swatch-contrast {{ color: {role_colors["muted_foreground"]}; }}
+    code {{ font-size: 0.85em; }}
+    .badge {{
+      display: inline-block;
+      margin-inline-start: 0.35rem;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: {badge_spacing};
+    }}
+    .badge-aaa {{ background: {role_colors["primary"]}; color: {role_colors["on_primary"]}; }}
+    .badge-aa {{ background: {role_colors["muted"]}; color: {role_colors["muted_foreground"]}; }}
+    .badge-fail {{ background: {role_colors["destructive"]}; color: {role_colors["on_destructive"]}; }}
+    .type-scale {{ display: grid; gap: 0.75rem; }}
+    .type-scale p {{ margin: 0; max-width: 42rem; }}
+    .btn-row {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }}
+    .btn {{
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: opacity 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+    }}
+    .btn-primary {{ background: {role_colors["primary"]}; color: {role_colors["on_primary"]}; }}
+    .btn-secondary {{
+      background: transparent;
+      color: {role_colors["outline_text"]};
+      border-color: {role_colors["secondary"]};
+    }}
+    .btn-accent {{ background: {role_colors["accent"]}; color: {role_colors["on_accent"]}; }}
+    .btn-destructive {{ background: {role_colors["destructive"]}; color: {role_colors["on_destructive"]}; }}
+    .btn:hover, .btn.is-hover {{
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transform: translateY(-1px);
+    }}
+    .btn:focus-visible, .btn.is-focus {{
+      outline: 3px solid {role_colors["ring"]};
+      outline-offset: 2px;
+    }}
+    .btn:disabled, .btn.is-disabled {{
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }}
+    .state-label {{
+      font-size: 0.8rem;
+      color: {role_colors["muted_foreground"]};
+      margin: 0.25rem 0 0;
+    }}
+    .preview-card {{
+      background: {role_colors["card"]};
+      color: {role_colors["card_foreground"]};
+      border: 1px solid {role_colors["border"]};
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      max-width: 28rem;
+    }}
+    .field {{ display: grid; gap: 0.35rem; max-width: 28rem; }}
+    .field + .field {{ margin-top: 1rem; }}
+    label {{ font-weight: 600; }}
+    input[type="text"], input[type="email"] {{
+      font: inherit;
+      padding: 12px 16px;
+      border: 1px solid {role_colors["border"]};
+      border-radius: 8px;
+      background: {role_colors["background"]};
+      color: {role_colors["foreground"]};
+    }}
+    input[aria-invalid="true"] {{
+      border-color: {role_colors["destructive"]};
+    }}
+    .help {{ margin: 0; color: {role_colors["muted_foreground"]}; font-size: 0.9rem; }}
+    .error {{
+      margin: 0;
+      color: {role_colors["on_destructive"]};
+      background: {role_colors["destructive"]};
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+    }}
+    .notes {{ color: {role_colors["muted_foreground"]}; }}
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }}
+      .btn:hover, .btn.is-hover {{ transform: none; }}
+    }}
+"""
+
+
+def format_preview_html(design_system: dict, *, specimen_html: str = None,
+                        specimen_css: str = "", specimen_language: str = None,
+                        specimen_in_frame: bool = True,
+                        specimen_stylesheets=None, specimen_scripts=(),
+                        specimen_dynamic_colors: bool = False, specimen_head_scripts=(),
+                        specimen_direction=None, specimen_title_only: bool = False,
+                        specimen_brand=None, specimen_brand_src=None, specimen_brand_dynamic=False) -> str:
+    """Render a dependency-free preview, optionally linking a specimen's assets."""
+    if specimen_html is None and (specimen_stylesheets is not None or specimen_scripts or specimen_head_scripts):
+        raise ValueError("External assets require specimen HTML.")
+
+    project = design_system.get("project_name") or "Design system"
+    document_title = project if specimen_title_only else f"{project} design system preview"
+    is_arabic = _is_rtl_preview(design_system)
+    html_lang = "ar" if is_arabic else "en"
+    html_dir = ' dir="rtl"' if is_arabic else ""
+    specimen_base = ""
+    if specimen_language is not None:
+        # A local fragment must resolve inside the sandboxed srcdoc.
+        if specimen_in_frame:
+            specimen_base = '  <base href="about:srcdoc">\n'
+        html_lang = _attr(specimen_language)
+        html_dir = ' dir="rtl"' if specimen_language == "fa" else ' dir="ltr"'
+    if specimen_direction is not None:
+        if specimen_direction not in ("ltr", "rtl"):
+            raise ValueError("Specimen direction must be 'ltr' or 'rtl'.")
+        html_dir = f' dir="{specimen_direction}"'
+    category = design_system.get("category") or ""
+    style = design_system.get("style") or {}
+    colors = design_system.get("colors") or {}
+    typography = design_system.get("typography") or {}
+    effects = design_system.get("key_effects") or ""
+    anti_patterns = design_system.get("anti_patterns") or ""
+    notes = colors.get("notes") or ""
+    heading_font = typography.get("heading") or "sans-serif"
+    body_font = typography.get("body") or "sans-serif"
+    google_href = _google_fonts_href(typography.get("google_fonts_url") or "")
+    dark = _is_dark(design_system)
 
     swatches = []
     for label, key, css_var in SEMANTIC_COLOR_ENTRIES:
@@ -210,204 +486,53 @@ def format_preview_html(design_system: dict) -> str:
             f'  <link rel="stylesheet" href="{google_href}">\n'
         )
 
-    color_scheme = "dark" if dark else "light"
+    color_scheme = "light dark" if specimen_dynamic_colors else ("dark" if dark else "light")
     notes_html = (
         f'<p class="notes">{_text(notes)}</p>' if notes else ""
     )
     effects_html = _text(effects) if effects else "None listed for this system."
-    css_vars_block = "\n".join(css_vars)
     swatches_html = "".join(swatches)
     anti_html = "".join(anti_items)
 
-    return f"""<!DOCTYPE html>
+    if specimen_stylesheets is None:
+        styles = f"  <style>\n{specimen_base_css(design_system)}{specimen_css}  </style>\n"
+    else:
+        styles = "".join(
+            f'  <link rel="stylesheet" href="{_attr(href)}">\n'
+            for href in specimen_stylesheets
+        )
+    head_scripts = "".join(
+        f'  <script src="{_attr(src)}"></script>\n'
+        for src in specimen_head_scripts
+    )
+    scripts = "".join(
+        f'  <script src="{_attr(src)}" defer></script>\n'
+        for src in specimen_scripts
+    )
+    brand_metadata = ""
+    if specimen_brand is not None:
+        from template_brand import brand_head
+
+        brand_metadata = brand_head(
+            specimen_brand,
+            src=specimen_brand_src,
+            colors=_preview_rule_colors(colors) if specimen_brand_src is None else None,
+            dynamic=specimen_brand_dynamic,
+        )
+
+    document_head = f"""<!DOCTYPE html>
 <html lang="{html_lang}"{html_dir}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="{color_scheme}">
-  <title>{_attr(project)} design system preview</title>
-{font_links}  <style>
-    :root {{
-{css_vars_block}
-      --font-heading: {heading_stack};
-      --font-body: {body_stack};
-    }}
-    *, *::before, *::after {{ box-sizing: border-box; }}
-    html {{ font-size: 16px; }}
-    body {{
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--font-body);
-      background: {background};
-      color: {foreground};
-      line-height: 1.5;
-    }}
-    a:focus-visible,
-    button:focus-visible,
-    input:focus-visible {{
-      outline: 3px solid {ring};
-      outline-offset: 2px;
-    }}
-    header, main {{
-      width: min(1100px, calc(100% - 2rem));
-      margin-inline: auto;
-    }}
-    header {{
-      padding: 2.5rem 0 1.5rem;
-      border-bottom: 1px solid {border};
-    }}
-    .eyebrow {{
-      margin: 0 0 0.35rem;
-      text-transform: {eyebrow_transform};
-      letter-spacing: {eyebrow_spacing};
-      font-size: 0.75rem;
-      color: {muted_fg};
-    }}
-    h1, h2, h3, .specimen-heading {{
-      font-family: var(--font-heading);
-      line-height: 1.2;
-      margin: 0 0 0.5rem;
-    }}
-    html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .specimen-heading {{
-      letter-spacing: 0;
-    }}
-    h1 {{ font-size: 2.25rem; }}
-    h2 {{ font-size: 1.5rem; }}
-    h3 {{ font-size: 1.2rem; }}
-    main {{ padding: 2rem 0 4rem; display: grid; gap: 2.5rem; }}
-    section {{
-      background: {card};
-      color: {card_fg};
-      border: 1px solid {border};
-      border-radius: 12px;
-      padding: 1.5rem;
-    }}
-    .swatches {{
-      list-style: none;
-      margin: 1rem 0 0;
-      padding: 0;
-      display: grid;
-      gap: 0.75rem;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    }}
-    .swatch {{
-      display: flex;
-      gap: 0.75rem;
-      align-items: flex-start;
-    }}
-    .swatch-chip {{
-      width: 3rem;
-      height: 3rem;
-      border-radius: 8px;
-      border: 1px solid {border};
-      flex-shrink: 0;
-    }}
-    .swatch-meta p {{ margin: 0; font-size: 0.9rem; }}
-    .swatch-role {{ font-weight: 600; }}
-    .swatch-contrast {{ color: {muted_fg}; }}
-    code {{ font-size: 0.85em; }}
-    .badge {{
-      display: inline-block;
-      margin-inline-start: 0.35rem;
-      padding: 0.05rem 0.4rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: {badge_spacing};
-    }}
-    .badge-aaa {{ background: {primary}; color: {on_primary}; }}
-    .badge-aa {{ background: {muted}; color: {muted_fg}; }}
-    .badge-fail {{ background: {destructive}; color: {on_destructive}; }}
-    .type-scale {{ display: grid; gap: 0.75rem; }}
-    .type-scale p {{ margin: 0; max-width: 42rem; }}
-    .btn-row {{
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 0.75rem 0;
-    }}
-    .btn {{
-      font-family: var(--font-body);
-      font-weight: 600;
-      font-size: 1rem;
-      padding: 12px 24px;
-      border-radius: 8px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: opacity 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-    }}
-    .btn-primary {{ background: {primary}; color: {on_primary}; }}
-    .btn-secondary {{
-      background: transparent;
-      color: {secondary_text};
-      border-color: {secondary};
-    }}
-    .btn-accent {{ background: {accent}; color: {on_accent}; }}
-    .btn-destructive {{ background: {destructive}; color: {on_destructive}; }}
-    .btn:hover, .btn.is-hover {{
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      transform: translateY(-1px);
-    }}
-    .btn:focus-visible, .btn.is-focus {{
-      outline: 3px solid {ring};
-      outline-offset: 2px;
-    }}
-    .btn:disabled, .btn.is-disabled {{
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }}
-    .state-label {{
-      font-size: 0.8rem;
-      color: {muted_fg};
-      margin: 0.25rem 0 0;
-    }}
-    .preview-card {{
-      background: {card};
-      color: {card_fg};
-      border: 1px solid {border};
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      max-width: 28rem;
-    }}
-    .field {{ display: grid; gap: 0.35rem; max-width: 28rem; }}
-    .field + .field {{ margin-top: 1rem; }}
-    label {{ font-weight: 600; }}
-    input[type="text"], input[type="email"] {{
-      font: inherit;
-      padding: 12px 16px;
-      border: 1px solid {border};
-      border-radius: 8px;
-      background: {background};
-      color: {foreground};
-    }}
-    input[aria-invalid="true"] {{
-      border-color: {destructive};
-    }}
-    .help {{ margin: 0; color: {muted_fg}; font-size: 0.9rem; }}
-    .error {{
-      margin: 0;
-      color: {on_destructive};
-      background: {destructive};
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 0.4rem 0.6rem;
-      border-radius: 6px;
-    }}
-    .notes {{ color: {muted_fg}; }}
-    @media (prefers-reduced-motion: reduce) {{
-      *, *::before, *::after {{
-        animation: none !important;
-        transition: none !important;
-        scroll-behavior: auto !important;
-      }}
-      .btn:hover, .btn.is-hover {{ transform: none; }}
-    }}
-  </style>
-</head>
+  <title>{_attr(document_title)}</title>
+{brand_metadata}{specimen_base}{head_scripts}{font_links}{styles}{scripts}</head>
 <body>
-  <header>
+"""
+    if specimen_html is not None:
+        return document_head + specimen_html + "\n</body>\n</html>\n"
+    return document_head + f"""  <header>
     <p class="eyebrow">Design system preview</p>
     <h1>{_text(project)}</h1>
     <p>{_text(style.get("name") or "Unspecified style")}{_text(" · " + category if category else "")}</p>

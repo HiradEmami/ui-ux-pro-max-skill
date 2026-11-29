@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual editor | UI/UX Pro Max</title>
+  <link rel="stylesheet" href="/editor.css">
+  <link rel="stylesheet" href="/command-picker.css">
+  <script src="/command-picker.js" defer></script>
+  <script src="/editor.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#editor-main" data-copy="skip">Skip to editor</a>
+  <header class="topbar">
+    <div class="identity">
+      <a class="dashboard-link" href="/" id="dashboard-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg>
+        <span data-copy="dashboard">Dashboard</span>
+      </a>
+      <div class="project-identity">
+        <span class="project-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M9 9v10"/></svg></span>
+        <div>
+          <h1 data-copy="title">Visual editor</h1>
+          <p id="project-name" dir="auto"></p>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <p id="work-count" class="work-count" role="status" hidden></p>
+      <label class="sr-only" for="editor-language" data-copy="language">Editor language</label>
+      <select id="editor-language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select>
+      <button type="button" class="button secondary command-launcher" id="editor-commands"
+        aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" disabled>
+        <span data-copy="commands">Commands</span><kbd dir="ltr" aria-hidden="true">Ctrl/⌘ K</kbd>
+      </button>
+      <button type="button" class="button primary" id="build-draft" data-copy="buildDraft" disabled>Build draft</button>
+    </div>
+  </header>
+
+  <main id="editor-main" tabindex="-1">
+    <div class="messages">
+      <p id="editor-error" class="message error" role="alert" tabindex="-1" hidden></p>
+      <p id="editor-notice" class="message notice" role="status" data-copy="loading">Loading the project…</p>
+      <progress id="editor-operation" class="operation-progress" aria-labelledby="editor-notice" hidden></progress>
+    </div>
+    <noscript><p class="message">Enable JavaScript to select and annotate elements.</p></noscript>
+    <div class="editor-grid" id="editor-workspace" hidden>
+      <section class="canvas" aria-labelledby="canvas-title">
+        <div class="canvas-heading">
+          <div class="canvas-name">
+            <h2 id="canvas-title" data-copy="canvas">Page preview</h2>
+            <span class="view-state" id="view-state" data-copy="active">Active version</span>
+          </div>
+          <div id="compare-controls" class="segmented" role="group" aria-label="Preview version" data-aria="compare" hidden>
+            <button type="button" id="show-active" aria-pressed="true" data-copy="before">Before</button>
+            <button type="button" id="show-draft" aria-pressed="false" data-copy="draft">Draft</button>
+          </div>
+          <a class="annotation-shortcut" id="annotation-shortcut" href="#note-text" data-copy="writeNote" hidden>Write a note</a>
+        </div>
+        <div class="canvas-toolbar">
+          <div class="page-control">
+            <label for="editor-page" data-copy="page">Page</label>
+            <select id="editor-page"></select>
+          </div>
+          <div class="toolbar-groups">
+            <div class="segmented" role="group" data-aria="modeControls" aria-label="Interaction mode">
+              <button type="button" id="select-mode" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 13 9-6 1-3 6z"/></svg>
+                <span data-copy="select">Select</span>
+              </button>
+              <button type="button" id="browse-mode" aria-pressed="false" data-copy="browse">Browse</button>
+            </div>
+            <div class="segmented width-controls" role="group" data-aria="widthControls" aria-label="Preview width">
+              <button type="button" id="desktop-width" aria-pressed="true" data-copy="desktop">Desktop</button>
+              <button type="button" id="mobile-width" aria-pressed="false" data-copy="mobile">Mobile</button>
+            </div>
+          </div>
+        </div>
+        <div class="frame-stage" id="frame-stage">
+          <div class="browser-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span id="browser-path" dir="ltr"></span>
+          </div>
+          <iframe title="Interactive project preview" id="editor-frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <details class="revision-compare" id="revision-compare" hidden>
+          <summary data-copy="compareRevisions">Compare revisions</summary>
+          <label for="revision-divider" data-copy="compareDivider">Reveal the draft</label>
+          <input id="revision-divider" type="range" min="0" max="100" step="1" value="50">
+          <div class="revision-stack" id="revision-stack" dir="ltr" aria-hidden="true" inert>
+            <iframe id="revision-before" title="Active revision preview" sandbox tabindex="-1" referrerpolicy="no-referrer"></iframe>
+            <iframe id="revision-after" title="Draft revision preview" sandbox tabindex="-1" referrerpolicy="no-referrer"></iframe>
+            <span class="revision-divider-line"></span>
+          </div>
+        </details>
+        <div class="canvas-footer">
+          <p id="mode-hint" data-copy="selectHint">Select an element to attach a note.</p>
+          <a id="open-page" target="_blank" rel="noopener noreferrer" data-copy="openPage">Open page</a>
+        </div>
+      </section>
+
+      <div id="editor-splitter" class="editor-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-controls="editor-inspector" aria-labelledby="inspector-title" aria-describedby="editor-resize-help"
+           aria-valuemin="256" aria-valuemax="640" aria-valuenow="336"><span id="inspector-size" aria-hidden="true"></span></div>
+      <aside id="editor-inspector" class="inspector" aria-labelledby="inspector-title">
+        <header class="inspector-heading">
+          <h2 id="inspector-title" data-copy="inspector">Inspector</h2>
+          <p id="editor-resize-help" class="editor-resize-help sr-only" data-copy="resizeHelp">Use Left and Right Arrow to resize, or Home and End for the limits.</p>
+        </header>
+        <div class="panel">
+          <p id="reorder-status" class="sr-only" role="status"></p>
+          <div class="form-stack">
+            <label for="element-picker" data-copy="chooseElement">Page element</label>
+            <select id="element-picker"><option value="" data-copy="noSelection">Choose an element</option></select>
+          </div>
+          <div class="empty-state" id="pick-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5m-6-8h6m-3-3v6"/></svg>
+            <p data-copy="pickHint">Click an element on the page or choose one above.</p>
+          </div>
+          <section id="picked-element" class="selected-element" aria-labelledby="picked-name" hidden>
+            <p id="picked-context" class="selection-kind" dir="auto"></p>
+            <h3 id="picked-name" dir="auto"></h3>
+            <p id="picked-text" class="selection-text" dir="auto"></p>
+            <div class="preview-color" id="preview-color" hidden>
+              <label for="preview-ink" data-copy="previewInk">Preview text color</label>
+              <input type="color" id="preview-ink" aria-describedby="color-preview-hint">
+              <span id="color-preview-hint" class="sr-only" data-copy="previewInkHint">This preview color is temporary.</span>
+            </div>
+          </section>
+          <form id="text-form" class="form-stack" hidden>
+            <div class="form-stack" id="field-choice" hidden>
+              <label for="field-picker" data-copy="sourceField">Source field</label>
+              <select id="field-picker"></select>
+              <p class="detail" data-copy="disambiguate">This text appears in more than one source field. Choose the intended field.</p>
+            </div>
+            <label for="field-value" data-copy="elementText">Element text</label>
+            <textarea id="field-value" rows="3" maxlength="2000" dir="auto"></textarea>
+            <div id="shared-field" class="shared-field" hidden>
+              <label class="scope-choice" for="apply-linked">
+                <input type="checkbox" id="apply-linked" aria-describedby="shared-impact">
+                <span data-copy="applyLinked">Apply to all linked pages</span>
+              </label>
+              <p id="shared-impact" class="detail" data-copy="sharedPage">This change applies to the selected page.</p>
+            </div>
+            <button type="submit" id="stage-text" class="button secondary" data-copy="stageText">Stage text</button>
+          </form>
+          <p id="no-field" class="detail" data-copy="noField" hidden>This element has no editable text field in this page’s source data.</p>
+          <form id="component-size-form" class="form-stack" hidden>
+            <label for="selected-width" data-copy="componentWidth">Component width</label>
+            <select id="selected-width">
+              <option value="full" data-copy="full">Full</option>
+              <option value="half" data-copy="half">Half</option>
+              <option value="third" data-copy="third">Third</option>
+            </select>
+            <button type="submit" class="button secondary" id="stage-width" data-copy="stageWidth">Stage width</button>
+          </form>
+          <p id="draft-readonly" class="detail" data-copy="draftReadOnly" hidden>Switch to Before to stage another change.</p>
+          <form id="note-form" class="form-stack" hidden>
+            <h3 data-copy="annotation">Annotation</h3>
+            <label for="note-text" data-copy="noteText">What should change?</label>
+            <textarea id="note-text" rows="5" maxlength="1000" dir="auto" required></textarea>
+            <div class="note-actions">
+              <button type="submit" class="button primary" id="save-note" data-copy="saveNote">Save note locally</button>
+              <button type="button" class="button secondary" id="copy-note" data-copy="copyNote">Copy for agent</button>
+              <button type="button" class="button quiet" id="chatgpt-note" data-copy="chatgptNote" hidden>Open in Annotate</button>
+            </div>
+            <textarea id="copy-fallback" rows="4" readonly dir="auto" data-aria="copyNote" aria-label="Copy for agent" hidden></textarea>
+          </form>
+          <section id="saved-notes" class="saved-notes" aria-labelledby="notes-title" hidden>
+            <h3 id="notes-title" data-copy="notes">Saved notes</h3>
+            <ul id="note-list" class="note-list"></ul>
+          </section>
+          <details class="component-panel" id="component-panel">
+            <summary data-copy="components">Components</summary>
+            <div class="form-stack">
+              <ul id="component-list" class="component-list"></ul>
+              <p id="empty-components" class="detail" data-copy="emptyComponents">No optional components on this page.</p>
+              <form id="add-component" class="form-stack" hidden>
+                <label for="component-kind" data-copy="componentKind">Add a component</label>
+                <select id="component-kind"></select>
+                <details id="component-data">
+                  <summary data-copy="componentContent">Component data</summary>
+                  <div class="form-stack">
+                    <label for="component-content" data-copy="componentJson">Content JSON</label>
+                    <textarea id="component-content" rows="6" dir="ltr" spellcheck="false"></textarea>
+                  </div>
+                </details>
+                <p id="component-hint" class="detail" hidden></p>
+                <label for="added-width" data-copy="componentWidth">Component width</label>
+                <select id="added-width">
+                  <option value="full" data-copy="full">Full</option>
+                  <option value="half" data-copy="half">Half</option>
+                  <option value="third" data-copy="third">Third</option>
+                </select>
+                <button type="submit" class="button secondary" id="add-component-button" data-copy="stageAdd">Stage component</button>
+              </form>
+            </div>
+          </details>
+          <section id="draft-summary" class="draft-summary" aria-labelledby="draft-title" hidden>
+            <h3 id="draft-title" data-copy="reviewDraft">Review draft</h3>
+            <p id="draft-detail" class="detail"></p>
+            <ul id="draft-pages"></ul>
+            <button type="button" class="button primary" id="activate-draft" data-copy="apply">Activate locally</button>
+          </section>
+          <div class="inspector-footer">
+            <button type="button" class="button quiet" id="discard-changes" data-copy="discard" hidden>Discard changes</button>
+            <button type="button" class="button quiet" id="rollback-version" data-copy="restore" hidden>Restore previous version</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

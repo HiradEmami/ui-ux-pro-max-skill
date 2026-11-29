@@ -1,0 +1,11 @@
+.catalog-redesign-commerce[data-template-key="shop-product"] .commerce-heading h1,
+.catalog-redesign-commerce[data-template-key="shop-checkout"] .commerce-heading h1 {
+  font-size: clamp(2.75rem, 5.1vw, 5rem);
+  line-height: .98;
+  text-wrap: initial;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .commerce-heading > p,
+.catalog-redesign-commerce[data-template-key="shop-checkout"] .commerce-heading > p {
+  color: var(--color-muted-foreground);
+}

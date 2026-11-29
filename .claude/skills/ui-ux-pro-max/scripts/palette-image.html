@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Image color seeds · UI/UX Pro Max</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
+    body { margin: 0; color: CanvasText; background: Canvas; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 1rem; }
+    label, legend { font-weight: 600; }
+    input, select, button { font: inherit; }
+    input[type=file] { max-width: 100%; }
+    input[type=text], select, button { padding: .35rem .5rem; }
+    fieldset { margin: 1rem 0; border: 1px solid GrayText; }
+    .help { margin: .35rem 0; }
+    .field { display: grid; gap: .3rem; margin: 1rem 0; }
+    [hidden] { display: none; }
+    .choices { display: grid; gap: .5rem; padding: .4rem 0; }
+    .choice { display: flex; align-items: center; gap: .6rem; }
+    .swatch { width: 1.65rem; height: 1.65rem; border: 1px solid GrayText; border-radius: .25rem; }
+    .command { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; }
+    #argument { flex: 1 1 19rem; min-width: 0; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Extract color seeds from an image</h1>
+    <div class="field">
+      <label for="image">Local image</label>
+      <input id="image" type="file" accept="image/png,image/jpeg" aria-describedby="limits">
+      <p id="limits" class="help">PNG or JPEG up to 12 MiB, 12 million pixels, and 8,192 pixels per side. The image stays on this device.</p>
+    </div>
+    <p id="image-status" role="status"></p>
+    <fieldset id="image-colors" hidden>
+      <legend>Choose a color from the image</legend>
+      <p class="help">Shares are weighted by opacity. Fully transparent pixels contribute nothing. Similar colors are grouped.</p>
+      <div class="choices" id="choices"></div>
+    </fieldset>
+    <div class="field">
+      <label for="manual">Manual color or override</label>
+      <input id="manual" type="text" placeholder="#2563EB" spellcheck="false" autocomplete="off" aria-describedby="manual-status">
+      <p id="manual-status" class="help" role="status"></p>
+    </div>
+    <div class="field">
+      <label for="role">Color role</label>
+      <select id="role">
+        <option value="primary">Primary</option>
+        <option value="secondary">Secondary</option>
+        <option value="accent">Accent</option>
+      </select>
+    </div>
+    <div class="field" id="handoff" hidden>
+      <label for="argument">Argument for the palette CLI</label>
+      <p class="help">Append it to your <code>search.py</code> design-system command.</p>
+      <div class="command">
+        <input id="argument" type="text" readonly>
+        <button id="copy" type="button">Copy argument</button>
+      </div>
+      <p id="copy-status" class="help" role="status"></p>
+    </div>
+  </main>
+  <script>
+    "use strict";
+
+    const maxBytes = 12 * 1024 * 1024;
+    const maxPixels = 12_000_000;
+    const maxSide = 8192;
+    const maxColors = 5;
+    const mergeDistance = 24;
+
+    function readDimensions(buffer) {
+      const bytes = new DataView(buffer);
+      if (bytes.byteLength >= 8 && bytes.getUint32(0) === 0x89504e47 && bytes.getUint32(4) === 0x0d0a1a0a) {
+        if (bytes.byteLength < 33 || bytes.getUint32(8) !== 13 || bytes.getUint32(12) !== 0x49484452) {
+          throw new Error("The PNG header is incomplete or invalid.");
+        }
+        return { width: bytes.getUint32(16), height: bytes.getUint32(20) };
+      }
+      if (bytes.byteLength < 2 || bytes.getUint16(0) !== 0xffd8) {
+        throw new Error("Choose a PNG or JPEG file, or enter a HEX color manually.");
+      }
+      let offset = 2;
+      while (offset + 1 < bytes.byteLength && bytes.getUint8(offset++) === 0xff) {
+        while (offset < bytes.byteLength && bytes.getUint8(offset) === 0xff) offset++;
+        if (offset >= bytes.byteLength) break;
+        const marker = bytes.getUint8(offset++);
+        if (marker === 0x00 || marker === 0xda || marker === 0xd9 || marker === 0xd8) break;
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+        if (offset + 2 > bytes.byteLength) break;
+        const length = bytes.getUint16(offset);
+        if (length < 2 || offset + length > bytes.byteLength) break;
+        const isFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
+        if (isFrame && length >= 8) {
+          return { width: bytes.getUint16(offset + 5), height: bytes.getUint16(offset + 3) };
+        }
+        offset += length;
+      }
+      throw new Error("The JPEG header is incomplete or invalid.");
+    }
+
+    function checkDimensions(width, height) {
+      if (!width || !height || width > maxSide || height > maxSide || width * height > maxPixels) {
+        throw new Error("The image exceeds the supported pixel dimensions. Resize it or enter a HEX color manually.");
+      }
+    }
+
+    function compareColors(first, second) {
+      return second.weight - first.weight || first.rgb - second.rgb;
+    }
+
+    function distanceSquared(first, second) {
+      const red = (first.rgb >> 16) - (second.rgb >> 16);
+      const green = ((first.rgb >> 8) & 255) - ((second.rgb >> 8) & 255);
+      const blue = (first.rgb & 255) - (second.rgb & 255);
+      return red * red + green * green + blue * blue;
+    }
+
+    function findSeeds(pixels) {
+      const bins = new Map();
+      let totalWeight = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const weight = pixels[i + 3];
+        if (!weight) continue;
+        const red = pixels[i];
+        const green = pixels[i + 1];
+        const blue = pixels[i + 2];
+        const key = ((red >> 3) << 10) | ((green >> 3) << 5) | (blue >> 3);
+        const bin = bins.get(key);
+        if (bin) bin.weight += weight;
+        else bins.set(key, { rgb: (red << 16) | (green << 8) | blue, weight });
+        totalWeight += weight;
+      }
+      const groups = [];
+      for (const bin of [...bins.values()].sort(compareColors)) {
+        let nearest;
+        let distance = mergeDistance ** 2 + 1;
+        for (const group of groups) {
+          const difference = distanceSquared(bin, group);
+          if (difference < distance) {
+            distance = difference;
+            nearest = group;
+          }
+        }
+        if (nearest) nearest.weight += bin.weight;
+        else if (groups.length < maxColors) groups.push(bin);
+      }
+      return groups.sort(compareColors).map(group => ({
+        hex: "#" + group.rgb.toString(16).padStart(6, "0").toUpperCase(),
+        share: group.weight * 100 / totalWeight,
+      }));
+    }
+
+    const fileInput = document.getElementById("image");
+    const imageStatus = document.getElementById("image-status");
+    const imageColors = document.getElementById("image-colors");
+    const choices = document.getElementById("choices");
+    const manual = document.getElementById("manual");
+    const manualStatus = document.getElementById("manual-status");
+    const role = document.getElementById("role");
+    const handoff = document.getElementById("handoff");
+    const argument = document.getElementById("argument");
+    const copyStatus = document.getElementById("copy-status");
+    let revision = 0;
+
+    function updateArgument() {
+      const manualColor = manual.value.trim();
+      const selected = choices.querySelector(":checked");
+      const invalid = manualColor && !/^#[0-9a-f]{6}$/i.test(manualColor);
+      manualStatus.textContent = invalid ? "Enter a six-digit HEX color such as #2563EB." : "";
+      const color = manualColor || selected?.value;
+      const prefix = manualColor ? "" : "image:";
+      handoff.hidden = Boolean(invalid || !color);
+      argument.value = handoff.hidden ? "" : "--brand-color '" + prefix + role.value + "=" + color + "'";
+      copyStatus.textContent = "";
+    }
+
+    function showSeeds(seeds) {
+      for (const { hex, share } of seeds) {
+        const label = document.createElement("label");
+        label.className = "choice";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "seed";
+        radio.value = hex;
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        swatch.style.backgroundColor = hex;
+        swatch.setAttribute("aria-hidden", "true");
+        label.append(radio, swatch, hex + " " + Number(share.toFixed(1)) + "%");
+        choices.append(label);
+      }
+      imageColors.hidden = seeds.length === 0;
+      imageStatus.textContent = seeds.length ? "" : "No visible colors were found. Enter a HEX color manually or choose another image.";
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const current = ++revision;
+      choices.replaceChildren();
+      imageColors.hidden = true;
+      imageStatus.textContent = "";
+      updateArgument();
+      const file = fileInput.files[0];
+      if (!file) return;
+      let bitmap;
+      try {
+        if (file.size > maxBytes) throw new Error("The image exceeds 12 MiB. Choose a smaller image or enter a HEX color manually.");
+        imageStatus.textContent = "Reading image…";
+        const { width, height } = readDimensions(await file.arrayBuffer());
+        if (revision !== current) return;
+        checkDimensions(width, height);
+        try {
+          bitmap = await createImageBitmap(file);
+        } catch {
+          throw new Error("The browser could not decode this image. Choose another image or enter a HEX color manually.");
+        }
+        if (revision !== current) return;
+        checkDimensions(bitmap.width, bitmap.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) throw new Error("Image analysis is unavailable in this browser. Enter a HEX color manually.");
+        context.drawImage(bitmap, 0, 0);
+        showSeeds(findSeeds(context.getImageData(0, 0, canvas.width, canvas.height).data));
+      } catch (error) {
+        if (revision === current) imageStatus.textContent = error.message;
+      } finally {
+        bitmap?.close();
+      }
+    });
+
+    choices.addEventListener("change", () => {
+      manual.value = "";
+      updateArgument();
+    });
+    manual.addEventListener("input", updateArgument);
+    role.addEventListener("change", updateArgument);
+    document.getElementById("copy").addEventListener("click", async () => {
+      const value = argument.value;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (argument.value === value) copyStatus.textContent = "Argument copied.";
+      } catch {
+        if (argument.value !== value) return;
+        argument.focus();
+        argument.select();
+        copyStatus.textContent = "The argument is selected. Use your browser's copy shortcut.";
+      }
+    });
+  </script>
+</body>
+</html>
