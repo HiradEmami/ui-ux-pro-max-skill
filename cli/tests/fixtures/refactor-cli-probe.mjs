@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 // These entries are copied package inputs. Compare the installed bytes to the
 // supplied inputs before using their original digests in the frozen manifest.
 const copiedInputs = new Map([
+  ['scripts/design_system.py', 'a59975b6a7934cd026f0aee4601e1cceee31958433d9f29ace6b84929c4233e5'],
   ['scripts/site_dashboard_projects.py', 'a739e2eeca5917c2b709fda77481b0dc1e915313f42e740eb85964639cf7b2d9'],
   ['scripts/core.py', '8bc447fc3f1bcd250c4365424ca2280ccd90f48203537bb4a5427e1d2e58eed3'],
   ['scripts/tests/fixtures/relevance-thresholds.json', 'a855257a9d6e58025849cf6a5981b2ec010ae3a81196c79b47c5067e9de68805'],

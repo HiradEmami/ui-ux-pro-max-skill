@@ -25,3 +25,7 @@ Completed. Both Fieldwork bundles built through the documented Node wrapper into
 ## P2-P06
 
 Completed. Corrected the reasoning CSV, mirror ownership, optional Bun/TypeScript fallback, tracked bundle sizing, and stack web-domain example. Community docs tests and agent-guide validation passed. The local web example returned registered results, the bundle-size command listed tracked files, and the installer build passed in the prepared scratch client.
+
+## P2-P07
+
+Completed. Reads still use current file bytes, and each generator receives detached rows. Focused design API, CLI persistence, and catalog tests passed. The A/B probe preserved missing and invalid-file behavior, same-size preserved-mtime refresh, dialect limits, alias precedence and row isolation. Seven alternating samples each measured 35 warm generator initializations. before: median=221.38ms, range=211.09..253.54ms. after: median=48.36ms, range=39.13..60.29ms. The live mirror check passed.

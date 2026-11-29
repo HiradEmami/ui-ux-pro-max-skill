@@ -23,6 +23,7 @@ import sys
 import io
 import tempfile
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from core import search, DATA_DIR
 from palette import analyze_palettes, parse_locks, parse_seeds
@@ -281,6 +282,19 @@ def _button_outline_text_color(colors: dict) -> str:
 
 
 # ============ DESIGN SYSTEM GENERATOR ============
+@lru_cache(maxsize=6)
+def _parse_design_csv(source, dialect, field_limit):
+    # Include the active field limit in the cache key, as the reader uses it implicitly.
+    with io.TextIOWrapper(io.BytesIO(source), encoding="utf-8") as stream:
+        return list(csv.DictReader(stream, dialect=dialect))
+
+
+def _load_design_csv(path):
+    rows = _parse_design_csv(path.read_bytes(), csv.get_dialect("excel"), csv.field_size_limit())
+    # Normal CSV cells are immutable. Ragged rows can contain an extras list under None.
+    return [dict(row) if None not in row else {**row, None: row[None].copy()} for row in rows]
+
+
 class DesignSystemGenerator:
     """Generates design system recommendations from aggregated searches."""
 
@@ -295,29 +309,26 @@ class DesignSystemGenerator:
         filepath = DATA_DIR / REASONING_FILE
         if not filepath.exists():
             return []
-        with open(filepath, 'r', encoding='utf-8') as f:
-            return list(csv.DictReader(f))
+        return _load_design_csv(filepath)
 
     def _load_styles(self) -> list:
         filepath = DATA_DIR / "styles.csv"
         if not filepath.exists():
             return []
-        with open(filepath, 'r', encoding='utf-8') as f:
-            return list(csv.DictReader(f))
+        return _load_design_csv(filepath)
 
     def _load_landing_patterns(self) -> dict:
         filepath = DATA_DIR / "landing.csv"
         if not filepath.exists():
             return {}
-        with open(filepath, 'r', encoding='utf-8') as f:
-            lookup = {}
-            for row in csv.DictReader(f):
-                identities = [row.get("Pattern ID", ""), row.get("Pattern Name", "")]
-                identities.extend(row.get("Aliases", "").split("|"))
-                for identity in identities:
-                    if identity.strip():
-                        lookup[identity.strip().casefold()] = row
-            return lookup
+        lookup = {}
+        for row in _load_design_csv(filepath):
+            identities = [row.get("Pattern ID", ""), row.get("Pattern Name", "")]
+            identities.extend(row.get("Aliases", "").split("|"))
+            for identity in identities:
+                if identity.strip():
+                    lookup[identity.strip().casefold()] = row
+        return lookup
 
     @staticmethod
     def _build_style_lookup(styles: list) -> dict:
