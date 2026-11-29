@@ -9,7 +9,9 @@ from uuid import uuid4
 
 import site_edit_workflow as editing
 import site_workflow as workflow
-from local_site_fields import MAX_PATH_DEPTH, _scalar_type, editable_fields
+from local_site_fields import (
+    MAX_PATH_DEPTH, _documents, _fields, _get, _image_source_paths, _path_parts, _scalar_type,
+)
 from render_page import library_index, page_example
 from site_layout import LAYOUT_DEFAULTS
 from site_presets import site_preset_catalog, site_preset_options
@@ -78,39 +80,45 @@ def _visual_sources(content, page):
 def _visual_fields(config, content, page):
     from site_shared_overrides import page_shared_overrides, referenced_shared_paths
 
-    scopes = [("content", path) for path in _visual_sources(content, page)]
+    scopes = _visual_sources(content, page)
     shared_paths = referenced_shared_paths(config, content, page)
     current = page_shared_overrides(content, page)
     overrides = {
         path for other in content.get("shared_overrides", {})
         for path in page_shared_overrides(content, other)
     }
+    if not scopes:
+        return []
+
+    root = _documents(config, content)["content"]
+    image_sources = None
     output = []
     seen = set()
-    for document, path in scopes:
-        offset = 0
-        while offset is not None and len(output) < _MAX_VISUAL_FIELDS:
-            batch = editable_fields(config, content, document, path, offset, 100)
-            for field in batch["fields"]:
-                field_path = tuple(field["path"])
-                key = document, field_path
-                value_type = _scalar_type(field["value"])
-                shared = field_path[0] in {"data", "blocks"}
-                if (key not in seen and value_type in {"string", "number"}
-                        and (not shared or field_path in shared_paths)):
-                    result = {"document": document, "type": value_type, **field}
-                    if shared and value_type == "string":
-                        result.update(
-                            shared=True,
-                            shared_value=field["value"],
-                            value=current.get(field_path, field["value"]),
-                            has_override=field_path in current,
-                            has_overrides=field_path in overrides,
-                        )
-                    output.append(result)
-                    seen.add(key)
-            offset = batch["next_offset"]
-    return output[:_MAX_VISUAL_FIELDS]
+    for path in scopes:
+        path = _path_parts(path)
+        node = _get(root, path)
+        if image_sources is None:
+            image_sources = _image_source_paths(content)
+        for field in _fields(node, "content", path, image_sources):
+            field_path = tuple(field["path"])
+            value_type = _scalar_type(field["value"])
+            shared = field_path[0] in {"data", "blocks"}
+            if (field_path not in seen and value_type in {"string", "number"}
+                    and (not shared or field_path in shared_paths)):
+                result = {"document": "content", "type": value_type, **field}
+                if shared and value_type == "string":
+                    result.update(
+                        shared=True,
+                        shared_value=field["value"],
+                        value=current.get(field_path, field["value"]),
+                        has_override=field_path in current,
+                        has_overrides=field_path in overrides,
+                    )
+                output.append(result)
+                seen.add(field_path)
+                if len(output) == _MAX_VISUAL_FIELDS:
+                    return output
+    return output
 
 
 def _scaffold(data, templates):
