@@ -6,6 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 UI UX Pro Max is an AI-powered design intelligence toolkit providing searchable databases of UI styles, color palettes, font pairings, chart types, and UX guidelines. It works as a skill/workflow for AI coding assistants (Claude Code, Windsurf, Cursor, etc.).
 
+It also ships an offline HTML template system: page and site renderers, a local dashboard with a visual editor, and an MCP server for local site editing. Those live beside the search engine in `src/ui-ux-pro-max/scripts/`.
+
+## Start Here
+
+Read in this order before changing anything:
+
+1. This file. Then run `git status --short` and `git log --oneline main..HEAD` to see where the branch stands, and preserve existing work.
+2. The newest folder under `docs/milestones/`. Its `refactor-report.md` is the live record. The `phase-*.md` files beside it record each phase as it closed, so later fixes may not be reflected there.
+3. The plan documents: `docs/template-completion-plan.md`, `docs/shadcn-html-adoption-plan.md`, `docs/visual-editor-milestones.md`, and the open criteria in `docs/template-validation-findings.md`.
+
+Plans track work with checkboxes. Resume at the first unchecked item in the first phase whose Definition of Done is incomplete, and tick a box only after verifying its result. There is no separate roadmap or backlog file.
+
+Evidence links in the plan documents point into `out/`, which is ignored by Git. They resolve only in a checkout that still has those local files.
+
 ## Search Command
 
 ```bash
@@ -53,26 +67,48 @@ src/ui-ux-pro-max/                # Source of Truth
 │   ├── products.csv, styles.csv, colors.csv, typography.csv, ...
 │   └── stacks/                   # Stack-specific guidelines
 ├── scripts/
-│   ├── search.py                 # CLI entry point
+│   ├── search.py                 # Search CLI entry point
 │   ├── core.py                   # BM25 + regex hybrid search engine
-│   └── design_system.py          # Design system generation
+│   ├── design_system.py          # Design system generation
+│   ├── render_page.py            # Template CLI: one offline HTML page
+│   ├── render_site.py            # Template CLI: a site with shared assets
+│   ├── site_dashboard.py         # Local dashboard and visual editor (loopback HTTP)
+│   ├── site_mcp.py               # Local site editing over MCP stdio
+│   ├── site_maintenance_preview.py  # Loopback host for an exported maintenance site
+│   ├── site_*.py, template_*.py  # Site workflow, template catalog, presets, locales, motion
+│   ├── template_media/           # Catalog JPEGs (mirrored byte-for-byte)
+│   └── tests/                    # Canonical Python tests and frozen behavior fixtures
 └── templates/
     ├── base/                     # Base templates (skill-content.md, quick-reference.md)
     └── platforms/                # Platform configs (claude.json, cursor.json, ...)
 
 cli/                              # CLI installer (ui-ux-pro-max-cli on npm)
 ├── src/
-│   ├── commands/init.ts          # Install command with template generation
+│   ├── index.ts                  # `uipro` entry point: init, update, uninstall, versions
+│   ├── commands/                 # One file per command (init.ts generates from templates)
 │   └── utils/template.ts         # Template rendering engine
-├── scripts/sync-assets.mjs       # Mirrors src/ -> cli/assets/ AND src/ -> .claude/skills/ui-ux-pro-max/
-└── assets/                       # Bundled assets
+├── scripts/sync-assets.mjs       # Writes and checks every mirror (see Sync Rules)
+├── tests/e2e/                    # Playwright specs
+└── assets/                       # Bundled assets -- mirrors, never edit by hand
     ├── data/                     # Copy of src/ui-ux-pro-max/data/
     ├── scripts/                  # Copy of src/ui-ux-pro-max/scripts/
-    └── templates/                # Copy of src/ui-ux-pro-max/templates/
+    ├── templates/                # Copy of src/ui-ux-pro-max/templates/
+    └── skills/                   # Copy of the six sub-skills in .claude/skills/
 
-.claude/skills/ui-ux-pro-max/     # Claude Code skill: hand-authored SKILL.md +
-                                   # data/, scripts/ mirrored from src/ (see Sync Rules)
+.claude/skills/
+├── ui-ux-pro-max/                # Claude Code skill: hand-authored SKILL.md +
+│                                 # data/, scripts/ mirrored from src/ (see Sync Rules)
+└── banner-design/, brand/, design/, design-system/, slides/, ui-styling/
+                                  # Sub-skills: edit here, mirrored into cli/assets/skills/
 .claude-plugin/                   # Claude Marketplace publishing
+
+gallery/                          # Next.js style gallery; data/styles.csv is mirrored from src/
+stack/                            # Separate website-design starter with its own CLAUDE.md
+projects/                         # Checked-in page and site fixtures (Fieldwork data folders)
+scripts/                          # Root validators, relevance evaluation, smoke scripts,
+                                  # catalog refresh, release version sync
+docs/                             # Plans, milestone records, journals
+.github/workflows/                # Tests, asset-sync check, data smoke, release, catalog refresh
 ```
 
 To inspect the tracked bundle size by file, run `git ls-tree -r -l HEAD -- cli/assets`.
@@ -109,16 +145,62 @@ When modifying files:
    JPEGs directly under the canonical `scripts/template_media/` are copied
    byte-for-byte to both mirrors and checked for binary drift.
 
+   The same run copies the six sub-skills from `.claude/skills/` into
+   `cli/assets/skills/` and refreshes `gallery/data/styles.csv` from
+   `src/ui-ux-pro-max/data/styles.csv`. Sub-skills are the one case where
+   `.claude/skills/` is the source and `cli/assets/` is the copy.
+
    `.claude/skills/ui-ux-pro-max/SKILL.md` itself is hand-authored, not
    mirrored or template-generated -- edit it directly.
 
 4. **Reference Folders** - No manual sync needed. The CLI generates these from templates during `uipro init`.
+
+## Health Checks
+
+**Fast checks** need no `npm ci` and finish in about a minute. Run them before and after a change:
+
+```bash
+git diff --check
+python3 scripts/validate-csv.py
+python3 src/ui-ux-pro-max/scripts/validate_data.py
+python3 scripts/validate-agent-guide.py
+python3 scripts/generate-catalog-summary.py --check
+node cli/scripts/sync-assets.mjs --check
+node --test scripts/tests/sync-release-version.test.mjs
+python3 -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p "test_core*.py"
+python3 -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p "test_refactor_search_baseline.py"
+```
+
+**Full gates** are what the Tests workflow runs (`.github/workflows/tests.yml`). They are much slower and need `npm ci` in `cli/` and `gallery/`:
+
+```bash
+npm --prefix cli run verify:data      # validators, Python tests, relevance, domain and stack smokes, asset check
+python3 -m pytest .claude/skills -v   # mirrored skill suites
+npm --prefix cli run typecheck
+npm --prefix cli run build
+cd cli && npx playwright test
+cd gallery && npm test && npm run build
+```
+
+The gallery and stack browser baselines run with `node --test` plus environment variables; copy their invocation from the workflow.
+
+The `test_refactor_*_baseline.py` files and their fixtures freeze current behavior. Change an expected output only for a behavior change that was decided on purpose (see Owner Approval).
+
+On Windows, a dashboard HTTP test can abort with `WinError 10053` during a full run. Rerun that case alone before treating it as a regression.
 
 ## Prerequisites
 
 Python 3.x (no external dependencies required)
 
 **Note:** On Windows, use `python` instead of `python3` to run the scripts.
+
+## Environment
+
+- **Python:** the runtime uses the standard library only, so there is no Python lock file. The mirrored skill suites need `pytest`; CI installs it with `pip install pytest`. A local `.venv/` (ignored by Git) is the usual place for it.
+- **Node:** 18+ with npm, for the CLI, the sync script, and the gates. Bun is optional. The lock files are `cli/package-lock.json`, `cli/bun.lock`, and `gallery/package-lock.json`; `stack/` has none. Install with `npm ci` so the lock files stay unchanged.
+- **Check before assuming:** run `node --version` and look for `cli/node_modules` first. Node may be missing from `PATH`. If the runtime or the dependencies are missing, say so and ask the owner; do not install either on your own.
+- **Shell:** `verify:data` calls `bash` and Python. On Windows, run it from Git Bash.
+- **Local-only folders:** `.temp/` (scratch workspaces from earlier tasks), `out/` (rendered evidence that the plan documents link to), `.codex/` (unrelated projects), and `.venv/`. None are tracked. Do not edit or delete them unless the task says to. Put new scratch files under `.temp/<task>/`.
 
 ## Git Workflow
 
@@ -128,3 +210,13 @@ Never push directly to `main`. Always:
 2. Commit changes
 3. Push branch: `git push -u origin <branch>`
 4. Create PR: `gh pr create`
+
+## Owner Approval
+
+Stop and ask the owner before any of these:
+
+- **Changing observable behavior.** Milestone audits list such changes as proposals that need a separate decision before they are implemented (see `phase-2.md` in the milestone folder).
+- **Promoting refreshed catalog data** into `src/ui-ux-pro-max/data/`. The refresh workflow only produces candidates for review, and a changed font family set needs `--approve-changes`.
+- **Installing a runtime or dependencies** (see Environment).
+
+Anything imported into the project (code, dependencies including transitive ones, data, assets) must be MIT or Apache-2.0. Check the license before selecting it.
