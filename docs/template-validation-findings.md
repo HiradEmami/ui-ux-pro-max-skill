@@ -7,7 +7,7 @@ results, and checks needed to close each finding.
 
 ## 1. Search misses displayed prices and equivalent Unicode text
 
-**Impact**  
+**Impact**\
 A shopper can paste the price shown on a product card and get an empty
 result. A pasted product title can also fail to match when its accented
 characters have a different Unicode representation.
@@ -43,7 +43,7 @@ normalizing their Unicode representation. [Collection controls](../src/ui-ux-pro
 
 ## 2. A shortcut URL loses its styles after maintenance is disabled
 
-**Impact**  
+**Impact**\
 Under a mount such as `/manual/`, the local preview host can return a
 successful page response with missing styles when someone visits a
 directory URL without its trailing slash.
@@ -87,7 +87,7 @@ URL. [Local preview routing](../src/ui-ux-pro-max/scripts/site_maintenance_previ
 
 ## 3. Tiny nonzero metrics display as zero
 
-**Impact**  
+**Impact**\
 A dashboard can visually report zero when its data contains a small
 nonzero measurement.
 

@@ -603,4 +603,3 @@ CSS = "\n".join((
     _COMPOSITIONS,
     "}",
 ))
-

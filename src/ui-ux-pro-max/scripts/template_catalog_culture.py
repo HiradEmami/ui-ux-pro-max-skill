@@ -220,4 +220,3 @@ PRESETS = (
       S("faq", "Collection questions", ("What if the bin is full?", "Use the next listed collection point and report the full bin.")),
       layout="rail"),
 )
-

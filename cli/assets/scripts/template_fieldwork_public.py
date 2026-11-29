@@ -446,4 +446,3 @@ PUBLIC_PAGE [data-section-kind="cards"] .catalog-card {
 }
 """),
 ))
-

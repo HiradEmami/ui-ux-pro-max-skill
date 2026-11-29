@@ -218,4 +218,3 @@ PRESETS = (
       S("faq", "Registration questions", ("Can a household sign up together?", "Complete one entry per participant.")),
       layout="rail"),
 )
-
