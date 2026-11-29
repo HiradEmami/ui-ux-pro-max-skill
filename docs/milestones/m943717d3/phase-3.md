@@ -29,3 +29,7 @@ Completed. Corrected the reasoning CSV, mirror ownership, optional Bun/TypeScrip
 ## P2-P07
 
 Completed. Reads still use current file bytes, and each generator receives detached rows. Focused design API, CLI persistence, and catalog tests passed. The A/B probe preserved missing and invalid-file behavior, same-size preserved-mtime refresh, dialect limits, alias precedence and row isolation. Seven alternating samples each measured 35 warm generator initializations. before: median=221.38ms, range=211.09..253.54ms. after: median=48.36ms, range=39.13..60.29ms. The live mirror check passed.
+
+## P2-P08
+
+Completed. The all-platform loops pass the config they already loaded into private plan/install helpers. Public helpers still load their own config, and deduplication and fallback order are preserved. Before/after all-platform CLI output and fixture file digests matched with a missing config, legacy cleanup, skip, and force planning. Compiled installer and dry-run specs passed against the current bundled inputs.

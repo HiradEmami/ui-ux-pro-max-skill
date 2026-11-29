@@ -377,6 +377,16 @@ export async function generatePlatformFiles(
   force = false
 ): Promise<string[]> {
   const config = await loadPlatformConfig(aiType);
+  return generatePlatformFilesWithConfig(config, targetDir, aiType, isGlobal, force);
+}
+
+async function generatePlatformFilesWithConfig(
+  config: PlatformConfig,
+  targetDir: string,
+  aiType: string,
+  isGlobal: boolean,
+  force: boolean
+): Promise<string[]> {
   const createdFolders: string[] = [];
   const { baseDir, skillDir, skillFilePath, dataDir, skillsParentDir } = resolveInstallPaths(
     config,
@@ -425,6 +435,16 @@ export async function planPlatformInstallActions(
   force = false
 ): Promise<string[]> {
   const config = await loadPlatformConfig(aiType);
+  return planPlatformInstallActionsWithConfig(config, targetDir, aiType, isGlobal, force);
+}
+
+async function planPlatformInstallActionsWithConfig(
+  config: PlatformConfig,
+  targetDir: string,
+  aiType: string,
+  isGlobal: boolean,
+  force: boolean
+): Promise<string[]> {
   const { baseDir, skillFilePath, dataDir, skillsParentDir } = resolveInstallPaths(config, targetDir, isGlobal);
 
   const actions: string[] = [];
@@ -475,7 +495,7 @@ export async function planAllPlatformInstallActions(
       if (generatedSkillFiles.has(skillFile)) continue;
       generatedSkillFiles.add(skillFile);
 
-      planned.set(aiType, await planPlatformInstallActions(targetDir, aiType, isGlobal, force));
+      planned.set(aiType, await planPlatformInstallActionsWithConfig(config, targetDir, aiType, isGlobal, force));
     } catch {
       // Skip if config doesn't exist
     }
@@ -501,7 +521,7 @@ export async function generateAllPlatformFiles(targetDir: string, isGlobal = fal
       );
       if (generatedSkillFiles.has(skillFile)) continue;
 
-      const folders = await generatePlatformFiles(targetDir, aiType, isGlobal, force);
+      const folders = await generatePlatformFilesWithConfig(config, targetDir, aiType, isGlobal, force);
       generatedSkillFiles.add(skillFile);
       folders.forEach(f => allFolders.add(f));
     } catch {
