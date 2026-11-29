@@ -65,7 +65,7 @@ cli/                              # CLI installer (ui-ux-pro-max-cli on npm)
 │   ├── commands/init.ts          # Install command with template generation
 │   └── utils/template.ts         # Template rendering engine
 ├── scripts/sync-assets.mjs       # Mirrors src/ -> cli/assets/ AND src/ -> .claude/skills/ui-ux-pro-max/
-└── assets/                       # Bundled assets (~564KB)
+└── assets/                       # Bundled assets
     ├── data/                     # Copy of src/ui-ux-pro-max/data/
     ├── scripts/                  # Copy of src/ui-ux-pro-max/scripts/
     └── templates/                # Copy of src/ui-ux-pro-max/templates/
@@ -74,6 +74,8 @@ cli/                              # CLI installer (ui-ux-pro-max-cli on npm)
                                    # data/, scripts/ mirrored from src/ (see Sync Rules)
 .claude-plugin/                   # Claude Marketplace publishing
 ```
+
+To inspect the tracked bundle size by file, run `git ls-tree -r -l HEAD -- cli/assets`.
 
 The search engine uses BM25 ranking combined with regex matching. Domain auto-detection is available when `--domain` is omitted.
 

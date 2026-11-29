@@ -21,3 +21,7 @@ Completed. The audit result is captured once, artifacts use the same always-run 
 ## P2-P05
 
 Completed. Both Fieldwork bundles built through the documented Node wrapper into milestone scratch. Store, overview, and catalog entry pages exist. Five focused collection, number, and maintenance regressions passed. The historical report now records what the runtime, HTML, and loopback checks establish. Browser-only and combined category/clear criteria are identified as still open.
+
+## P2-P06
+
+Completed. Corrected the reasoning CSV, mirror ownership, optional Bun/TypeScript fallback, tracked bundle sizing, and stack web-domain example. Community docs tests and agent-guide validation passed. The local web example returned registered results, the bundle-size command listed tracked files, and the installer build passed in the prepared scratch client.

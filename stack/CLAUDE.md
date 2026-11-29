@@ -11,9 +11,12 @@ layer (what to build), a *taste* layer (making it distinctive), and a *feedback*
 1. **PLAN with data — `ui-ux-pro-max`.** Before writing markup, get a concrete design
    system. Run the generator, then pull specifics per surface:
    ```bash
-   python3 <skill>/scripts/search.py "<product> <industry> <keywords>" --design-system -p "Project"
-   python3 <skill>/scripts/search.py "<query>" --domain style|color|typography|ux|landing|web-vitals
+   skill_dir="/path/to/installed/ui-ux-pro-max"
+   python3 "$skill_dir/scripts/search.py" "<product> <industry> <keywords>" --design-system -p "Project"
+   python3 "$skill_dir/scripts/search.py" "Core Web Vitals" --domain web
    ```
+   For other lookups, choose one domain such as `style`, `color`, `typography`,
+   `ux`, or `landing`. On Windows, use `python` in place of `python3`.
    Use it for: product-type patterns, color tokens, font pairings, UX anti-patterns,
    landing structure, and Core Web Vitals budgets. Treat its output as the source of truth
    for tokens (color, type, spacing).
@@ -47,7 +50,7 @@ layer (what to build), a *taste* layer (making it distinctive), and a *feedback*
 - **Accessible:** visible `:focus-visible` on every interactive element; WCAG AA contrast
   (4.5:1 text, 3:1 large text / UI); semantic landmarks; labelled controls; `prefers-reduced-motion` respected.
 - **Performant:** stable layout (no CLS from unsized media/fonts), lazy-load below-fold
-  images, `font-display: swap`, avoid render-blocking. Check against the `web-vitals` domain.
+  images, `font-display: swap`, avoid render-blocking. Check against the `web` domain.
 - **Intentional copy:** active voice, sentence case, name things by what users recognize.
 
 ## What's wired in this repo
