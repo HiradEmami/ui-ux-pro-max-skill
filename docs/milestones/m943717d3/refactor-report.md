@@ -4,9 +4,10 @@
 
 The whole-repository refactor implemented **13 of 15** behavior-preserving
 findings. Two were deferred. The behavioral reference is `b5139a6`, frozen
-fixtures were committed at `1a2f4a5`, and the tested candidate was `fe41414`.
-All 18 frozen behavior tests passed. The full aggregate invocations had
-the caveats below. This is local verification, with no hosted gate result.
+fixtures were committed at `1a2f4a5`, and the Phase 4 candidate was `fe41414`.
+All 18 frozen behavior tests passed. A follow-up on `fbbb125`, with the same
+production code, also passed the complete local Python and CLI gates.
+The historical 17.68% cold-search slowdown did not reproduce.
 
 [Checkpoint](phase-0.md) · [Baseline](phase-1.md) · [Audit](phase-2.md) ·
 [Per-finding verification](phase-3.md) · [Phase 4 record](phase-4.md)
@@ -82,11 +83,25 @@ remain intact. The production snapshot matches the Phase 3 exit.
   JPEGs. Their hashes matched across the source, CLI, and Claude copies.
   The known write-sync omission remains a separate proposal, P2-C01.
 
-The aggregate data and full CLI commands each returned a nonzero status
-during initial verification. Focused reruns and the remaining individual
-checks passed. There was no uninterrupted green run of either complete
-aggregate command. Hosted Ubuntu workflows, provider calls, and remote
-release publication remain unverified by this local work.
+Both aggregate commands ended nonzero in Phase 4. Focused reruns and the
+remaining individual checks passed. The follow-up below provides the
+uninterrupted full-gate results.
+
+### Clean follow-up gates
+
+The follow-up retested clean revision `fbbb125` on Windows. Each full
+invocation returned exit 0 on its first attempt.
+
+| Gate | Result |
+| --- | --- |
+| `npm --prefix cli run verify:data` | 506 canonical Python tests passed, one skipped, and zero errors. Relevance, 12 domain smokes, 22 stack smokes, and asset sync passed in the same invocation. |
+| Mirrored Python skills | 650 tests and 9,938 subtests passed. One test skipped because Windows denied file symlink creation. |
+| CLI build and typecheck | Both passed. The local build used the TypeScript fallback. |
+| Full CLI Playwright | All 57 tests passed without retries using the locked Playwright 1.61.1 and installed Edge 158.0.4370.45. The legacy ZIP test used the signed stock Windows Archive module. |
+
+The Windows loopback interruption did not recur. Hosted Ubuntu workflows,
+provider calls, and remote release publication remain outside this local
+verification. [Gate logs and exit statuses](evidence/follow-up/README.md)
 
 ## Before and after
 
@@ -144,6 +159,31 @@ inclusive import measurements overlap. The profiles did not isolate a
 cause for the residual wall-time difference. The reported improvement for
 the unchanged gallery parser also shows that cold timings vary by session.
 
+#### Follow-up cold-search comparisons
+
+Two independent runs compared `b5139a6` with `fbbb125` in alternating
+pairs. Each sample launched a fresh Python process. Both runs swapped
+the revision assignments between equal-depth archive layouts, and each
+archive had three warm-ups. The search response was byte-identical across
+both runs.
+
+| Run | Pairs | Original median, ms | Candidate median, ms | Gap between medians | Paired median, ms | 95% block-bootstrap interval, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First comparison | 64 | 258.797 | 260.574 | +0.69% | +3.19 | [-0.07, +5.84] |
+| Replication | 96 | 258.424 | 258.134 | -0.11% | +0.58 | [-0.97, +5.44] |
+| Pooled, descriptive | 160 | 258.506 | 259.257 | +0.29% | +1.51 | [+0.05, +4.96] |
+
+The 17.68% historical slowdown did not reproduce. The first run's median
+was 0.69% slower and the replication's was 0.11% faster. Both individual
+paired intervals include zero. The replication's two archive layouts gave
+opposite signs for the paired median. The pooled interval is just above
+zero, suggesting a small tendency that was inconsistent across runs and
+layouts. The follow-up does not establish a reproducible startup regression.
+
+[First comparison and raw pairs](evidence/follow-up/cold-search-results.json) ·
+[Replication and raw pairs](evidence/follow-up/replication/cold-search-results.json) ·
+[Pooled statistics](evidence/follow-up/cold-search-pooled.json)
+
 ## Open behavior-changing proposals
 
 The Phase 2 audit records evidence and acceptance criteria for all 13 proposals.
@@ -169,11 +209,11 @@ The Phase 2 audit records evidence and acceptance criteria for all 13 proposals.
 ## Test debt and remaining verification
 
 No test was paused under the milestone test-debt policy, so no backlog
-entries were added. The two preserving deferrals, cold-search residual
-uncertainty, original nonzero aggregate statuses, scope of the package
-dry run, and hosted verification limits are recorded above. Individual
-test and benchmark commands remain reproducible from the tracked fixtures
-and runners in the phase records.
+entries were added. The clean repeat runs resolve the local aggregate
+gate caveats. The two preserving deferrals, small cold-search timing
+uncertainty, scope of the package dry run, and hosted verification limits
+are recorded above. The tracked fixtures and runners in the phase records
+preserve the test and benchmark commands.
 
 ## Retained samples
 
