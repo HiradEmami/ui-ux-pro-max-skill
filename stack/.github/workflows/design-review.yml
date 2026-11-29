@@ -33,8 +33,11 @@ jobs:
       # Point --url at your preview/deploy URL, or --file at a built static entry point.
       # Replace the target below with how your app serves a page in CI.
       - name: Run design audit
+        id: design-audit
         run: |
-          node scripts/design-audit.mjs --file ./index.html --out audit-output || true
+          status=0
+          node scripts/design-audit.mjs --file ./index.html --out audit-output || status=$?
+          printf 'exit-code=%s\n' "$status" >> "$GITHUB_OUTPUT"
 
       - name: Upload audit report + screenshots
         if: always()
@@ -44,4 +47,6 @@ jobs:
           path: audit-output/
 
       - name: Fail on high-severity findings
-        run: node scripts/design-audit.mjs --file ./index.html --out audit-output
+        env:
+          AUDIT_EXIT_CODE: ${{ steps.design-audit.outputs.exit-code }}
+        run: exit "${AUDIT_EXIT_CODE:-1}"

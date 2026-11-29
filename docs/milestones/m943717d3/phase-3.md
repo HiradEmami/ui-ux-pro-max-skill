@@ -13,3 +13,7 @@ Completed. The dashboard reuses the existing field walker and scans image-source
 ## P2-P03
 
 Completed. Reuses bounded compiled patterns by exact phrase. Literal punctuation, Unicode boundaries, ordering, and frozen rankings held. The focused tokenizer, routing and search suites and the live mirror check passed. Seven alternating microbenchmark samples each exercised 45 warm routings. before: median=120.65ms, range=112.87..188.66ms. after: median=23.51ms, range=19.79..27.69ms.
+
+## P2-P04
+
+Completed. The audit result is captured once, artifacts use the same always-run step, and the existing final check enforces the captured status under the default success guard. A local Bash harness using the actual workflow blocks passed exit statuses 0, 1 and 2, single invocation, artifact availability, and missing-status behavior. The frozen browser audit and setup contract passed. The hosted workflow itself remains unrun.
