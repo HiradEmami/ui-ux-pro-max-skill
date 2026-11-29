@@ -49,3 +49,7 @@ Completed. Uses sets for file membership and retains the sorted union and compar
 ## P2-P12
 
 Completed. Removed the unreferenced private helper. The frozen release/asset writer slice passed. An isolated missing-manifest fixture retained exit 1, the same ENOENT details and the same partial write, accounting for the removed source lines in the diagnostic stack.
+
+## P2-P13
+
+Completed. A bounded cache reuses pure conversions for ordinary hex strings. Non-string inputs retain the original conversion path. The raw light/dark catalog analyses and the frozen palette output matched. Palette and installer tests and the live mirror check passed. Nine alternating samples each exercised 64 palette analyses. before: median=68.76ms, range=65.10..79.82ms. after: median=65.18ms, range=54.41..78.36ms.

@@ -3,6 +3,7 @@
 import colorsys
 import math
 import re
+from functools import lru_cache
 
 SEED_ROLES = ("primary", "secondary", "accent")
 ROLE_TEXT_PAIRS = (
@@ -112,8 +113,13 @@ def _oklab(value):
     )
 
 
+_cached_oklab = lru_cache(maxsize=256)(_oklab)
+
+
 def _distance(first, second):
-    return math.dist(_oklab(first), _oklab(second))
+    first_lab = _cached_oklab(first) if type(first) is str else _oklab(first)
+    second_lab = _cached_oklab(second) if type(second) is str else _oklab(second)
+    return math.dist(first_lab, second_lab)
 
 
 def _evidence(colors, contrast_ratio):
