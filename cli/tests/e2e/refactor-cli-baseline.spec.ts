@@ -26,6 +26,20 @@ test('compiled installer preserves its CLI and filesystem contract', async ({}, 
   expect(build.error).toBeUndefined();
   expect(build.status, build.stdout + build.stderr).toBe(0);
 
+  const consumer = testInfo.outputPath('consumer');
+  const consumerModules = join(consumer, 'node_modules');
+  await mkdir(consumerModules, { recursive: true });
+  await symlink(packageDir, join(consumerModules, 'ui-ux-pro-max-cli'), linkType);
+  const deepImport = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    import { getSupportedAITypes, loadAllPlatformConfigs } from 'ui-ux-pro-max-cli/dist/utils/template.js';
+    const types = getSupportedAITypes();
+    assert.ok(types.includes('claude') && types.includes('amazonq'));
+    assert.deepEqual(types, [...(await loadAllPlatformConfigs()).keys()]);
+  `], { cwd: consumer, encoding: 'utf8', timeout: 10_000 });
+  expect(deepImport.error).toBeUndefined();
+  expect(deepImport.status, deepImport.stdout + deepImport.stderr).toBe(0);
+
   const expected = JSON.parse(await readFile(
     new URL('../fixtures/refactor-cli-baseline.json', import.meta.url), 'utf8',
   ));

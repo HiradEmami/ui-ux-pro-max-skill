@@ -326,7 +326,7 @@ The frozen design pipeline and asset checks passed.
 
 ## P2-C11 runtime-only npm and installer assets
 
-The npm tarball and fresh installs exclude developer test directories.
+The npm tarball and fresh installs from bundled assets exclude developer test directories.
 The source tests and mirrors still support repository checks. Forced
 installs preserve existing user files, including files under `tests/`.
 
@@ -349,14 +349,17 @@ UI-styling tests passed. The tests also passed after removal. The scoped
 Git ignores and asset sync keep regenerated artifacts out of the repository
 and CLI mirror. The sync regression confirmed sibling fixtures still copy.
 
-## Open behavior-changing proposals
+## P2-C13 installer deep-import compatibility
 
-One proposal remains. The Phase 2 audit records evidence and acceptance
-criteria for all 13 original proposals.
+`getSupportedAITypes` stays exported. The supported TypeScript fallback
+ships `dist/utils/template.js` without an `exports` restriction. A bare
+package import from a separate consumer of the actual packed fallback
+returned all 25 unique platform IDs. The installer regression now exercises
+that deep import and compares the returned IDs with the bundled platform
+configurations. The normal release workflow prefers Bun.
 
-| ID | Proposal |
-| --- | --- |
-| P2-C13 | Confirm package import compatibility before retiring the installer helper. |
+All 13 proposals have a recorded disposition. The [Phase 2 audit](phase-2.md)
+retains the original evidence and acceptance criteria.
 
 [Complete proposal and approval details](phase-2.md#behavior-changing-proposals)
 
