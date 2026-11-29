@@ -291,14 +291,21 @@ negative fixture exited 2 with two focus misses and two unnamed controls.
 The frozen stack test also passed, including usage exit 1 and report and
 screenshot output. Focus paint remains an outline and shadow heuristic.
 
+## P2-C07 gallery clipboard feedback
+
+Code and palette copy controls announce the result and provide selectable
+text when clipboard writes fail. Only the latest copy attempt controls the
+feedback, and closing the dialog cancels pending feedback. The integrated
+Edge test covered denied writes, keyboard selection, overlapping attempts,
+and closing and reopening the dialog. The gallery production build passed.
+
 ## Open behavior-changing proposals
 
-Seven proposals remain. The Phase 2 audit records evidence and acceptance
+Six proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C07 | Report clipboard failures accessibly and handle overlapping copy feedback. |
 | P2-C08 | Decide how search handles conflicting CLI modes and unknown Python API domains. |
 | P2-C09 | Reset all BM25 state on refit so a reused instance matches a fresh one. |
 | P2-C10 | Make icon CLI discovery usable offline without the optional Google SDK. |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ClipboardFeedback, useClipboardFeedback } from "./ClipboardFeedback";
 
 interface CodeSnippetProps {
   code: string;
@@ -8,17 +8,7 @@ interface CodeSnippetProps {
 }
 
 export function CodeSnippet({ code, label }: CodeSnippetProps) {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback: ignore
-    }
-  }
+  const { copy, feedback } = useClipboardFeedback();
 
   return (
     <div className="relative group">
@@ -31,11 +21,13 @@ export function CodeSnippet({ code, label }: CodeSnippetProps) {
         {code}
       </pre>
       <button
-        onClick={handleCopy}
+        type="button"
+        onClick={() => copy(code)}
         className="absolute top-2 right-2 p-1.5 rounded-md bg-gray-200/80 dark:bg-gray-700/80 text-gray-500 dark:text-gray-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-gray-300 dark:hover:bg-gray-600"
+        aria-label={label ? `Copy ${label}` : "Copy code"}
         title="Copy to clipboard"
       >
-        {copied ? (
+        {feedback?.status === "copied" ? (
           <svg className="w-3.5 h-3.5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
@@ -45,6 +37,7 @@ export function CodeSnippet({ code, label }: CodeSnippetProps) {
           </svg>
         )}
       </button>
+      <ClipboardFeedback feedback={feedback} label="Code to copy" />
     </div>
   );
 }

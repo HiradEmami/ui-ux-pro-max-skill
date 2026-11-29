@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertGalleryClipboard } from './gallery-clipboard-cases.mjs';
 
 const expected = JSON.parse(await readFile(new URL('./refactor-gallery-browser.json', import.meta.url), 'utf8'));
 
@@ -60,7 +61,7 @@ async function assertThemeToggle(browser, origin) {
   }
 }
 
-test('gallery preserves the catalog and keyboard workflow in Chromium', { timeout: 70_000 }, async () => {
+test('gallery preserves the catalog and keyboard workflow in Chromium', { timeout: 95_000 }, async () => {
   const root = process.env.UIPRO_REFACTOR_GALLERY_ROOT;
   assert.ok(root, 'Set UIPRO_REFACTOR_GALLERY_ROOT to the isolated gallery package with installed dependencies.');
   const listener = createServer();
@@ -143,6 +144,7 @@ test('gallery preserves the catalog and keyboard workflow in Chromium', { timeou
     const missingStatus = (await fetch(origin + '/phase1-nonexistent-route')).status;
     const results = { initial, supplemental, deprecated, emptyMessage, afterClear, opened, focusReturned, width, missingStatus, errors };
     assert.deepEqual(results, expected);
+    await assertGalleryClipboard(browser, origin);
   } finally {
     await browser?.close();
     next.kill();
