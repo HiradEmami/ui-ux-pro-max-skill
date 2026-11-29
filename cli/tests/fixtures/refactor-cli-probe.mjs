@@ -18,6 +18,10 @@ const copiedInputs = new Map([
   ['scripts/tests/test_template_collection_controls.py', 'db4e0baf29a13765631b7a09e50a3e8bbde0d8fce0b3b09c6abf8086b50645a3'],
   // P2-C04 changed the bundled renderer's failure status.
   ['skills/design/scripts/cip/render-html.py', '1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da'],
+  // P2-C08 changed conflicting-mode diagnostics and their regression tests.
+  ['scripts/search.py', '7a5a163a5eee0e04d4f554cff963c7fca96b5089cd87941b2e7e19fcaae90bae'],
+  ['scripts/tests/test_core.py', '3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118'],
+  ['scripts/tests/test_design_system_stack.py', '83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38'],
 ]);
 // Added by Phase 1 after the original 363-file observation. Require these
 // exact package inputs as well, while keeping the original digest frozen.

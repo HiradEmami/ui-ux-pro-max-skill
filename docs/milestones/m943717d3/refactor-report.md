@@ -299,14 +299,22 @@ feedback, and closing the dialog cancels pending feedback. The integrated
 Edge test covered denied writes, keyboard selection, overlapping attempts,
 and closing and reopening the dialog. The gallery production build passed.
 
+## P2-C08 explicit search modes
+
+The CLI exits 2 when `--domain` is combined with `--stack` or
+`--design-system`. The Python API raises `ValueError` for an unknown explicit
+domain, and `None` still auto-detects. `--design-system --stack` retains the
+existing compatibility warning. All 61 focused tests passed, including the
+frozen search suite, valid modes, and RTL filtering. Asset sync passed on the
+isolated C08 checkout.
+
 ## Open behavior-changing proposals
 
-Six proposals remain. The Phase 2 audit records evidence and acceptance
+Five proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C08 | Decide how search handles conflicting CLI modes and unknown Python API domains. |
 | P2-C09 | Reset all BM25 state on refit so a reused instance matches a fresh one. |
 | P2-C10 | Make icon CLI discovery usable offline without the optional Google SDK. |
 | P2-C11 | Decide whether to exclude tests from the published and installed payload. |

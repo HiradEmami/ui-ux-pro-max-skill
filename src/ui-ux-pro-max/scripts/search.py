@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 UI/UX Pro Max Search - BM25 search engine for UI/UX style guides
-Usage: python search.py "<query>" [--domain <domain>] [--stack <stack>] [--max-results 3]
+Usage: python search.py "<query>" [--domain <domain> | --stack <stack>] [--max-results 3]
        python search.py "<query>" --design-system [-p "Project Name"]
        python search.py "<query>" --design-system --tokens dtcg|css
        python search.py "<query>" --design-system --persist [-p "Project Name"] --output-dir "<project-root>" [--page "dashboard"]
@@ -114,7 +114,8 @@ def format_output(result, full=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="UI Pro Max Search")
     parser.add_argument("query", help="Search query")
-    parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()), help="Search domain")
+    parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()),
+                        help="Search domain (use separately from --stack and --design-system)")
     parser.add_argument("--rtl", nargs="?", const="all", choices=list(RTL_LEVEL_CHOICES), metavar="LEVEL",
                         help="Filter style/product results by RTL compatibility: full (mirrors without work), "
                              "partial (mirrors with per-component work), caveats (layout depends on reading "
@@ -152,6 +153,10 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    if args.domain is not None and args.stack is not None:
+        parser.error("--domain cannot be combined with --stack. Run separate searches.")
+    if args.domain is not None and args.design_system:
+        parser.error("--domain cannot be combined with --design-system. Run a separate domain search.")
     if args.preview and not args.design_system:
         parser.error("--preview requires --design-system")
     if args.tokens and not args.design_system:
