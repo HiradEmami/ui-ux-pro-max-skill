@@ -8,10 +8,6 @@ if (!version) {
   process.exit(1);
 }
 
-function readJson(path) {
-  return JSON.parse(readFileSync(resolve(path), 'utf8'));
-}
-
 function replaceJsonVersion(path, updater) {
   const fullPath = resolve(path);
   const original = readFileSync(fullPath, 'utf8');

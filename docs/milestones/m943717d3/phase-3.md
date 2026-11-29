@@ -45,3 +45,7 @@ Completed. Init, update, and uninstall now share the same optional AI validation
 ## P2-P11
 
 Completed. Uses sets for file membership and retains the sorted union and comparison order. The scratch A/B check matched clean and stale/missing/extra output, with a CRLF versus LF fixture. The live mirror check and the frozen asset/release writer slice passed.
+
+## P2-P12
+
+Completed. Removed the unreferenced private helper. The frozen release/asset writer slice passed. An isolated missing-manifest fixture retained exit 1, the same ENOENT details and the same partial write, accounting for the removed source lines in the diagnostic stack.
