@@ -106,6 +106,9 @@ When modifying files:
    npm run sync:assets   # mirrors src/ -> cli/assets/ AND src/ -> .claude/skills/ui-ux-pro-max/{data,scripts}
    npm run check:assets  # verify, no npm install required
    ```
+   JPEGs directly under the canonical `scripts/template_media/` are copied
+   byte-for-byte to both mirrors and checked for binary drift.
+
    `.claude/skills/ui-ux-pro-max/SKILL.md` itself is hand-authored, not
    mirrored or template-generated -- edit it directly.
 

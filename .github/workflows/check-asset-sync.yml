@@ -33,9 +33,10 @@ jobs:
         with:
           node-version: 20
       # check:assets runs `node scripts/sync-assets.mjs --check`, which uses only
-      # node builtins (no npm install needed) and normalizes CRLF/LF before
-      # hashing. It checks cli/assets/, the plugin's data/scripts mirror,
-      # and gallery/data/styles.csv against their source files.
+      # Node builtins (no npm install needed). It normalizes text line endings
+      # before hashing and compares canonical renderer JPEGs byte-for-byte.
+      # It checks cli/assets/, the plugin's data/scripts mirror, and gallery
+      # styles against their source files.
       - name: Check assets are in sync with source of truth
         run: npm --prefix cli run check:assets
       # Path contract (#474): skill instructions and scripts reach their scripts

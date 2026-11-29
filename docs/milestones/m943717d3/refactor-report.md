@@ -81,7 +81,7 @@ remain intact. The production snapshot matches the Phase 3 exit.
   Full CLI and frozen browser runs used installed Edge on Windows.
 - The offline pack listing contained 418 files, including all 12 catalog
   JPEGs. Their hashes matched across the source, CLI, and Claude copies.
-  The known write-sync omission remains a separate proposal, P2-C01.
+  The write-sync omission was recorded as P2-C01.
 
 Both aggregate commands ended nonzero in Phase 4. Focused reruns and the
 remaining individual checks passed. The follow-up below provides the
@@ -184,13 +184,41 @@ layouts. The follow-up does not establish a reproducible startup regression.
 [Replication and raw pairs](evidence/follow-up/replication/cold-search-results.json) ·
 [Pooled statistics](evidence/follow-up/cold-search-pooled.json)
 
+## P2-C01 catalog JPEG mirroring
+
+Asset sync now copies JPEGs directly under the canonical
+`src/ui-ux-pro-max/scripts/template_media/` byte-for-byte to the CLI and
+Claude mirrors. `--check` uses the same inclusion rule and reports missing
+files and modified bytes. Text still uses LF normalization, and unrelated
+binary files stay excluded.
+
+- The new regression failed on the original sync and passed with the fix. It
+  checks both mirrors, text normalization, unrelated binary exclusions, and
+  repair after a missing file and a one-byte change.
+- A fresh sync retained all 12 original JPEGs in each mirror. Removing
+  `desk-pad.jpg` from the CLI mirror and changing one byte in
+  `task-notebook.jpg` in the Claude mirror made `--check` return exit 1 with
+  both diagnostics. A second sync restored both files. The live read-only
+  asset check also passed.
+- The CLI built and installed offline from the regenerated assets. Five pages
+  from the installed renderer embedded all 12 originals, confirmed by
+  decoding their image URLs and comparing the bytes. Both focused Python
+  tests passed.
+- The frozen CLI installer test passed with the tracked package. With a fresh
+  sync it flagged a checksum difference from seven unrelated bundled `.cjs`
+  files. The existing writer normalizes those files from CRLF to LF, and the
+  frozen probe hashes `.cjs` as raw bytes. All package paths and JPEG bytes
+  matched, and the frozen fixture was left unchanged.
+
+[JPEG regression](../../../cli/tests/e2e/catalog-media-sync.spec.ts)
+
 ## Open behavior-changing proposals
 
-The Phase 2 audit records evidence and acceptance criteria for all 13 proposals.
+Twelve proposals remain. The Phase 2 audit records evidence and acceptance
+criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C01 | Preserve allowlisted renderer JPEGs through prepublish write-sync and detect missing or modified media. |
 | P2-C02 | Validate and stage version updates across manifests with rollback and explicit marketplace entry selection. |
 | P2-C03 | Use the collection locale for case-insensitive matching, including Turkish dotted and dotless I. |
 | P2-C04 | Return nonzero when the CIP renderer produces no required output. |

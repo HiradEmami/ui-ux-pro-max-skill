@@ -11,12 +11,13 @@ import {
   unlink,
   writeFile,
 } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..', '..');
 const sourceRoot = join(repoRoot, 'src', 'ui-ux-pro-max');
+const rendererScriptsRoot = join(sourceRoot, 'scripts');
 const assetRoot = join(repoRoot, 'cli', 'assets');
 const dirsToSync = ['data', 'scripts', 'templates'];
 const checkOnly = process.argv.includes('--check');
@@ -43,17 +44,24 @@ const stylesSourcePath = join(sourceRoot, 'data', 'styles.csv');
 const galleryStylesAsset = 'gallery/data/styles.csv';
 const galleryStylesPath = join(repoRoot, galleryStylesAsset);
 
-// ponytail: only text is bundled. Excludes (a) heavy binary assets — the
-// canvas fonts are ~5.8MB and a skill registers from its SKILL.md, not its
-// fonts — and (b) Python build cruft (__pycache__/*.pyc, .coverage) that would
-// otherwise be picked up from a local run.
+// Baseline exclusions keep unrelated binaries and Python build artifacts out
+// of the mirrors. The canonical renderer JPEGs are the scoped exception.
 const isExcludedAssetFile = (rel) =>
   rel.split('/').some((seg) => seg === 'canvas-fonts' || seg === '__pycache__') ||
   /\.(ttf|otf|woff2?|png|jpe?g|gif|ico|coverage|pyc)$/i.test(rel);
 
-// ponytail: all synced assets are text (csv/json/md/py); normalize CRLF->LF so
-// the byte hash and the on-disk copy don't drift with git autocrlf across platforms.
+const isCatalogJpeg = (sourceDir, rel) =>
+  sourceDir === rendererScriptsRoot && posix.dirname(rel) === 'template_media' && /\.jpe?g$/i.test(rel);
+
+const isIncludedAssetFile = (sourceDir, rel) =>
+  !isExcludedAssetFile(rel) || isCatalogJpeg(sourceDir, rel);
+
+// Normalize text for Git checkout portability and leave catalog JPEG bytes intact.
 const toLF = (text) => text.replace(/\r\n/g, '\n');
+
+async function readAsset(path, binary) {
+  return binary ? readFile(path) : toLF(await readFile(path, 'utf8'));
+}
 
 async function exists(path) {
   try {
@@ -90,8 +98,8 @@ async function listFiles(root) {
   return files.sort();
 }
 
-async function fileHash(path) {
-  const content = toLF(await readFile(path, 'utf8'));
+async function fileHash(path, binary = false) {
+  const content = await readAsset(path, binary);
   return createHash('sha256').update(content).digest('hex');
 }
 
@@ -116,19 +124,21 @@ async function diffDir(sourceDir, targetDir, label, drift) {
     return;
   }
 
-  const sourceFiles = new Set((await listFiles(sourceDir)).filter((f) => !isExcludedAssetFile(f)));
-  const targetFiles = new Set((await listFiles(targetDir)).filter((f) => !isExcludedAssetFile(f)));
+  const includeFile = (file) => isIncludedAssetFile(sourceDir, file);
+  const sourceFiles = new Set((await listFiles(sourceDir)).filter(includeFile));
+  const targetFiles = new Set((await listFiles(targetDir)).filter(includeFile));
   const allFiles = [...new Set([...sourceFiles, ...targetFiles])].sort();
 
   for (const file of allFiles) {
     const sourcePath = join(sourceDir, file);
     const targetPath = join(targetDir, file);
+    const binary = isCatalogJpeg(sourceDir, file);
 
     if (!sourceFiles.has(file)) {
       drift.push(`extra asset file: ${label}/${file}`);
     } else if (!targetFiles.has(file)) {
       drift.push(`missing asset file: ${label}/${file}`);
-    } else if ((await fileHash(sourcePath)) !== (await fileHash(targetPath))) {
+    } else if ((await fileHash(sourcePath, binary)) !== (await fileHash(targetPath, binary))) {
       drift.push(`stale asset file: ${label}/${file}`);
     }
   }
@@ -147,10 +157,11 @@ async function syncDir(sourceDir, targetDir) {
   }
 
   for (const file of await listFiles(sourceDir)) {
-    if (isExcludedAssetFile(file)) continue;
+    if (!isIncludedAssetFile(sourceDir, file)) continue;
     const targetPath = assertInsideRepo(join(resolvedTarget, file));
     await mkdir(dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, toLF(await readFile(join(sourceDir, file), 'utf8')));
+    const content = await readAsset(join(sourceDir, file), isCatalogJpeg(sourceDir, file));
+    await writeFile(targetPath, content);
   }
 }
 
