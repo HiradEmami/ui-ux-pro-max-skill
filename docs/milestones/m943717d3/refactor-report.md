@@ -361,6 +361,26 @@ configurations. The normal release workflow prefers Bun.
 All 13 proposals have a recorded disposition. The [Phase 2 audit](phase-2.md)
 retains the original evidence and acceptance criteria.
 
+### Cumulative verification for P2-C05 through P2-C13
+
+- All 58 CLI Playwright tests passed without retries. The CLI build,
+  TypeScript check, gallery production build and browser tests, and stack
+  browser tests passed.
+- The first canonical Python run passed 509 tests with one skipped. The
+  aggregate run then flagged the expected runtime fingerprint change from
+  the search fixes. A fresh comparison matched all 90 relevance case
+  records, both splits, aggregate metrics, and the oracle fingerprint
+  exactly. Only the runtime fingerprint was refreshed in the canonical
+  threshold manifest and its two mirrors.
+- The corrected aggregate rerun stopped at `WinError 10053` in an unchanged
+  dashboard HTTP case. The first mirrored pass encountered the same host
+  error in a different dashboard HTTP case. Both cases passed 25 isolated
+  repeats each. Relevance checking, all 12 domain smokes, all 22 stack smokes,
+  and asset sync passed separately on the corrected candidate.
+- The full mirrored rerun passed with 660 tests, 9,952 subtests, and one
+  skip. The canonical aggregate command remains subject to the intermittent
+  Windows loopback failure described above.
+
 [Complete proposal and approval details](phase-2.md#behavior-changing-proposals)
 
 ## Test debt and remaining verification
