@@ -57,3 +57,15 @@ Completed. A bounded cache reuses pure conversions for ordinary hex strings. Non
 ## P2-P14
 
 Deferred. The staged scan reopens the actual files after authored JSON is written. It validates paths, aggregate size, and the effective file set after possible brand profile changes. Carrying forward source digests would skip those checks. The duplicate reads are measured, but the elapsed gain and integrity parity under concurrent modification are unproved. Revisit only with a focused profile plus size, path, staged modification and rollback proof.
+
+## P2-P15
+
+Deferred. The tests, smoke, and sync workflows overlap in some commands and have different triggers and packaging coverage. Removing a step needs failure-parity fixtures and a map of required hosted status contexts. Local runs establish neither. The workflow boundaries stay as captured.
+
+## Phase 3 exit
+
+All 15 findings have a disposition. P2-P01 through P2-P13 were implemented and committed individually. P2-P14 and P2-P15 have documentation-only disposition commits. The behavior-changing proposal list remains in the Phase 2 audit. No test run was paused and no test debt was added.
+
+The palette microbenchmark ranges overlap. Its median is indicative, and the measured decrease in repeated conversion calls is the direct evidence for that change. Other timings recorded here are per-finding microbenchmarks. Use the Phase 1 conditions for the full before-and-after table in Phase 4.
+
+The full gates and final benchmark remain pending. Recreate the isolated Node clients from the final revision before running the frozen suite. The installer expected JSON remains byte-identical to Phase 1. The probe explicitly checks every listed changed package input against the current bundled bytes before comparing the original tree digest.
