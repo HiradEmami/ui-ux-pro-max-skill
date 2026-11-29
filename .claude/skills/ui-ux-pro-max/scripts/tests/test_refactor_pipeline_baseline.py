@@ -306,20 +306,10 @@ class PipelineBaseline(unittest.TestCase):
                     argparse_error=True)
         icon = design / "icon/generate.py"
         isolated = [sys.executable, "-I", "-S", "-B", "-X", "utf8"]
-        self.observe("icon-pre-parser-provider-missing", [*isolated, icon, "--list-styles"])
-        # Stub only the optional SDK import. The real entry point parses flags
-        # and lists styles without contacting the provider.
-        sdk = (
-            "import runpy, sys, types\n"
-            "google = types.ModuleType('google')\n"
-            "genai = types.ModuleType('google.genai')\n"
-            "genai.types = types.ModuleType('google.genai.types')\n"
-            "google.genai = genai\n"
-            "sys.modules.update({'google': google, 'google.genai': genai})\n"
-            "sys.argv = sys.argv[1:]\n"
-            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
-        )
-        self.observe("icon-style-inventory", [*isolated, "-c", sdk, icon, "--list-styles"])
+        icon_output = self.scratch / "icon.svg"
+        self.observe("icon-generation-provider-missing",
+                     [*isolated, icon, "--prompt", "crane", "--output", icon_output], files=(icon_output,))
+        self.observe("icon-style-inventory", [*isolated, icon, "--list-styles"])
         self.python("cip-deliverable-search", design / "cip/search.py", "business card", "--domain", "deliverable", "--max", "1", "--json")
         self.python("cip-prompt-only", design / "cip/generate.py", "--brand", "Baseline", "--deliverable",
                     "business card", "--prompt-only", "--json")

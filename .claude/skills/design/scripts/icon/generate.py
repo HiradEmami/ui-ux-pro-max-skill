@@ -41,19 +41,26 @@ def load_env():
                         if key not in os.environ:
                             os.environ[key] = value.strip('"\'')
 
-load_env()
+def _connect_provider(*, show_key_hint=False):
+    try:
+        from google import genai
+        from google.genai import types
+    except ImportError:
+        print("Error: google-genai package not installed.")
+        print("Install with: pip install google-genai")
+        return None
 
-try:
-    from google import genai
-    from google.genai import types
-except ImportError:
-    print("Error: google-genai package not installed.")
-    print("Install with: pip install google-genai")
-    sys.exit(1)
+    load_env()
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("Error: GEMINI_API_KEY not set")
+        if show_key_hint:
+            print("Set it with: export GEMINI_API_KEY='your-key'")
+        return None
+    return genai.Client(api_key=api_key), types
 
 
 # ============ CONFIGURATION ============
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 MODEL = "gemini-3.1-pro-preview"
 
 # Icon styles with SVG-specific instructions
@@ -237,15 +244,13 @@ def _report_no_svg(response, response_text, what="SVG"):
 
 
 def generate_icon(prompt, style=None, category=None, name=None,
-                  color=None, size=24, output_path=None, viewbox=24):
+                  color=None, size=24, output_path=None, viewbox=24, *, _provider=None):
     """Generate a single SVG icon using Gemini 3.1 Pro Preview"""
 
-    if not GEMINI_API_KEY:
-        print("Error: GEMINI_API_KEY not set")
-        print("Set it with: export GEMINI_API_KEY='your-key'")
+    provider = _provider if _provider is not None else _connect_provider(show_key_hint=True)
+    if provider is None:
         return None
-
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client, types = provider
 
     # Build style instructions
     style_instructions = ""
@@ -332,11 +337,10 @@ def generate_batch(prompt, count, output_dir, style=None, color=None,
                    viewbox=24, name=None):
     """Generate multiple icon variations"""
 
-    if not GEMINI_API_KEY:
-        print("Error: GEMINI_API_KEY not set")
+    provider = _connect_provider()
+    if provider is None:
         return []
-
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client, types = provider
     os.makedirs(output_dir, exist_ok=True)
 
     # Build instructions
@@ -414,6 +418,9 @@ def generate_batch(prompt, count, output_dir, style=None, color=None,
 
 def generate_sizes(prompt, sizes, style=None, color=None, output_dir=None, name=None):
     """Generate same icon at multiple sizes"""
+    provider = _connect_provider(show_key_hint=True)
+    if provider is None:
+        return []
     if output_dir is None:
         output_dir = "."
     os.makedirs(output_dir, exist_ok=True)
@@ -433,7 +440,8 @@ def generate_sizes(prompt, sizes, style=None, color=None, output_dir=None, name=
             color=color,
             size=size,
             output_path=filepath,
-            viewbox=size
+            viewbox=size,
+            _provider=provider,
         )
 
         if result:

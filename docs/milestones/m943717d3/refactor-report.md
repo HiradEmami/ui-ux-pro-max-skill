@@ -316,14 +316,21 @@ behavior. Reused indexes matched a fresh index's state and scores after
 overlapping, repeated, empty, stop-word-only, and repopulated corpora.
 Asset sync passed on the isolated C09 checkout.
 
+## P2-C10 offline icon discovery
+
+Help, style discovery, and category discovery work without the Google SDK.
+Generation loads and validates the provider when needed, including checking
+before any size output is created. All 24 focused tests passed, covering
+offline discovery, missing SDK and key errors, and stubbed generation.
+The frozen design pipeline and asset checks passed.
+
 ## Open behavior-changing proposals
 
-Four proposals remain. The Phase 2 audit records evidence and acceptance
+Three proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C10 | Make icon CLI discovery usable offline without the optional Google SDK. |
 | P2-C11 | Decide whether to exclude tests from the published and installed payload. |
 | P2-C12 | Confirm consumers before deleting the coverage DB or companion JSON. |
 | P2-C13 | Confirm package import compatibility before retiring the installer helper. |

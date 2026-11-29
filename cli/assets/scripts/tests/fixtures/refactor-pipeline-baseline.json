@@ -356,9 +356,11 @@
       "stderr": "refresh-icon-catalog: Phosphor catalog expected 3 icons, got 2\n",
       "stdout": ""
     },
-    "icon-pre-parser-provider-missing": {
+    "icon-generation-provider-missing": {
       "exit": 1,
-      "outputs": {},
+      "outputs": {
+        "icon.svg": null
+      },
       "stderr": "",
       "stdout": "Error: google-genai package not installed.\nInstall with: pip install google-genai\n"
     },

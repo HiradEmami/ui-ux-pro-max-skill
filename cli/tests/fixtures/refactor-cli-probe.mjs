@@ -22,6 +22,9 @@ const copiedInputs = new Map([
   ['scripts/search.py', '7a5a163a5eee0e04d4f554cff963c7fca96b5089cd87941b2e7e19fcaae90bae'],
   ['scripts/tests/test_core.py', '3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118'],
   ['scripts/tests/test_design_system_stack.py', '83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38'],
+  // P2-C10 made icon discovery independent of the optional provider.
+  ['skills/design/scripts/icon/generate.py', 'c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f'],
+  ['skills/design/scripts/tests/test_icon_generate.py', '38827ffe793d4c89cb418d2e4af5f3ec66e0e67141c9355fce893c8c00f9faa6'],
 ]);
 // Added by Phase 1 after the original 363-file observation. Require these
 // exact package inputs as well, while keeping the original digest frozen.
