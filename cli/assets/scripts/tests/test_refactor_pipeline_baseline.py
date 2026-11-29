@@ -323,17 +323,23 @@ class PipelineBaseline(unittest.TestCase):
         self.python("cip-deliverable-search", design / "cip/search.py", "business card", "--domain", "deliverable", "--max", "1", "--json")
         self.python("cip-prompt-only", design / "cip/generate.py", "--brand", "Baseline", "--deliverable",
                     "business card", "--prompt-only", "--json")
-        empty = self.scratch / "images"
-        empty.mkdir()
-        self.python("cip-no-images", design / "cip/render-html.py", "--brand", "Baseline", "--images", empty,
-                    "--output", self.scratch / "cip.html", files=(self.scratch / "cip.html",))
-        (empty / "business-card.png").write_bytes(base64.b64decode(
+        render_cip = (design / "cip/render-html.py", "--brand", "Baseline", "--images")
+        images = self.scratch / "images"
+        images.mkdir()
+        cip = self.scratch / "cip.html"
+        self.python("cip-missing-images", *render_cip, self.scratch / "missing-images", "--output", cip, files=(cip,))
+        self.python("cip-no-images", *render_cip, images, "--output", cip, files=(cip,))
+        empty_png = images / "empty.png"
+        empty_png.touch()
+        self.python("cip-empty-image", *render_cip, images, "--output", cip, files=(cip,))
+        (images / "business-card.png").write_bytes(base64.b64decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
         ))
-        cip = self.scratch / "cip.html"
+        mixed = self.scratch / "cip-mixed.html"
+        self.python("cip-mixed-images", *render_cip, images, "--output", mixed, files=(mixed,))
+        empty_png.unlink()
         self.python(
-            "cip-render-html", design / "cip/render-html.py", "--brand", "Baseline", "--images", empty,
-            "--output", cip, files=(cip,),
+            "cip-render-html", *render_cip, images, "--output", cip, files=(cip,),
             artifact_filter=lambda html: re.sub(r"(<p>Generated on )[^<]+(</p>)", r"\1<date>\2", html),
         )
         config = self.scratch / "tailwind.config.ts"

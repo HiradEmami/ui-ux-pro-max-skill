@@ -242,8 +242,32 @@
       "stderr": "",
       "stdout": "{\n  \"domain\": \"deliverable\",\n  \"query\": \"business card\",\n  \"file\": \"deliverables.csv\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"Deliverable\": \"Business Card\",\n      \"Category\": \"Stationery\",\n      \"Keywords\": \"namecard card contact professional\",\n      \"Description\": \"Professional contact card with brand identity\",\n      \"Dimensions\": \"3.5x2 inches 85x55mm\",\n      \"File Format\": \"PDF AI print-ready\",\n      \"Logo Placement\": \"Front center or corner\",\n      \"Color Usage\": \"Primary secondary colors\",\n      \"Typography Notes\": \"Name title contact details\",\n      \"Mockup Context\": \"Marble wood desk surface\",\n      \"Best Practices\": \"Premium paper stock spot UV foil\",\n      \"Avoid\": \"Cluttered design too many fonts cheap paper\"\n    }\n  ]\n}\n"
     },
+    "cip-empty-image": {
+      "exit": 1,
+      "outputs": {
+        "cip.html": null
+      },
+      "stderr": "",
+      "stdout": "Error: Image is empty: <scratch>/images/empty.png\n"
+    },
+    "cip-missing-images": {
+      "exit": 1,
+      "outputs": {
+        "cip.html": null
+      },
+      "stderr": "",
+      "stdout": "Error: Directory not found: <scratch>/missing-images\n"
+    },
+    "cip-mixed-images": {
+      "exit": 1,
+      "outputs": {
+        "cip-mixed.html": null
+      },
+      "stderr": "",
+      "stdout": "Error: Image is empty: <scratch>/images/empty.png\n"
+    },
     "cip-no-images": {
-      "exit": 0,
+      "exit": 1,
       "outputs": {
         "cip.html": null
       },

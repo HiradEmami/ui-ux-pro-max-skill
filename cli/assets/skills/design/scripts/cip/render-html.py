@@ -105,13 +105,17 @@ DELIVERABLE_INFO = {
 
 
 def get_image_base64(image_path):
-    """Convert image to base64 for embedding in HTML"""
+    """Read a nonempty image for embedding in HTML."""
     try:
         with open(image_path, "rb") as f:
-            return base64.b64encode(f.read()).decode('utf-8')
-    except Exception as e:
-        print(f"Warning: Could not load image {image_path}: {e}")
+            data = f.read()
+    except OSError as error:
+        print(f"Error: Could not load image {image_path}: {error}")
         return None
+    if not data:
+        print(f"Error: Image is empty: {image_path}")
+        return None
+    return base64.b64encode(data).decode('utf-8')
 
 
 def get_deliverable_info(filename):
@@ -348,14 +352,12 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
 ''']
 
     # Add each deliverable
-    for i, image_path in enumerate(images):
+    for image_path in images:
         info = get_deliverable_info(image_path.stem)
         img_base64 = get_image_base64(image_path)
-
-        if img_base64:
-            img_src = f"data:image/png;base64,{img_base64}"
-        else:
-            img_src = str(image_path)
+        if img_base64 is None:
+            return None
+        img_src = f"data:image/png;base64,{img_base64}"
 
         html_parts.append(f'''
         <div class="deliverable">
@@ -419,14 +421,15 @@ Examples:
 
     args = parser.parse_args()
 
-    generate_html(
+    output = generate_html(
         brand_name=args.brand,
         industry=args.industry,
         images_dir=args.images,
         output_path=args.output,
         style=args.style
     )
+    return 0 if output is not None else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

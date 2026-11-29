@@ -16,6 +16,8 @@ const copiedInputs = new Map([
   // P2-C03 changed search behavior deliberately. The installer still copies both inputs exactly.
   ['scripts/template_preset_collection_controls.py', '43436fcbccc95c5231a856c0940bbab368bc04e4f4706a2ddbbb73434dd08743'],
   ['scripts/tests/test_template_collection_controls.py', 'db4e0baf29a13765631b7a09e50a3e8bbde0d8fce0b3b09c6abf8086b50645a3'],
+  // P2-C04 changed the bundled renderer's failure status.
+  ['skills/design/scripts/cip/render-html.py', '1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da'],
 ]);
 // Added by Phase 1 after the original 363-file observation. Require these
 // exact package inputs as well, while keeping the original digest frozen.
@@ -27,7 +29,8 @@ const proofFixtures = new Set([
   'scripts/tests/test_refactor_search_baseline.py',
   'scripts/tests/test_refactor_site_baseline.py',
 ]);
-const installPrefix = '.amazonq/skills/ui-ux-pro-max/';
+const installedSkills = '.amazonq/skills/';
+const installPrefix = `${installedSkills}ui-ux-pro-max/`;
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 // Exercise the compiled public command. Confine every write to the project
@@ -100,7 +103,7 @@ globalThis.fetch = async (input) => {
             ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n')) : raw;
           const packagedPath = relative.startsWith(installPrefix)
             ? relative.slice(installPrefix.length)
-            : '';
+            : relative.startsWith(installedSkills) ? `skills/${relative.slice(installedSkills.length)}` : '';
           const frozenDigest = copiedInputs.get(packagedPath);
           const isProofFixture = hasProofFixtures && proofFixtures.has(packagedPath);
           if (frozenDigest || isProofFixture) {

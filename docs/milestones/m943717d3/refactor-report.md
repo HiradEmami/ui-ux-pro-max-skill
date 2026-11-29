@@ -255,14 +255,31 @@ English casing when the page language is missing or rejected by `Intl`.
 
 [Collection search regression](../../../src/ui-ux-pro-max/scripts/tests/test_template_collection_controls.py)
 
+## P2-C04 CIP renderer exit status
+
+The renderer now exits 1 when the image directory is missing, contains no
+PNGs, or contains a PNG that is empty or unreadable. It stops before opening
+the output when any required image cannot be embedded, so failed input leaves
+an existing presentation intact.
+
+- All four failure regressions failed on the previous renderer and passed
+  with the fix. They cover a missing directory, an empty directory, a
+  zero-byte PNG, and a mix of valid and empty PNGs. Each asserts that no new
+  HTML is left behind.
+- Direct CLI checks confirmed byte-for-byte identical successful HTML for
+  default and explicit output paths. Both valid PNGs were embedded. The
+  frozen success fingerprint is unchanged. The Windows-encoding test,
+  frozen offline installer test, and asset mirror checks also passed.
+
+[CIP pipeline regression](../../../src/ui-ux-pro-max/scripts/tests/test_refactor_pipeline_baseline.py)
+
 ## Open behavior-changing proposals
 
-Ten proposals remain. The Phase 2 audit records evidence and acceptance
+Nine proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C04 | Return nonzero when the CIP renderer produces no required output. |
 | P2-C05 | Base the gallery theme toggle on the resolved system or explicit theme. |
 | P2-C06 | Make the stack design audit use actual keyboard reachability and accessible names. |
 | P2-C07 | Report clipboard failures accessibly and handle overlapping copy feedback. |
