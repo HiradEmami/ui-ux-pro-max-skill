@@ -42,7 +42,7 @@ Three audit lanes reviewed the Python product, Node clients, and pipeline/docume
 - Across eight search batches, phrase matching made 4,472 calls and took 0.084 s cumulative out of 0.189 s. Across eight token runs, style identity matching took 0.238 s out of 0.485 s. Across eight operations exports, style identity matching took 1.022 s out of 4.222 s. These are instrumented cumulative times, which can overlap. Use the Phase 1 wall-time and memory spreads for final comparisons.
 - Gallery CSV record splitting and field parsing accounted for 821 of 1,451 sampled stacks in the repeated warm parser loop. The production page reads gallery data through its server/build entry point. The loop does not establish a user-facing bottleneck, so a parser rewrite did not enter the backlog. The short installer sample was dominated by startup and module loading, so **P2-P08** carries an operation-count rationale rather than a wall-time claim.
 
-Audit evidence is in the ignored milestone workspace at *.temp/m943717d3/test-evidence/*. The files are *phase-2-scope-inventory.json*, *phase-2-core-probes.json*, *phase-2-profile.txt*, *phase-2-product-regressions.txt*, *phase-2-product-probes.txt*, *phase-2-sync-media-probe.txt*, and *phase-2-release-sync-probe.txt*. Raw CPU profiles are under *artifacts/phase-2-profiles/* in the same workspace.
+The audit records results here. [Final verification and retained samples](refactor-report.md)
 
 ## Ranked behavior-preserving backlog
 

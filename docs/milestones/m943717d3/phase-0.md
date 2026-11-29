@@ -33,11 +33,10 @@ The checkpoint diff reported five Python files with a blank line at EOF.
 Each is mirrored twice, giving 15 diagnostics. It also reported trailing
 spaces on three Markdown hard-break lines in
 [`template-validation-findings.md`](../../template-validation-findings.md).
-[Full whitespace output](../../../.temp/m943717d3/test-evidence/checkpoint-whitespace.txt)
 
 Phase 1 stayed on hold after the first attempt. The checkpoint source was
 preserved for the separate whitespace repair.
-Raw logs are in [the milestone workspace](../../../.temp/m943717d3/test-evidence/).
+[Final proof and retention record](refactor-report.md#verification-and-gate-caveats)
 
 ## Rerun from the clean baseline
 
@@ -46,14 +45,12 @@ The Phase 1 source baseline is
 Git reported a clean worktree before and after the 11 starting checks.
 Both whitespace checks, all four validation scripts, asset sync, both shipped
 skill contracts, and the domain and stack smoke tests passed.
-[Rerun log](../../../.temp/m943717d3/test-evidence/phase-0-rerun/revision.txt)
 
 The repairs removed the blank EOF line in each of the 15 Python copies and
 used backslash hard breaks for the three Markdown lines. Each Python file
 produced an identical AST and identical compiled bytecode. The complete
 Markdown document produced identical HTML before and after the cleanup.
-[Python proof](../../../.temp/m943717d3/test-evidence/whitespace-behavior.txt) ·
-[Markdown proof](../../../.temp/m943717d3/test-evidence/whitespace-markdown.txt)
+[Cleanup summary](refactor-report.md#deadweight-removed)
 
 The full aggregate, regression suites, Playwright, and gallery build are
 reserved for Phase 4 under the milestone's test policy.

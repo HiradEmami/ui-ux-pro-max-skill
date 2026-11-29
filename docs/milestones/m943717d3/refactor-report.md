@@ -1,0 +1,215 @@
+# Refactor report
+
+**Milestone m943717d3** · 2026-11-29
+
+The whole-repository refactor implemented **13 of 15** behavior-preserving
+findings. Two were deferred. The behavioral reference is `b5139a6`, frozen
+fixtures were committed at `1a2f4a5`, and the tested candidate was `fe41414`.
+All 18 frozen behavior tests passed. The full aggregate invocations had
+the caveats below. This is local verification, with no hosted gate result.
+
+[Checkpoint](phase-0.md) · [Baseline](phase-1.md) · [Audit](phase-2.md) ·
+[Per-finding verification](phase-3.md) · [Phase 4 record](phase-4.md)
+
+## Changes by finding
+
+| Finding | Change and reason |
+| --- | --- |
+| P2-P01 · `1b5d4fe` | Cached normalized style identity tokens in a bounded cache. Repeated style lookup reuses pure text-derived values and reads the current CSV snapshot. |
+| P2-P02 · `c8d8b99` | Reused the ordered field walker for the dashboard and scanned image-source paths once. A 650-node fixture returned the same 500 capped fields. |
+| P2-P03 · `21a524d` | Reused compiled phrase patterns to reduce repeated routing work while preserving Unicode boundaries, punctuation matching, and ranking. |
+| P2-P04 · `96a4a21` | Ran the stack audit once per workflow invocation. The workflow preserves artifact upload and propagates the first run's status through the existing final check. |
+| P2-P05 · `200f6a0` | Replaced an unavailable replay with tracked Fieldwork inputs and documented the limits of the historical validation evidence. |
+| P2-P06 · `8007d93` | Corrected contributor instructions for the reasoning CSV, canonical asset ownership, CLI build, bundle size inspection, and stack web-domain example. |
+| P2-P07 · `30c57af` | Cached design CSV parsing by the exact file contents and supplied detached rows to each generator. This avoids reparsing while preserving reload and mutation isolation. |
+| P2-P08 · `1997fe3` | Reused the platform config inside all-platform installer operations. The fixture preserved CLI output and all 84 installed file digests across the tested missing-config, skip, force, and legacy-cleanup cases. |
+| P2-P09 · `8e6da81` | Added gallery, static preview, and stack checks to the existing Tests workflow and expanded its path triggers. Their local browser contracts passed. |
+| P2-P10 · `f78603c` | Unified AI option validation for init, update, and uninstall. The compiled CLI kept its accepted options and error output. |
+| P2-P11 · `12c8419` | Used sets for asset mirror membership. Diagnostics retained their original order and CRLF/LF equivalence. |
+| P2-P12 · `f4496f5` | Removed the unused private release reader. Success and the existing partial-write behavior on a missing manifest matched the reference. |
+| P2-P13 · `5a0ad24` | Reused pure color conversions for hex strings. Light and dark palette outputs matched exactly. The timing ranges of the focused palette probe overlapped. |
+| P2-P14 · `00bc8b3` | Deferred the staged preview reread optimization. The scan validates the final set of files, paths, and byte limits after JSON changes. Digest reuse would need equivalent checks. |
+| P2-P15 · `ff8247e` | Deferred overlapping CI consolidation pending proof of equivalent failure detection and required hosted status contexts. |
+
+The Phase 4 test-only commit `fe41414` accounted for six proof files added to
+the bundle after the original 363-file observation. The installer harness now
+requires those six exact files and verifies their raw bytes at install,
+update, and cancelled uninstall. The original expected JSON and digest
+remain intact. The production snapshot matches the Phase 3 exit.
+
+### Deadweight removed
+
+- Removed the unused three-line `readJson` function and its separator line.
+- Removed one repeated six-viewport audit per stack design-review run,
+  including 2.4 seconds of explicit waits. The same gate still consumes
+  the audit result and the same upload step receives its artifacts.
+- Consolidated three installer validation blocks into one and removed
+  redundant reads and recomputation at the call sites listed above.
+- The starting cleanup removed 15 extra EOF lines across the canonical
+  Python files and their mirrors, and corrected three Markdown hard breaks.
+  AST, bytecode, and rendered Markdown checks confirmed the whitespace-only changes.
+- The refactor removed zero tracked files, dependencies, and tests. The existing
+  test dependency pytest was installed offline in the project environment
+  for verification. Package manifests and lockfiles required no changes.
+
+## Verification and gate caveats
+
+- The Phase 0 rerun passed all 11 starting checks. Phase 1 captured the
+  behavior contracts and passed 18 tests twice. A deliberate change to
+  the invalid-limit diagnostic made the frozen search test fail, and
+  reverting it restored the pass.
+- Phase 4 passed all 18 frozen cases, with 12 Python and six Node/browser tests.
+  The frozen expected files and benchmark source matched Phase 1 exactly.
+  All search results and relevance cases matched across all 90 cases.
+- The canonical Python run recorded 505 passes, one skip, and one Windows
+  loopback abort at an expected HTTP 403. That case passed 25 of 25
+  isolated repeats on each revision. The remaining aggregate steps
+  passed separately, covering relevance, 12 domain smokes, 22 stack
+  smokes, and asset sync. All four repository validations passed.
+- The mirrored skills suite recorded 650 passes, one skip, and 9,938
+  passing subtests. Both shipped-skill contracts and the community docs
+  test passed.
+- The full CLI Playwright run initially passed 55 of 57. Both failures
+  reproduced on Phase 1. The installer manifest assertion passed after
+  the proof-input correction. The legacy ZIP case passed on both
+  revisions when the subprocess was pointed to the signed stock Windows
+  Archive module. The inherited host module could not load under the
+  existing execution policy.
+- CLI build and typecheck, 15 gallery tests, the gallery production build,
+  and the local gallery, static preview, and stack browser checks passed.
+  Full CLI and frozen browser runs used installed Edge on Windows.
+- The offline pack listing contained 418 files, including all 12 catalog
+  JPEGs. Their hashes matched across the source, CLI, and Claude copies.
+  The known write-sync omission remains a separate proposal, P2-C01.
+
+The aggregate data and full CLI commands each returned a nonzero status
+during initial verification. Focused reruns and the remaining individual
+checks passed. There was no uninterrupted green run of either complete
+aggregate command. Hosted Ubuntu workflows, provider calls, and remote
+release publication remain unverified by this local work.
+
+## Before and after
+
+The same Windows 10 build 19045 and 4-core, 8-thread Intel i7-6700HQ host
+with 15.94 GB RAM ran both benchmarks using Python 3.13.18 and Node 24.22.3.
+Each workload had one warm-up and five timed trials. Traced Python allocation
+peaks used three separate trials. Cold measurements include process startup.
+Percent changes compare medians. Ranges show observed minimum and maximum.
+[Reproduction script](benchmark.py)
+
+| Runtime workload | Baseline ms [range] | Candidate ms [range] | Change |
+| --- | ---: | ---: | ---: |
+| Cold search CLI | 218.873 [206.816–223.689] | 257.568 [250.314–281.521] | +17.68% |
+| Warm ranking batch | 11.540 [10.185–12.021] | 5.627 [4.138–7.255] | -51.24% |
+| Warm design tokens | 35.386 [30.973–39.641] | 12.467 [10.457–14.169] | -64.77% |
+| Fieldwork operations export | 193.769 [178.912–221.842] | 114.143 [112.246–115.017] | -41.09% |
+| Compiled installer dry run | 306.000 [250.584–319.425] | 239.689 [222.457–341.928] | -21.67% |
+| Cold gallery CSV parser | 204.694 [128.127–324.151] | 96.159 [82.609–110.509] | -53.02% |
+
+| Peak traced allocations | Baseline bytes [range] | Candidate bytes [range] | Change |
+| --- | ---: | ---: | ---: |
+| Warm ranking batch | 241,845 [241,360–278,733] | 199,411 [199,411–199,467] | -17.55% |
+| Warm design tokens | 876,284 [876,124–876,348] | 409,110 [409,110–409,127] | -53.31% |
+| Fieldwork operations export | 8,409,345 [8,409,243–8,409,401] | 8,409,345 [8,409,189–8,409,345] | 0.00% |
+
+All eight relevance metrics matched exactly in both phases and every split.
+The evaluator passed on all 90 cases. Calibration contains no typo cases.
+The tracked runtime fingerprint alone changed.
+
+| Metric | All, both phases | Calibration, both phases | Held out, both phases |
+| --- | ---: | ---: | ---: |
+| Precision at 1 | 0.815789 | 0.897436 | 0.729730 |
+| Precision at 3 | 0.381579 | 0.401709 | 0.360360 |
+| MRR at 3 | 0.868421 | 0.931624 | 0.801802 |
+| nDCG at 3 | 0.859592 | 0.918252 | 0.797762 |
+| Negative abstention | 0.980392 | 1.000000 | 0.960784 |
+| Routing accuracy | 1.000000 | 1.000000 | 1.000000 |
+| Typo recovery at 3 | 1.000000 | 0.000000 | 1.000000 |
+| Design-system coherence | 1.000000 | 1.000000 | 1.000000 |
+
+### Cold-search result
+
+The historical median rose from 218.873 to 257.568 ms, **17.68%** and outside
+the original range. In equal-depth source archives on the same session,
+the original revision itself measured 259.840 ms and the candidate
+262.910 ms. That is a **1.18%** gap between medians. The candidate took
+longer in 14 of 18 alternating pairs, with a +5.600 ms median paired
+difference. The command returned identical JSON in every pair.
+
+The original revision's slower same-session control explains most of the
+historical gap. A small startup cost remains possible. Seven alternating
+profiles per revision measured the search call at 51.309 → 46.836 ms, core
+import at 36.583 → 37.517 ms, and design import at 56.969 → 57.645 ms. These
+inclusive import measurements overlap. The profiles did not isolate a
+cause for the residual wall-time difference. The reported improvement for
+the unchanged gallery parser also shows that cold timings vary by session.
+
+## Open behavior-changing proposals
+
+The Phase 2 audit records evidence and acceptance criteria for all 13 proposals.
+
+| ID | Proposal |
+| --- | --- |
+| P2-C01 | Preserve allowlisted renderer JPEGs through prepublish write-sync and detect missing or modified media. |
+| P2-C02 | Validate and stage version updates across manifests with rollback and explicit marketplace entry selection. |
+| P2-C03 | Use the collection locale for case-insensitive matching, including Turkish dotted and dotless I. |
+| P2-C04 | Return nonzero when the CIP renderer produces no required output. |
+| P2-C05 | Base the gallery theme toggle on the resolved system or explicit theme. |
+| P2-C06 | Make the stack design audit use actual keyboard reachability and accessible names. |
+| P2-C07 | Report clipboard failures accessibly and handle overlapping copy feedback. |
+| P2-C08 | Decide how search handles conflicting CLI modes and unknown Python API domains. |
+| P2-C09 | Reset all BM25 state on refit so a reused instance matches a fresh one. |
+| P2-C10 | Make icon CLI discovery usable offline without the optional Google SDK. |
+| P2-C11 | Decide whether to exclude tests from the published and installed payload. |
+| P2-C12 | Confirm consumers before deleting the coverage DB or companion JSON. |
+| P2-C13 | Confirm package import compatibility before retiring the installer helper. |
+
+[Complete proposal and approval details](phase-2.md#behavior-changing-proposals)
+
+## Test debt and remaining verification
+
+No test was paused under the milestone test-debt policy, so no backlog
+entries were added. The two preserving deferrals, cold-search residual
+uncertainty, original nonzero aggregate statuses, scope of the package
+dry run, and hosted verification limits are recorded above. Individual
+test and benchmark commands remain reproducible from the tracked fixtures
+and runners in the phase records.
+
+## Retained samples
+
+The sample values below were copied from the temporary benchmark artifacts
+before cleanup. The fixed inputs, expected behavior, and benchmark scripts
+are tracked in the repository.
+
+| Measurement | Phase 1 samples | Phase 4 samples |
+| --- | --- | --- |
+| Cold search CLI (ms) | 216.048 · 218.873 · 223.689 · 206.816 · 220.968 | 281.521 · 257.568 · 250.314 · 252.624 · 271.029 |
+| Warm ranking batch (ms) | 11.684 · 11.181 · 11.540 · 12.021 · 10.185 | 5.627 · 6.659 · 4.295 · 4.138 · 7.255 |
+| Warm design tokens (ms) | 36.778 · 39.641 · 31.017 · 35.386 · 30.973 | 14.169 · 10.457 · 13.075 · 12.467 · 11.929 |
+| Fieldwork operations export (ms) | 193.769 · 181.494 · 178.912 · 221.842 · 205.146 | 114.143 · 112.246 · 114.585 · 115.017 · 113.710 |
+| Compiled installer dry run (ms) | 319.425 · 306.000 · 250.584 · 282.444 · 312.244 | 239.689 · 341.928 · 299.151 · 222.457 · 224.878 |
+| Cold gallery CSV parser (ms) | 142.973 · 204.694 · 324.151 · 290.555 · 128.127 | 101.559 · 110.509 · 96.159 · 91.135 · 82.609 |
+| Warm ranking batch (bytes) | 241,360 · 278,733 · 241,845 | 199,467 · 199,411 · 199,411 |
+| Warm design tokens (bytes) | 876,348 · 876,284 · 876,124 | 409,127 · 409,110 · 409,110 |
+| Fieldwork operations export (bytes) | 8,409,401 · 8,409,243 · 8,409,345 | 8,409,189 · 8,409,345 · 8,409,345 |
+
+| Control pair | Original archive ms | Candidate archive ms |
+| ---: | ---: | ---: |
+| 1 | 346.675 | 256.818 |
+| 2 | 264.302 | 257.558 |
+| 3 | 269.003 | 278.682 |
+| 4 | 280.888 | 287.397 |
+| 5 | 243.407 | 260.956 |
+| 6 | 259.156 | 268.534 |
+| 7 | 247.912 | 257.413 |
+| 8 | 258.440 | 270.601 |
+| 9 | 252.903 | 248.575 |
+| 10 | 260.704 | 272.352 |
+| 11 | 260.227 | 261.657 |
+| 12 | 256.685 | 261.108 |
+| 13 | 260.481 | 265.171 |
+| 14 | 262.043 | 260.258 |
+| 15 | 246.166 | 267.890 |
+| 16 | 259.453 | 270.025 |
+| 17 | 264.159 | 264.162 |
+| 18 | 258.360 | 258.908 |

@@ -1,6 +1,6 @@
 # Phase 3 preserving rework
 
-Milestone **m943717d3**. Follow the [ranked Phase 2 audit](phase-2.md). The [Phase 1 expected outputs](phase-1.md) stay frozen. Evidence is under the ignored milestone test-evidence directory.
+Milestone **m943717d3**. Follow the [ranked Phase 2 audit](phase-2.md). The [Phase 1 expected outputs](phase-1.md) stay frozen. [Final proof and retained samples](refactor-report.md)
 
 ## P2-P01
 

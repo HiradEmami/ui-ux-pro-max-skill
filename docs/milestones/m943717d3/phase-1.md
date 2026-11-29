@@ -12,7 +12,7 @@ expected results, and measurement records around that implementation.
 | Boundary | Representative inputs and expected outputs |
 | --- | --- |
 | Search and design | Ranked responses across 12 search domains and 22 stacks, Arabic routing, RTL filtering, abstention, invalid inputs, design defaults and dials, token output, CLI text and JSON, and persisted Markdown, CSS, JSON, and preview HTML |
-| Template product | Page and site rendering from authored data, catalog order, output file digests, retheming, rejected input, local edit/preview/activation/rollback, MCP stdio, dashboard HTTP, mounted maintenance and recovery, and palette contrast |
+| Template product | Page and site rendering from authored data, ordered 201-template catalog, exact hashes for 19 files in a two-page branded export, retheming, rejected input, local edit/preview/activation/rollback, MCP stdio, dashboard HTTP, mounted maintenance and recovery, and palette contrast |
 | Developer pipelines and subskills | 50 observations across 32 local entry points, including validators, summary and relevance, registry smokes, offline catalog refreshes, asset sync, release manifests, design tokens, brand utilities, and the bundled design and styling commands |
 | Installer | Built `uipro` help and version, install and dry-run, update, uninstall, release responses supplied by a fixture, errors, and the normalized 363-file installed tree |
 | Gallery and static preview | CSV parsing and filters, actual local Next route with keyboard dialogue and filter states, mobile overflow, missing route, and the shipped standalone preview |
@@ -22,12 +22,10 @@ expected results, and measurement records around that implementation.
 [Search and design expected outputs](../../../src/ui-ux-pro-max/scripts/tests/fixtures/refactor-search-baseline.json)
 
 [Template product test](../../../src/ui-ux-pro-max/scripts/tests/test_refactor_site_baseline.py) ·
-[Template product expected outputs](../../../src/ui-ux-pro-max/scripts/tests/fixtures/refactor-m943717d3-site.json) ·
-[Template entry inventory](../../../.temp/m943717d3/test-evidence/site-inventory.md)
+[Template product expected outputs](../../../src/ui-ux-pro-max/scripts/tests/fixtures/refactor-m943717d3-site.json)
 
 [Pipeline test](../../../src/ui-ux-pro-max/scripts/tests/test_refactor_pipeline_baseline.py) ·
-[Pipeline expected outputs](../../../src/ui-ux-pro-max/scripts/tests/fixtures/refactor-pipeline-baseline.json) ·
-[Pipeline entry inventory](../../../.temp/m943717d3/test-evidence/pipeline-coverage.md)
+[Pipeline expected outputs](../../../src/ui-ux-pro-max/scripts/tests/fixtures/refactor-pipeline-baseline.json)
 
 [Installer test](../../../cli/tests/e2e/refactor-cli-baseline.spec.ts) ·
 [Installer expected outputs](../../../cli/tests/fixtures/refactor-cli-baseline.json) ·
@@ -52,6 +50,7 @@ Use the project `.venv` and direct temporary files to the milestone before
 running Python. The Python suite includes the three new behavior test files.
 
 ```powershell
+New-Item -ItemType Directory -Force '.temp/m943717d3/tmp' | Out-Null
 $env:TEMP = (Resolve-Path '.temp/m943717d3/tmp').Path
 $env:TMP = $env:TEMP
 $env:TMPDIR = $env:TEMP
@@ -80,17 +79,13 @@ recreate those artifacts from the final candidate before using the runner.
 Each run passed all 18 focused tests. Python passed 12 of 12 in 47.532 s
 and 45.635 s. The installer, gallery parser, gallery browser and static
 preview, and stack tests passed 6 of 6 in each Node run.
-[Python run 1](../../../.temp/m943717d3/test-evidence/phase-1-python-1.txt) ·
-[Python run 2](../../../.temp/m943717d3/test-evidence/phase-1-python-2.txt) ·
-[Node and browser logs](../../../.temp/m943717d3/test-evidence/)
+[Final behavior proof](refactor-report.md#verification-and-gate-caveats)
 
 The mutation used a Git archive of the baseline in the milestone workspace.
 It replaced the invalid-limit error text in `core.search`. The frozen
 ranking test failed once. Restoring the file to its original SHA-256 made the
 same test pass. The captures and both verification runs used unchanged
 implementation files.
-[Intentional failure](../../../.temp/m943717d3/test-evidence/phase-1-mutation-red.txt) ·
-[Restored result](../../../.temp/m943717d3/test-evidence/phase-1-mutation-restored.txt)
 
 ## Performance baseline
 
@@ -115,7 +110,7 @@ $clients = '.temp/m943717d3/artifacts/node-clients'
 ```
 
 [Benchmark source](benchmark.py) ·
-[Raw samples and environment](../../../.temp/m943717d3/artifacts/phase-1-benchmark.json)
+[Retained timing samples](refactor-report.md#retained-samples)
 
 The relevance evaluator passed its configured thresholds on 90 cases. The
 calibration split has no typo cases. Its reported zero for typo recovery is
@@ -132,7 +127,7 @@ kept in the table.
 | Typo recovery at 3 | 1.000000 | 0.000000 | 1.000000 |
 | Design-system coherence | 1.000000 | 1.000000 | 1.000000 |
 
-[Full relevance result and case records](../../../.temp/m943717d3/artifacts/phase-1-relevance.json)
+[Final relevance comparison](refactor-report.md#before-and-after)
 
 ## Observed behavior for audit
 
