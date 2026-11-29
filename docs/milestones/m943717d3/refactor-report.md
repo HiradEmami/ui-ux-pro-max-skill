@@ -233,14 +233,35 @@ the original backup if restoration itself fails.
 
 [Release updater regression](../../../scripts/tests/sync-release-version.test.mjs)
 
+## P2-C03 locale-aware collection search
+
+Collection search uses the rendered page's content language for both the
+query and its indexed fields. Turkish `İ` matches `i`, and `I` matches `ı`.
+Canonical Unicode forms and normalized whitespace still match. Search uses
+English casing when the page language is missing or rejected by `Intl`.
+
+- The new runtime regression failed on the previous collection script and
+  passed with the fix. It covers both Turkish pairs and their cross-pair
+  exclusions, decomposed Unicode, locale fallback, French prices, configured
+  fields, and facets. All 18 focused Python tests passed, including the
+  frozen site contract.
+- The exported pages passed local Edge checks at mobile width, including
+  Turkish content with English controls, French formatted and raw prices,
+  title-only price exclusion, and an English fallback on a page whose
+  private-use language tag is rejected by `Intl`.
+- Both distribution mirrors contain the exact updated files and passed the
+  asset check. The frozen installer test passed with its aggregate digest
+  retained and byte-for-byte assertions for the two changed package inputs.
+
+[Collection search regression](../../../src/ui-ux-pro-max/scripts/tests/test_template_collection_controls.py)
+
 ## Open behavior-changing proposals
 
-Eleven proposals remain. The Phase 2 audit records evidence and acceptance
+Ten proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C03 | Use the collection locale for case-insensitive matching, including Turkish dotted and dotless I. |
 | P2-C04 | Return nonzero when the CIP renderer produces no required output. |
 | P2-C05 | Base the gallery theme toggle on the resolved system or explicit theme. |
 | P2-C06 | Make the stack design audit use actual keyboard reachability and accessible names. |

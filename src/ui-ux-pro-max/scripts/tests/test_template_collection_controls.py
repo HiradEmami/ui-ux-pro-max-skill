@@ -4,6 +4,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import re
+from shutil import which
+from subprocess import run
 import sys
 import tempfile
 import unittest
@@ -146,6 +148,97 @@ class CollectionControlsTests(unittest.TestCase):
         self.assertIn('data-collection-search="[&quot;Café Desk Pad&quot;]"', record(scoped, "pad"))
         self.assertNotIn("data-collection-localized-search", record(scoped, "pad"))
         self.assertIn('data-currency="EUR">1234.50 EUR</bdi>', scoped)
+
+    def test_search_uses_content_locale_and_preserves_indexed_fields(self):
+        node = which("node")
+        if node is None:
+            self.skipTest("Node.js is required to run the collection controls script.")
+        self.config["pages"][0]["language"] = "tr-TR"
+        write_bundle(self.source, self.config, self.content)
+        index = export_site_data(self.source, self.root / "site")
+        markup = (index.parent / "pages/english/index.html").read_text(encoding="utf-8")
+        language = re.search(r'<html lang="([^"]+)"', markup)[1]
+        self.assertEqual(language, "tr-TR")
+        self.assertIn('<label lang="en"><span>Search this page</span>', markup)
+        script = index.parent / "assets/collection-controls.js"
+        runner = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const script = fs.readFileSync(0, 'utf8');
+
+function mount(lang, rows, useFacet = false) {
+  const control = () => ({
+    value: '',
+    addEventListener(event, update) { this[event] = update; },
+  });
+  const query = control();
+  const facet = control();
+  const status = {lang: 'en', dataset: {count: 'Matches: {count}', noMatch: 'No matches'}};
+  const form = {
+    dataset: {},
+    getAttribute: () => 'collection',
+    querySelector: selector => ({input: query, button: control(), '[data-collection-status]': status})[selector],
+    querySelectorAll: () => useFacet ? [facet] : [],
+    addEventListener() {},
+  };
+  const records = rows.map(({id, fields, group, price, indexPrice}) => ({
+    id,
+    dataset: {
+      collectionSearch: JSON.stringify(fields),
+      collectionFacets: JSON.stringify([group]),
+      collectionLocalizedSearch: indexPrice ? '[1]' : undefined,
+    },
+    matches: () => false,
+    querySelector: selector => selector === '.catalog-price' && price
+      ? {querySelector: () => ({textContent: price})}
+      : null,
+  }));
+  const target = {dataset: {sectionKind: useFacet ? 'list' : 'products'}, querySelectorAll: () => records};
+  vm.runInNewContext(script, {document: {
+    documentElement: {lang},
+    getElementById: () => target,
+    querySelectorAll: () => [form],
+  }});
+  return (value, group = '') => {
+    facet.value = group;
+    query.value = value;
+    query.input();
+    return records.filter(record => !record.hidden).map(record => record.id);
+  };
+}
+
+const turkish = mount(process.argv[1], [
+  {id: 'dotted', fields: ['İSTANBUL Desk Pad'], group: 'work'},
+  {id: 'dotless', fields: ['ISPARTA Lamp'], group: 'lighting'},
+], true);
+assert.deepEqual(turkish('istanbul'), ['dotted']);
+assert.deepEqual(turkish('I\u0307stanbul'), ['dotted']);
+assert.deepEqual(turkish('ıstanbul'), []);
+assert.deepEqual(turkish('ısparta'), ['dotless']);
+assert.deepEqual(turkish('isparta'), []);
+assert.deepEqual(turkish(' DESK  PAD ', 'work'), ['dotted']);
+assert.deepEqual(turkish(' DESK  PAD ', 'lighting'), []);
+
+const price = new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(1234.5);
+const french = mount('fr-FR', [
+  {id: 'price-indexed', fields: ['Café Desk Pad', '1234.50 EUR'], price, indexPrice: true},
+  {id: 'title-only', fields: ['Cafe\u0301 Tray'], price},
+]);
+assert.deepEqual(french('CAFÉ'), ['price-indexed', 'title-only']);
+assert.deepEqual(french('CAFE\u0301'), ['price-indexed', 'title-only']);
+assert.deepEqual(french(price.replace(/\s/g, ' ')), ['price-indexed']);
+assert.deepEqual(french('1234.50 EUR'), ['price-indexed']);
+
+for (const lang of [undefined, '', 'tr_TR', 'x-catalog']) {
+  const fallback = mount(lang, [{id: 'light', fields: ['ISPARTA Lamp']}]);
+  assert.deepEqual(fallback('isparta'), ['light'], lang);
+  assert.deepEqual(fallback('ısparta'), [], lang);
+}
+"""
+        result = run([node, "-e", runner, language], input=script.read_text(encoding="utf-8"),
+                     capture_output=True, encoding="utf-8", timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_sorting_uses_named_table_columns_and_preserves_plain_rows(self):
         page = self.config["pages"][0]

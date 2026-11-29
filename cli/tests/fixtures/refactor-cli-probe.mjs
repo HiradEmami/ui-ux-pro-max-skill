@@ -13,6 +13,9 @@ const copiedInputs = new Map([
   ['scripts/site_dashboard_projects.py', 'a739e2eeca5917c2b709fda77481b0dc1e915313f42e740eb85964639cf7b2d9'],
   ['scripts/core.py', '8bc447fc3f1bcd250c4365424ca2280ccd90f48203537bb4a5427e1d2e58eed3'],
   ['scripts/tests/fixtures/relevance-thresholds.json', 'a855257a9d6e58025849cf6a5981b2ec010ae3a81196c79b47c5067e9de68805'],
+  // P2-C03 changed search behavior deliberately. The installer still copies both inputs exactly.
+  ['scripts/template_preset_collection_controls.py', '43436fcbccc95c5231a856c0940bbab368bc04e4f4706a2ddbbb73434dd08743'],
+  ['scripts/tests/test_template_collection_controls.py', 'db4e0baf29a13765631b7a09e50a3e8bbde0d8fce0b3b09c6abf8086b50645a3'],
 ]);
 // Added by Phase 1 after the original 363-file observation. Require these
 // exact package inputs as well, while keeping the original digest frozen.

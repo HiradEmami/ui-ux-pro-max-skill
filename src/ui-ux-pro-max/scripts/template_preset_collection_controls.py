@@ -149,7 +149,15 @@ SORT_SCRIPT = r"""
 
 SCRIPT = r"""
 (() => {
-  const searchText = value => value.toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+  let locale;
+  try {
+    // The page language describes the records, even when the controls use fallback UI copy.
+    locale = Intl.getCanonicalLocales(document.documentElement.lang)[0] || 'en';
+  } catch (_) {
+    locale = 'en';
+  }
+  const searchText = value => value.normalize('NFC').toLocaleLowerCase(locale)
+    .normalize('NFC').replace(/\s+/g, ' ').trim();
 
   function localizedSearchValues(record) {
     const columns = record.dataset.collectionLocalizedSearch;
