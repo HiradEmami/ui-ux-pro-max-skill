@@ -14,6 +14,16 @@ const copiedInputs = new Map([
   ['scripts/core.py', '8bc447fc3f1bcd250c4365424ca2280ccd90f48203537bb4a5427e1d2e58eed3'],
   ['scripts/tests/fixtures/relevance-thresholds.json', 'a855257a9d6e58025849cf6a5981b2ec010ae3a81196c79b47c5067e9de68805'],
 ]);
+// Added by Phase 1 after the original 363-file observation. Require these
+// exact package inputs as well, while keeping the original digest frozen.
+const proofFixtures = new Set([
+  'scripts/tests/fixtures/refactor-m943717d3-site.json',
+  'scripts/tests/fixtures/refactor-pipeline-baseline.json',
+  'scripts/tests/fixtures/refactor-search-baseline.json',
+  'scripts/tests/test_refactor_pipeline_baseline.py',
+  'scripts/tests/test_refactor_search_baseline.py',
+  'scripts/tests/test_refactor_site_baseline.py',
+]);
 const installPrefix = '.amazonq/skills/ui-ux-pro-max/';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -69,8 +79,9 @@ globalThis.fetch = async (input) => {
     return { exit: result.status, stdout: normalize(result.stdout), stderr: normalize(result.stderr) };
   };
 
-  const manifest = async (directory, prefix = '') => {
+  const manifest = async (directory, hasProofFixtures = false) => {
     const files = [];
+    const installedProof = new Set();
     const content = createHash('sha256');
     async function visit(root, base) {
       const entries = (await readdir(root, { withFileTypes: true }))
@@ -84,21 +95,27 @@ globalThis.fetch = async (input) => {
           const raw = await readFile(entryPath);
           const bytes = /\.(?:md|csv|txt|py|json|html|css|js|sh|mjs)$/i.test(entry.name)
             ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n')) : raw;
-          files.push(relative);
-          content.update(relative + '\0');
           const packagedPath = relative.startsWith(installPrefix)
             ? relative.slice(installPrefix.length)
             : '';
           const frozenDigest = copiedInputs.get(packagedPath);
-          if (frozenDigest) {
+          const isProofFixture = hasProofFixtures && proofFixtures.has(packagedPath);
+          if (frozenDigest || isProofFixture) {
             const packaged = await readFile(join(packagePath, 'assets', packagedPath));
             assert.deepEqual(raw, packaged, relative + ' differs from its bundled input');
           }
+          if (isProofFixture) {
+            installedProof.add(packagedPath);
+            continue;
+          }
+          files.push(relative);
+          content.update(relative + '\0');
           content.update(Buffer.from(frozenDigest ?? hash(bytes), 'hex'));
         }
       }
     }
-    await visit(directory, prefix);
+    await visit(directory, '');
+    if (hasProofFixtures) assert.deepEqual(installedProof, proofFixtures, 'Missing Phase 1 proof fixture');
     return { count: files.length, hash: content.digest('hex'), roots: [...new Set(files.map((file) => file.split('/')[0]))] };
   };
 
@@ -117,15 +134,15 @@ globalThis.fetch = async (input) => {
 
   cases.init = run('disabled', 'init', '--ai', 'amazonq');
   assert.equal(cases.init.exit, 0, JSON.stringify(cases.init));
-  cases.installed = await manifest(project);
+  cases.installed = await manifest(project, true);
   const skill = join(project, '.amazonq', 'rules', 'ui-ux-pro-max.md');
   await writeFile(skill, 'Older installed skill\n');
   cases.skip = run('disabled', 'init', '--ai', 'amazonq', '--dry-run');
   cases.previousSkill = await readFile(skill, 'utf8');
   cases.update = run('current', 'update', '--ai', 'amazonq');
-  cases.updated = await manifest(project);
+  cases.updated = await manifest(project, true);
   cases.uninstallCancelled = run('cancel', 'uninstall', '--ai', 'amazonq');
-  cases.cancelledFiles = await manifest(project);
+  cases.cancelledFiles = await manifest(project, true);
   cases.uninstall = run('remove', 'uninstall', '--ai', 'amazonq');
   cases.removed = await manifest(project);
   cases.versions = run('versions', 'versions');
