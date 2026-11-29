@@ -12,29 +12,14 @@ const copiedInputs = new Map([
   ['scripts/design_system.py', 'a59975b6a7934cd026f0aee4601e1cceee31958433d9f29ace6b84929c4233e5'],
   ['scripts/site_dashboard_projects.py', 'a739e2eeca5917c2b709fda77481b0dc1e915313f42e740eb85964639cf7b2d9'],
   ['scripts/core.py', '8bc447fc3f1bcd250c4365424ca2280ccd90f48203537bb4a5427e1d2e58eed3'],
-  ['scripts/tests/fixtures/relevance-thresholds.json', 'a855257a9d6e58025849cf6a5981b2ec010ae3a81196c79b47c5067e9de68805'],
-  // P2-C03 changed search behavior deliberately. The installer still copies both inputs exactly.
+  // P2-C03 changed search behavior deliberately. The installer copies the runtime script exactly.
   ['scripts/template_preset_collection_controls.py', '43436fcbccc95c5231a856c0940bbab368bc04e4f4706a2ddbbb73434dd08743'],
-  ['scripts/tests/test_template_collection_controls.py', 'db4e0baf29a13765631b7a09e50a3e8bbde0d8fce0b3b09c6abf8086b50645a3'],
   // P2-C04 changed the bundled renderer's failure status.
   ['skills/design/scripts/cip/render-html.py', '1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da'],
-  // P2-C08 changed conflicting-mode diagnostics and their regression tests.
+  // P2-C08 changed conflicting-mode diagnostics.
   ['scripts/search.py', '7a5a163a5eee0e04d4f554cff963c7fca96b5089cd87941b2e7e19fcaae90bae'],
-  ['scripts/tests/test_core.py', '3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118'],
-  ['scripts/tests/test_design_system_stack.py', '83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38'],
   // P2-C10 made icon discovery independent of the optional provider.
   ['skills/design/scripts/icon/generate.py', 'c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f'],
-  ['skills/design/scripts/tests/test_icon_generate.py', '38827ffe793d4c89cb418d2e4af5f3ec66e0e67141c9355fce893c8c00f9faa6'],
-]);
-// Added by Phase 1 after the original 363-file observation. Require these
-// exact package inputs as well, while keeping the original digest frozen.
-const proofFixtures = new Set([
-  'scripts/tests/fixtures/refactor-m943717d3-site.json',
-  'scripts/tests/fixtures/refactor-pipeline-baseline.json',
-  'scripts/tests/fixtures/refactor-search-baseline.json',
-  'scripts/tests/test_refactor_pipeline_baseline.py',
-  'scripts/tests/test_refactor_search_baseline.py',
-  'scripts/tests/test_refactor_site_baseline.py',
 ]);
 const installedSkills = '.amazonq/skills/';
 const installPrefix = `${installedSkills}ui-ux-pro-max/`;
@@ -92,9 +77,8 @@ globalThis.fetch = async (input) => {
     return { exit: result.status, stdout: normalize(result.stdout), stderr: normalize(result.stderr) };
   };
 
-  const manifest = async (directory, hasProofFixtures = false) => {
+  const manifest = async (directory) => {
     const files = [];
-    const installedProof = new Set();
     const content = createHash('sha256');
     async function visit(root, base) {
       const entries = (await readdir(root, { withFileTypes: true }))
@@ -103,6 +87,9 @@ globalThis.fetch = async (input) => {
         const relative = base + entry.name;
         const entryPath = join(root, entry.name);
         if (entry.isDirectory()) {
+          if (relative.startsWith(installedSkills)) {
+            assert.notEqual(entry.name, 'tests', relative + ' leaked into the install');
+          }
           await visit(entryPath, relative + '/');
         } else {
           const raw = await readFile(entryPath);
@@ -112,14 +99,9 @@ globalThis.fetch = async (input) => {
             ? relative.slice(installPrefix.length)
             : relative.startsWith(installedSkills) ? `skills/${relative.slice(installedSkills.length)}` : '';
           const frozenDigest = copiedInputs.get(packagedPath);
-          const isProofFixture = hasProofFixtures && proofFixtures.has(packagedPath);
-          if (frozenDigest || isProofFixture) {
+          if (frozenDigest) {
             const packaged = await readFile(join(packagePath, 'assets', packagedPath));
             assert.deepEqual(raw, packaged, relative + ' differs from its bundled input');
-          }
-          if (isProofFixture) {
-            installedProof.add(packagedPath);
-            continue;
           }
           files.push(relative);
           content.update(relative + '\0');
@@ -128,7 +110,6 @@ globalThis.fetch = async (input) => {
       }
     }
     await visit(directory, '');
-    if (hasProofFixtures) assert.deepEqual(installedProof, proofFixtures, 'Missing Phase 1 proof fixture');
     return { count: files.length, hash: content.digest('hex'), roots: [...new Set(files.map((file) => file.split('/')[0]))] };
   };
 
@@ -147,15 +128,15 @@ globalThis.fetch = async (input) => {
 
   cases.init = run('disabled', 'init', '--ai', 'amazonq');
   assert.equal(cases.init.exit, 0, JSON.stringify(cases.init));
-  cases.installed = await manifest(project, true);
+  cases.installed = await manifest(project);
   const skill = join(project, '.amazonq', 'rules', 'ui-ux-pro-max.md');
   await writeFile(skill, 'Older installed skill\n');
   cases.skip = run('disabled', 'init', '--ai', 'amazonq', '--dry-run');
   cases.previousSkill = await readFile(skill, 'utf8');
   cases.update = run('current', 'update', '--ai', 'amazonq');
-  cases.updated = await manifest(project, true);
+  cases.updated = await manifest(project);
   cases.uninstallCancelled = run('cancel', 'uninstall', '--ai', 'amazonq');
-  cases.cancelledFiles = await manifest(project, true);
+  cases.cancelledFiles = await manifest(project);
   cases.uninstall = run('remove', 'uninstall', '--ai', 'amazonq');
   cases.removed = await manifest(project);
   cases.versions = run('versions', 'versions');

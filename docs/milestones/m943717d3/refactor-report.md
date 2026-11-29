@@ -324,14 +324,28 @@ before any size output is created. All 24 focused tests passed, covering
 offline discovery, missing SDK and key errors, and stubbed generation.
 The frozen design pipeline and asset checks passed.
 
+## P2-C11 runtime-only npm and installer assets
+
+The npm tarball and fresh installs exclude developer test directories.
+The source tests and mirrors still support repository checks. Forced
+installs preserve existing user files, including files under `tests/`.
+
+Matched archives built from the C10 revision dropped from 418 to 325 files,
+from 3,424,765 to 3,220,417 compressed bytes, and from 8,914,722 to 7,938,900
+unpacked bytes. All 93 removed files were under test directories and all
+retained assets matched byte-for-byte. The offline matrix passed before and
+after for all 25 platforms on matched C08 assets. The reduced package also
+rendered all 12 original catalog JPEGs, and the C10-based installer and
+TypeScript checks passed. Only the three installed-file snapshots changed in
+the frozen installer contract.
+
 ## Open behavior-changing proposals
 
-Three proposals remain. The Phase 2 audit records evidence and acceptance
+Two proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C11 | Decide whether to exclude tests from the published and installed payload. |
 | P2-C12 | Confirm consumers before deleting the coverage DB or companion JSON. |
 | P2-C13 | Confirm package import compatibility before retiring the installer helper. |
 

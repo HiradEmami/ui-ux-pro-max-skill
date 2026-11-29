@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile, mkdir, writeFile, cp, access, readdir, lstat, rm } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
+import { basename, join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -225,8 +225,16 @@ async function ensureCleanDir(path: string): Promise<void> {
 }
 
 /**
- * Copy data and scripts to target directory
+ * Keep developer tests out of installs that use assets directly from the repository.
  */
+function copyRuntimeAssets(source: string, target: string): Promise<void> {
+  return cp(source, target, {
+    recursive: true,
+    filter: async path => basename(path) !== 'tests' || !(await lstat(path)).isDirectory(),
+  });
+}
+
+/** Copy data and scripts to the target directory. */
 async function copyDataAndScripts(targetSkillDir: string): Promise<void> {
   const dataSource = join(ASSETS_DIR, 'data');
   const scriptsSource = join(ASSETS_DIR, 'scripts');
@@ -238,14 +246,14 @@ async function copyDataAndScripts(targetSkillDir: string): Promise<void> {
   if (await exists(dataSource)) {
     await ensureCleanDir(dataTarget);
     await mkdir(dataTarget, { recursive: true });
-    await cp(dataSource, dataTarget, { recursive: true });
+    await copyRuntimeAssets(dataSource, dataTarget);
   }
 
   // Copy scripts
   if (await exists(scriptsSource)) {
     await ensureCleanDir(scriptsTarget);
     await mkdir(scriptsTarget, { recursive: true });
-    await cp(scriptsSource, scriptsTarget, { recursive: true });
+    await copyRuntimeAssets(scriptsSource, scriptsTarget);
   }
 }
 
@@ -313,7 +321,7 @@ async function copySubSkills(skillsParentDir: string, force: boolean): Promise<v
   for await (const name of subSkillsToCopy(skillsParentDir, force)) {
     const target = join(skillsParentDir, name);
     await mkdir(target, { recursive: true });
-    await cp(join(skillsSource, name), target, { recursive: true });
+    await copyRuntimeAssets(join(skillsSource, name), target);
   }
 }
 

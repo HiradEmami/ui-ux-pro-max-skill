@@ -95,8 +95,8 @@
     ]
   },
   "installed": {
-    "count": 363,
-    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "count": 276,
+    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
     "roots": [
       ".amazonq",
       "keep.txt"
@@ -136,8 +136,8 @@
     ]
   },
   "updated": {
-    "count": 363,
-    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "count": 276,
+    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
     "roots": [
       ".amazonq",
       "keep.txt"
@@ -152,8 +152,8 @@
     "stderr": []
   },
   "cancelledFiles": {
-    "count": 363,
-    "hash": "fa318d35009fc5a1b142b4bc70a7096fd41801e574949cae23ea78df202d0d2e",
+    "count": 276,
+    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
     "roots": [
       ".amazonq",
       "keep.txt"
