@@ -282,14 +282,22 @@ system dark. The corrected component passed fresh system light and dark,
 saved light and dark with opposing system settings, persistence after reload,
 and hydration checks. Both browser tests and all 15 gallery unit tests passed.
 
+## P2-C06 stack accessibility audit
+
+The audit samples up to 25 actual Tab stops for focus paint and uses
+Chromium's accessibility tree for computed control names. The Edge fixtures
+passed across six viewports. The accessible fixture exited 0, and the
+negative fixture exited 2 with two focus misses and two unnamed controls.
+The frozen stack test also passed, including usage exit 1 and report and
+screenshot output. Focus paint remains an outline and shadow heuristic.
+
 ## Open behavior-changing proposals
 
-Eight proposals remain. The Phase 2 audit records evidence and acceptance
+Seven proposals remain. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C06 | Make the stack design audit use actual keyboard reachability and accessible names. |
 | P2-C07 | Report clipboard failures accessibly and handle overlapping copy feedback. |
 | P2-C08 | Decide how search handles conflicting CLI modes and unknown Python API domains. |
 | P2-C09 | Reset all BM25 state on refit so a reused instance matches a fresh one. |

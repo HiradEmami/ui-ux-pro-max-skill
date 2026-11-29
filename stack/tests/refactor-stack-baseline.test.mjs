@@ -79,3 +79,58 @@ test('website stack setup and audit preserve their public contract', { timeout: 
   const expected = JSON.parse(await readFile(new URL('./refactor-stack-baseline.json', import.meta.url), 'utf8'));
   assert.deepEqual({ setupCases, audit }, expected);
 });
+
+test('website audit checks browser Tab stops and computed accessible names', { timeout: 90_000 }, async () => {
+  const stackRoot = process.env.UIPRO_REFACTOR_STACK_ROOT;
+  assert.ok(stackRoot, 'Set UIPRO_REFACTOR_STACK_ROOT to the isolated stack package with Playwright installed.');
+  const scratch = await mkdtemp(join(tmpdir(), 'uipro-stack-accessibility-'));
+  const auditScript = join(stackRoot, 'scripts', 'design-audit.mjs');
+  const fixtures = {
+    labelled: `
+      <div hidden><button class="no-focus"></button></div>
+      <div inert><button class="no-focus"></button></div>
+      <button disabled class="no-focus">Unavailable</button>
+      <fieldset disabled><button class="no-focus">Unavailable group option</button></fieldset>
+      <button tabindex="-1" class="no-focus">Programmatic target</button>
+      <details><summary>More actions</summary><button class="no-focus"></button></details>
+      <button aria-labelledby="action object"></button>
+      <span id="action">Save</span> <span id="object" hidden>draft</span>
+      <label for="email">Email</label><input id="email" type="email">
+      <div class="focus-group"><button class="no-focus">Group focus indicator</button></div>
+    `,
+    findings: `
+      <button class="transparent-ring">Transparent focus ring</button>
+      <button aria-labelledby="missing"><span aria-hidden="true">Decorative icon</span></button>
+      <input>
+      ${Array.from({ length: 25 }, (_, i) => `<button>Control ${i + 1}</button>`).join('')}
+      <button class="no-focus">Outside the sample</button>
+      <button class="static-shadow" tabindex="1">First Tab stop despite markup order</button>
+    `,
+  };
+
+  for (const [scenario, body] of Object.entries(fixtures)) {
+    const file = join(scratch, scenario + '.html');
+    const out = join(scratch, scenario);
+    await writeFile(file, `<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1"><title>Audit fixture</title>
+      <style>
+        button, input { display: block; min-height: 44px; min-width: 44px; }
+        :focus-visible { outline: 2px solid #123456; }
+        .no-focus, .no-focus:focus-visible, .static-shadow:focus-visible { outline: none; }
+        .focus-group:focus-within { box-shadow: inset 0 0 0 2px #123456; }
+        .static-shadow { box-shadow: 0 0 2px #123456; }
+        .transparent-ring:focus-visible { outline-color: transparent; }
+      </style></head><body><main><h1>Audit fixture</h1>${body}</main></body></html>`);
+    const result = await run(process.execPath, [auditScript, '--file', file, '--out', out], scratch);
+    const report = JSON.parse(await readFile(join(out, 'report.json'), 'utf8'));
+    assert.equal(result.stderr, '');
+    assert.equal(result.exit, scenario === 'labelled' ? 0 : 2);
+    assert.deepEqual(report.consoleErrors, []);
+    assert.deepEqual(report.findings.filter(({ severity }) => severity === 'high'), scenario === 'labelled' ? [] : [
+      { severity: 'high', check: 'focus-visible', message: '2/25 sampled interactive elements show no visible focus indicator.',
+        viewports: ['mobile-360', 'mobile-390', 'tablet-768', 'laptop-1024', 'desktop-1440', 'wide-1920'] },
+      { severity: 'high', check: 'accessible-name', message: '2 controls have no accessible name.',
+        viewports: ['mobile-360', 'mobile-390', 'tablet-768', 'laptop-1024', 'desktop-1440', 'wide-1920'] },
+    ]);
+  }
+});

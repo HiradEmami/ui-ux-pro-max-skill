@@ -15,6 +15,7 @@
  *   - Heuristic, not a substitute for the /design-review subagent (which also judges taste,
  *     interaction flows, and edge cases). Use this in CI and for a fast local pass.
  *   - Contrast is approximate (nearest opaque background); treat as a lead, not a verdict.
+ *   - Focus samples the first 25 observed Tab stops for outline or shadow changes.
  *   - Set PW_EXECUTABLE_PATH to force a specific Chromium binary if auto-detection fails.
  */
 import { chromium } from 'playwright';
@@ -30,6 +31,14 @@ const VIEWPORTS = [
   { name: 'desktop-1440', width: 1440, height: 900 },
   { name: 'wide-1920', width: 1920, height: 1080 },
 ];
+
+const FOCUS_SAMPLE_LIMIT = 25;
+const NAMED_CONTROL_ROLES = new Set([
+  'button', 'toggleButton', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'searchbox',
+  'combobox', 'listbox', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox',
+  'menuitemradio', 'treeitem', 'option', 'scrollbar', 'DisclosureTriangle', 'Date', 'DateTime',
+  'InputTime', 'ColorWell', 'popUpButton',
+]);
 
 function parseArgs(argv) {
   const args = { out: 'audit-output' };
@@ -79,38 +88,16 @@ function inPageChecks() {
     if (small.length) push('medium', 'tap-target', `${small.length} interactive targets < 44×44px on mobile.`);
   }
 
-  // 4. Focus visibility (sample of focusables)
-  const focusables = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].slice(0, 25);
-  let noFocus = 0;
-  for (const el of focusables) {
-    el.focus();
-    const s = getComputedStyle(el);
-    const hasOutline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-    const hasShadow = s.boxShadow && s.boxShadow !== 'none';
-    if (!hasOutline && !hasShadow) noFocus++;
-    el.blur();
-  }
-  if (noFocus > 0) push('high', 'focus-visible', `${noFocus}/${focusables.length} sampled interactive elements show no visible focus indicator.`);
-
-  // 5. Accessible names on controls
-  const namelessBtns = [...document.querySelectorAll('button,a[href]')].filter((el) => {
-    const text = (el.textContent || '').trim();
-    const label = el.getAttribute('aria-label') || el.getAttribute('title');
-    const hasImg = el.querySelector('img[alt]:not([alt=""]), svg[aria-label], [aria-hidden="false"]');
-    return !text && !label && !hasImg;
-  });
-  if (namelessBtns.length) push('high', 'accessible-name', `${namelessBtns.length} buttons/links have no accessible name.`);
-
-  // 6. Heading structure
+  // 4. Heading structure
   const h1 = document.querySelectorAll('h1');
   if (h1.length === 0) push('medium', 'headings', 'No <h1> on the page.');
   else if (h1.length > 1) push('low', 'headings', `${h1.length} <h1> elements (expected 1).`);
 
-  // 7. Document meta
+  // 5. Document meta
   if (!document.querySelector('meta[name=viewport]')) push('high', 'viewport-meta', 'Missing <meta name="viewport"> — mobile rendering will break.');
   if (!document.documentElement.getAttribute('lang')) push('medium', 'html-lang', 'Missing lang attribute on <html>.');
 
-  // 8. Approximate text contrast (sampled)
+  // 6. Approximate text contrast (sampled)
   const toRgb = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); return { r: p[0], g: p[1], b: p[2], a: p[3] ?? 1 }; };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (a, b) => { const L1 = lum(a), L2 = lum(b); return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); };
@@ -131,6 +118,85 @@ function inPageChecks() {
   if (lowContrast > 0) push('medium', 'contrast', `~${lowContrast}/${textEls.length} sampled text nodes below WCAG AA contrast (approximate).`);
 
   return findings;
+}
+
+async function countUnnamedControls(page) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { nodes } = await session.send('Accessibility.getFullAXTree');
+    return nodes.filter((node) => !node.ignored && NAMED_CONTROL_ROLES.has(node.role?.value)
+      && !node.name?.value?.trim()).length;
+  } finally {
+    await session.detach();
+  }
+}
+
+async function sampleKeyboardFocus(page) {
+  const sampler = await page.evaluateHandle(() => {
+    const samples = new Map();
+    let previous = null;
+    const transparent = (color) => /^(?:transparent|rgba\([^)]*,\s*0(?:\.0+)?\)|[a-z-]+\([^)]*\/\s*0(?:\.0+)?%?\))$/i.test(color);
+    const parentOf = (element) => element.parentElement || element.getRootNode().host;
+
+    function focusPaint(element) {
+      const paint = new Map();
+      for (let current = element; current && current !== document.body; current = parentOf(current)) {
+        const style = getComputedStyle(current);
+        if (style.visibility !== 'visible' || Number(style.opacity) === 0) return new Map();
+        const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+          && !transparent(style.outlineColor) ? style.outline : '';
+        const shadow = style.boxShadow !== 'none' && style.boxShadow.split(/,(?![^()]*\))/).some((part) => {
+          const color = part.match(/[a-z-]+\([^)]*\)/i)?.[0];
+          return !color || !transparent(color);
+        }) ? style.boxShadow : '';
+        if (outline || shadow) paint.set(current, `${outline}|${shadow}`);
+      }
+      return paint;
+    }
+
+    function capture(collect = true) {
+      let active = document.activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      if (active === document.body || active === document.documentElement || active?.matches('iframe')) active = null;
+      if (previous && previous !== active) {
+        const sample = samples.get(previous);
+        if (sample && sample.visible === undefined) {
+          const blurred = focusPaint(previous);
+          sample.visible = [...sample.paint].some(([element, paint]) => blurred.get(element) !== paint);
+        }
+      }
+      if (collect && active && !samples.has(active)) samples.set(active, { paint: focusPaint(active) });
+      previous = active;
+      return samples.size;
+    }
+
+    function result() {
+      return {
+        sampled: samples.size,
+        noFocus: [...samples.values()].filter(({ paint, visible }) => !(visible ?? paint.size)).length,
+      };
+    }
+
+    return { capture, result };
+  });
+
+  try {
+    let sampled = 0;
+    let stalled = 0;
+    for (let step = 0; step < FOCUS_SAMPLE_LIMIT * 2 && sampled < FOCUS_SAMPLE_LIMIT && stalled < 6; step++) {
+      await page.keyboard.press('Tab');
+      const count = await sampler.evaluate((state) => state.capture());
+      stalled = count === sampled ? stalled + 1 : 0;
+      sampled = count;
+    }
+    if (sampled === FOCUS_SAMPLE_LIMIT) {
+      await page.keyboard.press('Tab');
+      await sampler.evaluate((state) => state.capture(false));
+    }
+    return await sampler.evaluate((state) => state.result());
+  } finally {
+    await sampler.dispose();
+  }
 }
 
 // Scroll through the full page to trigger IntersectionObserver reveals and lazy-loaded media,
@@ -183,6 +249,16 @@ async function main() {
     const shot = `screenshots/${vp.name}.png`;
     await page.screenshot({ path: `${outDir}/${shot}`, fullPage: true });
     const findings = await page.evaluate(inPageChecks);
+    const unnamedControls = await countUnnamedControls(page);
+    const { noFocus, sampled } = await sampleKeyboardFocus(page);
+    if (noFocus) {
+      findings.push({ severity: 'high', check: 'focus-visible',
+        message: `${noFocus}/${sampled} sampled interactive elements show no visible focus indicator.` });
+    }
+    if (unnamedControls) {
+      findings.push({ severity: 'high', check: 'accessible-name',
+        message: `${unnamedControls} controls have no accessible name.` });
+    }
     results.push({ vp, shot, findings });
     await ctx.close();
   }
