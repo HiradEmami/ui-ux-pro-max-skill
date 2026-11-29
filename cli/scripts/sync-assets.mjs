@@ -28,6 +28,7 @@ const checkOnly = process.argv.includes('--check');
 // templates at install time, so it is not mirrored here).
 const skillsSourceRoot = join(repoRoot, '.claude', 'skills');
 const skillsAssetRoot = join(assetRoot, 'skills');
+const uiStylingSource = join(skillsSourceRoot, 'ui-styling');
 const subSkills = ['banner-design', 'brand', 'design', 'design-system', 'slides', 'ui-styling'];
 
 // The repo's own .claude/skills/ui-ux-pro-max/{data,scripts} is a second,
@@ -54,7 +55,8 @@ const isCatalogJpeg = (sourceDir, rel) =>
   sourceDir === rendererScriptsRoot && posix.dirname(rel) === 'template_media' && /\.jpe?g$/i.test(rel);
 
 const isIncludedAssetFile = (sourceDir, rel) =>
-  !isExcludedAssetFile(rel) || isCatalogJpeg(sourceDir, rel);
+  (sourceDir !== uiStylingSource || rel !== 'scripts/tests/coverage-ui.json') &&
+  (!isExcludedAssetFile(rel) || isCatalogJpeg(sourceDir, rel));
 
 // Normalize text for Git checkout portability and leave catalog JPEG bytes intact.
 const toLF = (text) => text.replace(/\r\n/g, '\n');

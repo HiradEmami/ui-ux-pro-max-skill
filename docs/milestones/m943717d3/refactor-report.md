@@ -339,14 +339,23 @@ rendered all 12 original catalog JPEGs, and the C10-based installer and
 TypeScript checks passed. Only the three installed-file snapshots changed in
 the frozen installer contract.
 
+## P2-C12 generated UI-styling coverage
+
+Removed the generated SQLite database and both tracked copies of the JSON
+coverage report, totaling 123,490 bytes. No runtime, test, or workflow
+consumer was found for either artifact. Both were regenerated with
+coverage.py 7.11.0 from the same four inputs in scratch, where all 64
+UI-styling tests passed. The tests also passed after removal. The scoped
+Git ignores and asset sync keep regenerated artifacts out of the repository
+and CLI mirror. The sync regression confirmed sibling fixtures still copy.
+
 ## Open behavior-changing proposals
 
-Two proposals remain. The Phase 2 audit records evidence and acceptance
+One proposal remains. The Phase 2 audit records evidence and acceptance
 criteria for all 13 original proposals.
 
 | ID | Proposal |
 | --- | --- |
-| P2-C12 | Confirm consumers before deleting the coverage DB or companion JSON. |
 | P2-C13 | Confirm package import compatibility before retiring the installer helper. |
 
 [Complete proposal and approval details](phase-2.md#behavior-changing-proposals)

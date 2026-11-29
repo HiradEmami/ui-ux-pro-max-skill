@@ -37,6 +37,10 @@ test('catalog JPEGs sync and report byte drift in both mirrors', async ({}, test
     await write(`.claude/skills/${name}/SKILL.md`, '# Skill\n');
   }
   await write('.claude/skills/design/template_media/excluded.jpg', jpeg);
+  await write('.claude/skills/design/scripts/tests/coverage-ui.json', '{"fixture":true}\n');
+  await write('.claude/skills/ui-styling/scripts/.coverage', jpeg);
+  await write('.claude/skills/ui-styling/scripts/tests/coverage-ui.json', '{}\n');
+  await write('.claude/skills/ui-styling/scripts/tests/fixture.json', '{"fixture":true}\n');
 
   function sync(expectedStatus: number, ...args: string[]) {
     const result = spawnSync(process.execPath, [script, ...args], {
@@ -56,7 +60,10 @@ test('catalog JPEGs sync and report byte drift in both mirrors', async ({}, test
     expect(await readFile(join(mediaPath, 'README.md'), 'utf8')).toBe('# Catalog media\n');
     expect(await readdir(join(root, mirror.root, 'scripts'))).toEqual(['template_media']);
   }
-  expect(await readdir(join(root, 'cli/assets/skills/design'))).toEqual(['SKILL.md']);
+  expect((await readdir(join(root, 'cli/assets/skills/design'))).sort()).toEqual(['SKILL.md', 'scripts']);
+  expect(await readdir(join(root, 'cli/assets/skills/design/scripts/tests'))).toEqual(['coverage-ui.json']);
+  expect(await readdir(join(root, 'cli/assets/skills/ui-styling/scripts'))).toEqual(['tests']);
+  expect(await readdir(join(root, 'cli/assets/skills/ui-styling/scripts/tests'))).toEqual(['fixture.json']);
   sync(0, '--check');
 
   for (const mirror of mirrors) {
