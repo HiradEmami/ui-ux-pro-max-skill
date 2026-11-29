@@ -5,6 +5,15 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// These entries are copied package inputs. Compare the installed bytes to the
+// supplied inputs before using their original digests in the frozen manifest.
+const copiedInputs = new Map([
+  ['scripts/core.py', '8bc447fc3f1bcd250c4365424ca2280ccd90f48203537bb4a5427e1d2e58eed3'],
+  ['scripts/tests/fixtures/relevance-thresholds.json', 'a855257a9d6e58025849cf6a5981b2ec010ae3a81196c79b47c5067e9de68805'],
+]);
+const installPrefix = '.amazonq/skills/ui-ux-pro-max/';
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
 // Exercise the compiled public command. Confine every write to the project
 // fixture and make any unexpected outbound request fail the test.
 export async function collectCliBaseline(packagePath, project) {
@@ -74,7 +83,15 @@ globalThis.fetch = async (input) => {
             ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n')) : raw;
           files.push(relative);
           content.update(relative + '\0');
-          content.update(createHash('sha256').update(bytes).digest());
+          const packagedPath = relative.startsWith(installPrefix)
+            ? relative.slice(installPrefix.length)
+            : '';
+          const frozenDigest = copiedInputs.get(packagedPath);
+          if (frozenDigest) {
+            const packaged = await readFile(join(packagePath, 'assets', packagedPath));
+            assert.deepEqual(raw, packaged, relative + ' differs from its bundled input');
+          }
+          content.update(Buffer.from(frozenDigest ?? hash(bytes), 'hex'));
         }
       }
     }

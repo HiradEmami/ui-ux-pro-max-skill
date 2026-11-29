@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from math import log
 from collections import defaultdict
+from functools import lru_cache
 
 # ============ CONFIGURATION ============
 DATA_DIR = Path(__file__).parent.parent / "data"
@@ -710,6 +711,12 @@ def detect_domain(query, return_scores=False):
     return result
 
 
+@lru_cache(maxsize=1024)
+def _style_identity_tokens(folded_identity):
+    # Cache only the text-derived value. Every lookup still uses the current CSV rows.
+    return frozenset(re.findall(r"\w+", _normalize(folded_identity), re.UNICODE))
+
+
 def _style_identity(rows, query, allow_contained=True):
     """Resolve an explicit style identity without opening generic variant ranking."""
     folded = str(query or "").strip().casefold()
@@ -723,8 +730,7 @@ def _style_identity(rows, query, allow_contained=True):
         if not allow_contained:
             continue
         for identity in identities:
-            identity_tokens = set(re.findall(
-                r"\w+", _normalize(identity.casefold()), re.UNICODE))
+            identity_tokens = _style_identity_tokens(identity.casefold())
             if (identity_tokens and identity_tokens <= query_tokens
                     and any(len(token) >= 4 for token in identity_tokens)):
                 distinctive = identity_tokens - generic_tokens
