@@ -53,3 +53,7 @@ Completed. Removed the unreferenced private helper. The frozen release/asset wri
 ## P2-P13
 
 Completed. A bounded cache reuses pure conversions for ordinary hex strings. Non-string inputs retain the original conversion path. The raw light/dark catalog analyses and the frozen palette output matched. Palette and installer tests and the live mirror check passed. Nine alternating samples each exercised 64 palette analyses. before: median=68.76ms, range=65.10..79.82ms. after: median=65.18ms, range=54.41..78.36ms.
+
+## P2-P14
+
+Deferred. The staged scan reopens the actual files after authored JSON is written. It validates paths, aggregate size, and the effective file set after possible brand profile changes. Carrying forward source digests would skip those checks. The duplicate reads are measured, but the elapsed gain and integrity parity under concurrent modification are unproved. Revisit only with a focused profile plus size, path, staged modification and rollback proof.
