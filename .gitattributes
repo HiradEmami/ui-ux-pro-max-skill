@@ -16,3 +16,11 @@ src/ui-ux-pro-max/scripts/reasoning_contract.py                  text eol=lf
 src/ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json    text eol=lf
 scripts/evaluate-relevance.py                                    text eol=lf
 scripts/relevance_metrics.py                                     text eol=lf
+
+# Mirrors written by cli/scripts/sync-assets.mjs. Edit the canonical copy under
+# src/ui-ux-pro-max/ (or .claude/skills/ for sub-skills) and run the sync. GitHub
+# collapses these paths in diffs and leaves them out of language statistics.
+cli/assets/**                                   linguist-generated=true
+.claude/skills/ui-ux-pro-max/data/**           linguist-generated=true
+.claude/skills/ui-ux-pro-max/scripts/**        linguist-generated=true
+gallery/data/styles.csv                        linguist-generated=true
