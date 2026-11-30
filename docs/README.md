@@ -64,4 +64,3 @@ reference as a pointer to evidence that you may not have.
 | [template-catalog-fieldwork-ledger.json](template-catalog-fieldwork-ledger.json) | Per-template review ledger for the 201 template keys. |
 | [milestones/m943717d3/evidence/](milestones/m943717d3/evidence/) | Gate logs and cold-search measurements for the milestone follow-up. Start at its `follow-up/README.md`. |
 | [milestones/m943717d3/benchmark.py](milestones/m943717d3/benchmark.py) | Benchmark script for the milestone. Creates its own scratch folders under `.temp/m943717d3`. The CLI and gallery timings need `--cli-dist` and `--gallery-parser` pointing at built clients. |
-| [milestones/m943717d3/run-node-baselines.ps1](milestones/m943717d3/run-node-baselines.ps1) | Historical PowerShell runner for the Node baselines. Has the same missing prerequisite. |

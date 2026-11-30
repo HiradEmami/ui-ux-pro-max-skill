@@ -1,5 +1,16 @@
 # Phase 1 behavior baseline
 
+## Status after closure
+
+*Note added 2026-11-30. The original text below is unchanged.*
+
+- `run-node-baselines.ps1` was removed from the repository on 2026-11-30. It
+  needed `.temp/m943717d3/artifacts/node-clients`, which no longer exists. The
+  "Node verification runner" link and the two commands below no longer
+  resolve; the script remains in Git history, for example at `fbbb125`. To run
+  the Node baselines now, use the commands in `.github/workflows/tests.yml`, as
+  described under "Test suites" in [architecture.md](../../architecture.md).
+
 **Status** Passed on 2026-11-29.
 
 The source under test is
