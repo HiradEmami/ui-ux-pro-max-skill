@@ -6,19 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 UI UX Pro Max is an AI-powered design intelligence toolkit providing searchable databases of UI styles, color palettes, font pairings, chart types, and UX guidelines. It works as a skill/workflow for AI coding assistants (Claude Code, Windsurf, Cursor, etc.).
 
-It also ships an offline HTML template system: page and site renderers, a local dashboard with a visual editor, and an MCP server for local site editing. Those live beside the search engine in `src/ui-ux-pro-max/scripts/`.
+It also ships an offline HTML template system: page and site renderers, a local dashboard with a visual editor, and an MCP server for local site editing. Those live beside the search engine in `src/ui-ux-pro-max/scripts/`. Their user reference is `docs/templates/README.md`.
 
 ## Start Here
 
 Read in this order before changing anything:
 
 1. This file. Then run `git status --short` and `git log --oneline main..HEAD` to see where the branch stands, and preserve existing work.
-2. The newest folder under `docs/milestones/`. Its `refactor-report.md` is the live record. The `phase-*.md` files beside it record each phase as it closed, so later fixes may not be reflected there.
-3. The plan documents: `docs/template-completion-plan.md`, `docs/shadcn-html-adoption-plan.md`, `docs/visual-editor-milestones.md`, and the open criteria in `docs/template-validation-findings.md`.
+2. `docs/README.md`. It classifies every document under `docs/` as an active plan, a closed plan, a user reference, a historical record or evidence.
+3. `docs/architecture.md`: the module layers, entry points, data flow, mirrors, test suites and frozen baselines.
+4. `docs/decisions.md`: owner decisions that are still pending. Do not act on a pending decision as if it were approved.
 
-Plans track work with checkboxes. Resume at the first unchecked item in the first phase whose Definition of Done is incomplete, and tick a box only after verifying its result. There is no separate roadmap or backlog file.
+Folders under `docs/milestones/` are historical records. Read the "Status after closure" note at the top of a record before you rely on it. Plans track work with checkboxes. "Resume at the first unchecked item in the first phase whose Definition of Done is incomplete" applies only to plans that `docs/README.md` marks as active. Tick a box only after verifying its result. There is no separate roadmap or backlog file.
 
-Evidence links in the plan documents point into `out/`, which is ignored by Git. They resolve only in a checkout that still has those local files.
+Links into `out/` are local-only evidence. Git ignores `out/`, so they resolve only in a checkout that still has those files.
 
 ## Search Command
 
@@ -107,11 +108,26 @@ stack/                            # Separate website-design starter with its own
 projects/                         # Checked-in page and site fixtures (Fieldwork data folders)
 scripts/                          # Root validators, relevance evaluation, smoke scripts,
                                   # catalog refresh, release version sync
-docs/                             # Plans, milestone records, journals
+docs/                             # Index, architecture, decisions, plans, template reference,
+                                  # milestone records, journals
 .github/workflows/                # Tests, asset-sync check, data smoke, release, catalog refresh
 ```
 
 To inspect the tracked bundle size by file, run `git ls-tree -r -l HEAD -- cli/assets`.
+
+### Module layers
+
+The modules are the top-level `.py` files in `src/ui-ux-pro-max/scripts/`. A module may import only from its own layer or a lower one.
+
+| Layer | Name | Modules |
+|---|---|---|
+| L1 | search core | `core`, `reasoning_contract`, `validate_data` |
+| L2 | design system | `design_system`, `palette`, `preview`, `search` (the CLI over L1 and L2) |
+| L3 | pages | `render_page`, `palette_preview`, `palette_specimens`, `product_delivery_catalog`, `product_delivery_catalog_runtime`, every `template_*` module |
+| L4 | sites | `render_site`, `local_site_fields`, `site_composition`, `site_layout`, `site_layout_sections`, `site_maintenance`, `site_navigation`, `site_not_found`, `site_presets`, `site_shared_overrides`, `site_theme`, `site_theme_switch`, `site_visual_components` |
+| L5 | local tools | `site_workflow`, `site_edit_workflow`, `site_dashboard`, `site_dashboard_projects`, `site_mcp`, `site_maintenance_preview` |
+
+Two exceptions are allowed, and both must stay function-level (lazy) imports: `design_system -> palette_preview` and `preview -> template_brand`. `src/ui-ux-pro-max/scripts/tests/test_module_layers.py` enforces the table. If you add a module, place it in a layer and update this table and `docs/architecture.md`, which carries the same table and the entry points.
 
 The search engine uses BM25 ranking combined with regex matching. Domain auto-detection is available when `--domain` is omitted.
 
