@@ -25,6 +25,7 @@ owner has not confirmed it).
 | D12 | The 96 Markdown links that point into the ignored `out/` folder: (a) turn them into plain text, (b) publish selected evidence, or (c) leave them. | (a) | Pending. Applied provisionally by the cleanup; not yet confirmed by the owner. |
 | D13 | Send the generic fixes (C02 and C04 to C10) upstream. | Yes, after D2. | Pending |
 | D14 | `docs/visual-editor-milestones.md` is written in Persian. | Keep it, with an English one-line summary in the [docs index](README.md). | Pending |
+| D15 | A Python-only Windows user with neither `tzdata` nor Node on `PATH` gets valid time zones rejected by the localized-value validation, because `template_localized_value._known_zone` falls back to `node`. Change the runtime fallback? | Leave the runtime fallback as it is until the owner decides. See [Running the suites on Windows](architecture.md#running-the-suites-on-windows). | Pending |
 
 ## Notes
 

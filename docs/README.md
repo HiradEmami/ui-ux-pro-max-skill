@@ -23,7 +23,7 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
-| [decisions.md](decisions.md) | Log of owner decisions D1 to D14. All are pending. |
+| [decisions.md](decisions.md) | Log of owner decisions D1 to D15. All are pending. |
 | [template-validation-findings.md](template-validation-findings.md) | Three defects from the 2026-11-28 validation. Three browser-regression criteria are still unchecked (lines 40, 43 and 135). |
 
 ## Closed plans

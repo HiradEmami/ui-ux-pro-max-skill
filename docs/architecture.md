@@ -144,12 +144,12 @@ suite, relevance, both smoke scripts and the asset check in one call. The Tests
 workflow (`.github/workflows/tests.yml`) runs everything above and is the
 reference for the exact invocations, including the environment variables.
 
-Environment notes, recorded at `c4be48c` on Windows: eight tests in
-`test_template_localized_values.py` fail when the `tzdata` package is missing,
-because `ZoneInfo('America/New_York')` raises. A dashboard HTTP case can abort
-with `WinError 10053` in a full run, so rerun that case alone before treating it
-as a regression. `pytest` needs `--basetemp` pointing at a writable folder when
-the default temporary directory is not writable.
+### Running the suites on Windows
+
+- Put Node first on `PATH` for every Python suite. Time-zone validation in `template_localized_value` falls back to the `node` executable when Python has no `tzdata` package, which is the normal case on Windows. Without either, tests in `test_template_localized_values.py` fail. The pipeline baseline also skips its Node cases when Node is not on `PATH`.
+- Pass `--basetemp <a writable folder>` to `pytest` when the default temporary directory is not writable.
+- A dashboard HTTP case can abort with `WinError 10053` in a full run. Rerun that case alone before treating it as a regression.
+- With Node first on `PATH`, the mirrored skill suite at `bce1fb6` gave 684 passed, 1 skipped and 0 failed. The 8 failures seen earlier in `test_template_localized_values.py` came from this environment, not from the code. Whether a Python-only user without `tzdata` or Node should get a different result is decision D15 in [decisions.md](decisions.md).
 
 ## Frozen baselines
 
@@ -177,7 +177,9 @@ on purpose (see Owner Approval in [../CLAUDE.md](../CLAUDE.md)).
 ### Expectations that moved with the upstream merge
 
 The merge `c4be48c` of GitHub `main` (`968fb31`) moved these expectations. All
-of the changes come from upstream. Decision D3 in [decisions.md](decisions.md)
+of the changes come from upstream. Two follow-up fixes followed on the integration
+branch: `e338307` (the icon generator loads `.env` files when it is imported) and
+`bce1fb6` (restores upstream's file mode for `core.py`). Decision D3 in [decisions.md](decisions.md)
 covers the merge.
 
 - `refactor-search-baseline.json`: a new key `search.stacks.pyside6-qss`; the "Available:" list in `search.edge.unknown-stack.error` gained `pyside6-qss`; `search.domains.gsap` gained three `motion.csv` rows; `design.default` and `design.tokenized` gained `lang` and `direction` keys. Their fingerprints equal the old values once those two keys are removed.
