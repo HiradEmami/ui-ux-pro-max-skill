@@ -1,5 +1,7 @@
 # shadcn/ui adoption plan for the HTML template system
 
+> Evidence paths written as `out/...` are local-only. Git ignores `out/`, so they exist only in a checkout that still holds those files. See [the docs index](README.md).
+
 Improve the first render a person or an agent gets from the template system.
 Keep content and assets in `data/`, use `config.json` for presentation choices,
 and let the renderer supply polished defaults. Apply the 22 items in order
@@ -14,30 +16,30 @@ benefit. [shadcn components](https://ui.shadcn.com/docs/components) ·
 
 ## Start here
 
-- [ ] Read the [repository guidance](../CLAUDE.md), run `git status --short`,
+- Read the [repository guidance](../CLAUDE.md), run `git status --short`,
   and preserve existing changes. Start with the first unchecked item in the
   first phase whose Definition of Done is incomplete.
-- [ ] Read the current renderer, fixtures, and evidence before changing a
+- Read the current renderer, fixtures, and evidence before changing a
   feature. Search and filtering, maintenance, and localization have their own
   work in the [template completion plan](template-completion-plan.md). Direct
   editing, annotations, and version activation have coverage in the
   [visual editor milestones](visual-editor-milestones.md). Reuse their contracts
   and tests when an item touches them.
-- [ ] Freeze a baseline data bundle before changing output. Include the
+- Freeze a baseline data bundle before changing output. Include the
   operations Costs page, a weekly report, and checkout. Keep the same JSON and
   local assets for before and after. Also capture the standalone delivery
   catalog and one existing multilingual site. Record the baseline revision,
   fixture paths, locale, viewport, and commands in the first phase's evidence.
-- [ ] Keep existing data and stable page, section, and preset keys valid.
+- Keep existing data and stable page, section, and preset keys valid.
   New choices are optional, with renderer-owned defaults. Use `config.json`
   for presentation and `content.json` for text, records, and media references.
   Reuse the current site/page override and shared-block rules.
-- [ ] Keep the workflow local. Use fixtures and mock endpoints for external
+- Keep the workflow local. Use fixtures and mock endpoints for external
   integrations. A draft can be built and inspected before explicit local
   activation. Preserve the previous version for rollback. Use native browser
   controls where they cover the behavior and load scripts on pages that use
   them. Keep editor assets in the local editor.
-- [ ] Make canonical changes under `src/ui-ux-pro-max/`. Synchronize the
+- Make canonical changes under `src/ui-ux-pro-max/`. Synchronize the
   affected CLI and Claude mirrors using the repo workflow. For copied code,
   dependencies, and assets, verify MIT or Apache-2.0 and preserve applicable
   notices. Review the license of each import and its dependencies separately.
@@ -64,19 +66,19 @@ python -B src/ui-ux-pro-max/scripts/site_dashboard.py --workspace ./out/shadcn-r
 
 ### Verify and hand off each phase
 
-- [ ] Run the focused tests for the changed feature, then the shared checks
+- Run the focused tests for the changed feature, then the shared checks
   below. Exercise the normal CLI and, where relevant, the editor entry point.
-- [ ] Before closing a phase, compare the applicable baseline pages on a
+- Before closing a phase, compare the applicable baseline pages on a
   narrow mobile viewport and on desktop. Cover English LTR, Persian RTL,
   light and dark modes, and keyboard navigation. Check a long label or value,
   the offline output, and essential reading and navigation with scripts off.
-- [ ] Report model-authored output tokens and exported asset size separately.
+- Report model-authored output tokens and exported asset size separately.
   For the first, compare the complete JSON required for the same brief and
   content using the same tokenizer. Existing input must still render with
   zero extra author-written styling or behavior. For the second, compare the
   raw CSS and JavaScript bytes loaded by each baseline page. Record which
   features explain changes in those totals.
-- [ ] Record the revision, item numbers, fixture and output paths, commands
+- Record the revision, item numbers, fixture and output paths, commands
   and results, and browser evidence under **Completion evidence**. Note any
   unresolved failures or decisions with an exact next unchecked item. Mark an
   acceptance or completion box after verifying it. Close the phase before
@@ -187,28 +189,28 @@ emphasizes the plans whose content sets `featured` to `true`.
 - The pre-change working-tree snapshot used HEAD `6ec2bb5`. Its source and
   input hashes, frozen EN/FA site bundles, standalone checkout and delivery
   catalog bundles, and multilingual bundle are in
-  [the local evidence folder](../out/shadcn-review/phase-1/).
+  the local evidence folder (`out/shadcn-review/phase-1/`).
 - Edge passed 24 cases before and 24 after across Costs, Weekly report, and
   checkout at 390 × 844 and 1440 × 900, in light and dark, English LTR and
   Persian RTL. A 320 px probe checked the site palette, an isolated report
   override, long-title wrapping, and tabular numbers on Costs. The Persian
   checkout reused English authored sample copy and localized generated
-  controls and errors. [Browser matrix](../out/shadcn-review/phase-1/after-browser/matrix.json) ·
-  [Theme probe](../out/shadcn-review/phase-1/after-browser/themes.json)
+  controls and errors. Browser matrix (`out/shadcn-review/phase-1/after-browser/matrix.json`) ·
+  Theme probe (`out/shadcn-review/phase-1/after-browser/themes.json`)
 - Standalone and site variant tests passed omitted defaults, valid settings,
   and invalid-setting rejection. At 390 px in light and dark, Edge confirmed
   reduced padding in the compact table, featured treatment for the selected
   pricing plan, visible keyboard focus, and distinct primary, secondary, and
   destructive actions. Storefront photos and prices and the risk register's
   impact and owner data remained visible.
-  [Component evidence](../out/shadcn-review/phase-1/after-browser/variants.json)
+  Component evidence (`out/shadcn-review/phase-1/after-browser/variants.json`)
 - Browser interactions passed invalid-field focus and error association,
   keyboard navigation from the summary, retained input, and local-only
   success across checkout, sign-in, contact inquiry, and booking request.
   Empty, no-match, recovery, and success behavior passed at 320 px in EN/FA.
   With scripts off, the underlying data, navigation, and recovery links
-  remained usable. [Form interactions](../out/shadcn-review/phase-1/after-browser/interactions.json) ·
-  [State evidence](../out/shadcn-review/phase-1/item-07/)
+  remained usable. Form interactions (`out/shadcn-review/phase-1/after-browser/interactions.json`) ·
+  State evidence (`out/shadcn-review/phase-1/item-07/`)
 - All 14 author input files matched byte for byte, so the model-authored
   token delta was zero. The English site pages loaded these raw asset sizes.
 
@@ -220,11 +222,11 @@ emphasizes the plans whose content sets `featured` to `true`.
 
   The CSS increase covers shared roles and component styles. The checkout JS
   increase covers field-error associations and summary navigation.
-  [Measurement details](../out/shadcn-review/phase-1/asset-comparison.json)
+  Measurement details (`out/shadcn-review/phase-1/asset-comparison.json`)
 - The English and Persian mobile comparisons show budget figures grouped for
   scanning, decisions leading the report, and shipping steps leading checkout.
-  [English comparison](../out/shadcn-review/phase-1/en-mobile-comparison.png) ·
-  [Persian comparison](../out/shadcn-review/phase-1/fa-mobile-comparison.png)
+  English comparison (`out/shadcn-review/phase-1/en-mobile-comparison.png`) ·
+  Persian comparison (`out/shadcn-review/phase-1/fa-mobile-comparison.png`)
 - The full Python suite completed 462 tests with 461 passed and 1 skipped.
   It includes the catalog-wide exports and the phase's form, variant,
   theme, and collection-state checks. The asset-sync and Git whitespace
@@ -322,45 +324,45 @@ confirms the time.
   Persian verified counts, independent filters, ascending and descending
   signed numeric sorting, `aria-sort`, keyboard reset to source order, and
   working pagination. With scripting disabled, the original rows remained
-  visible. [Browser evidence](../out/shadcn-review/phase-2/item-08/browser.json)
+  visible. Browser evidence (`out/shadcn-review/phase-2/item-08/browser.json`)
 - **09 passed.** Focused layout and breadcrumb tests checked desktop active
   links, current-page breadcrumbs, and page-level layout overrides. Edge
   opened the opt-in drawer with Enter and touch, moved focus into the links,
   restored focus on Escape, and followed a real page link with scripts off.
-  [Drawer evidence](../out/shadcn-review/phase-2/item-09/browser.json)
+  Drawer evidence (`out/shadcn-review/phase-2/item-09/browser.json`)
 - **10 passed.** Seven overlay tests and four locale tests passed. The
   translated close hook was restored after the locale suite caught it.
   Offline Edge verified English
   desktop light mode and Persian RTL mobile dark mode. Cancel and Escape
   restored the trigger's focus and left a bound timer idle. Valid confirmation
   started it and dispatched one event. Native notices and disclosure fallbacks
-  opened with scripts off. [Overlay evidence](../out/shadcn-review/phase-2/item-10/results.json)
+  opened with scripts off. Overlay evidence (`out/shadcn-review/phase-2/item-10/results.json`)
 - **11 passed.** Six interactive preset tests passed, including script-free
   single-tab rendering. Offline Edge at 320 px verified arrow direction in
   LTR and RTL, Home and End, focus into the active panel, and touch selection.
   With scripts off, all tab panels stayed visible and native disclosures
-  responded to both Enter and touch. [Tabs and disclosure evidence](../out/shadcn-review/phase-2/item-11/disclosures-browser.json)
+  responded to both Enter and touch. Tabs and disclosure evidence (`out/shadcn-review/phase-2/item-11/disclosures-browser.json`)
 - **12 passed.** Eight interactive and seven template preset tests passed.
   Eight offline Edge cases covered standalone and site output, English and
   Persian, desktop and mobile, and scripts on and off. Browser checks covered
   native bounds, keyboard and touch selection, unavailable slots, date links,
   and navigation to the configured mock booking destination.
-  [Date and appointment evidence](../out/shadcn-review/phase-2/item-12/item-12-browser.json)
+  Date and appointment evidence (`out/shadcn-review/phase-2/item-12/item-12-browser.json`)
 - The final offline bundle combined table controls, drawer and breadcrumb,
   overlay actions, tabs and disclosure, and date and time choice on the same
   320 px page in English and Persian. Both cases passed with no horizontal
-  page overflow. [Integrated browser evidence](../out/shadcn-review/phase-2/integrated-final/integrated-browser.json)
+  page overflow. Integrated browser evidence (`out/shadcn-review/phase-2/integrated-final/integrated-browser.json`)
 - The seven frozen Phase 1 bundles were rendered again. All 24 closing Edge
   cases passed across desktop, mobile, English LTR, Persian RTL, light and
   dark. All 14 author input files were byte-identical, yielding zero extra
   model-authored tokens. The tested site pages gained 2,203 shared CSS bytes
   for navigation and breadcrumbs. Their JavaScript and the standalone asset
-  sizes were unchanged. [Browser matrix](../out/shadcn-review/phase-2/after-browser/matrix.json) ·
-  [Asset measurements](../out/shadcn-review/phase-2/asset-comparison.json)
+  sizes were unchanged. Browser matrix (`out/shadcn-review/phase-2/after-browser/matrix.json`) ·
+  Asset measurements (`out/shadcn-review/phase-2/asset-comparison.json`)
 - The final Python suite ran 468 tests with 467 passed and 1 skipped. The
   repository asset-sync and whitespace checks passed, and both distribution
   mirrors include the final Phase 2 changes.
-  [Full regression log](../out/shadcn-review/phase-2/full-suite.txt)
+  Full regression log (`out/shadcn-review/phase-2/full-suite.txt`)
 
 The next unchecked implementation item is **13. Dashboard and costs blocks**.
 
@@ -511,14 +513,14 @@ with each local image in the content.
   and the cost-table action on English desktop and Persian RTL mobile.
   Typed currency stayed readable with scripts off, including zero and negative
   values, and missing data had its own visible label.
-  [Dashboard and costs evidence](../out/shadcn-review/phase-3/item-13/browser.json)
+  Dashboard and costs evidence (`out/shadcn-review/phase-3/item-13/browser.json`)
 - **14 passed.** Seven catalog tests and eight offline Edge cases passed.
   The weekly report presents the decision, then its evidence, then metrics.
   Adding and removing chapters updated navigation and preserved the cover.
   Keyboard focus and artifact navigation passed on English and Persian,
   desktop and mobile, with scripts on and off. The promoted evidence table
   scrolls within its region at 390 px.
-  [Report and catalog evidence](../out/shadcn-review/phase-3/item-14/item-14-browser.json)
+  Report and catalog evidence (`out/shadcn-review/phase-3/item-14/item-14-browser.json`)
 - **15 passed.** Six commerce-link and five shop-media tests passed. Offline
   Edge followed storefront → product → checkout at 320 px in English and
   390 px in Persian RTL. The raster and price led the storefront. Product
@@ -526,13 +528,13 @@ with each local image in the content.
   $14 subtotal, $5 shipping, and $19 total. Invalid email kept the other
   entries and the local validation preview succeeded. Script-free links,
   imagery, and totals remained available.
-  [Storefront and checkout evidence](../out/shadcn-review/phase-3/item-15/browser.json)
+  Storefront and checkout evidence (`out/shadcn-review/phase-3/item-15/browser.json`)
 - **16 passed.** The two targeted library tests and six commerce-link tests
   passed. Offline Edge followed sign-in → recovery → help and pricing →
   contact → support ticket → return FAQ at 320 px in English and 390 px in
   Persian RTL. In-page actions, FAQ disclosures, and contact links also
   worked in the script-free English run.
-  [Account and support evidence](../out/shadcn-review/phase-3/item-16/browser.json)
+  Account and support evidence (`out/shadcn-review/phase-3/item-16/browser.json`)
 - **17 passed.** Four chart and seven component-starter tests passed. Eight
   offline Edge cases verified standalone and site charts in English and
   Persian RTL at 320 and 1100 px, with scripts on and off. Line and bar
@@ -540,19 +542,19 @@ with each local image in the content.
   values. The chart uses the existing locale formatter where enabled.
   A final 320 px pass verified one-line scale labels and visible plot marks
   against the dark surface.
-  [Chart evidence](../out/shadcn-review/phase-3/item-17/item-17-browser.json)
+  Chart evidence (`out/shadcn-review/phase-3/item-17/item-17-browser.json`)
 - **18 passed.** Three handoff and seven visual component tests passed. Eight
   offline Edge cases confirmed that the English and Persian weekly reports
   and agent handoffs showed the same owner, status, dependency, decision, and
   verification result. Keyboard navigation opened the same artifact page from
   both views, with scripts on or off.
-  [Handoff evidence](../out/shadcn-review/phase-3/item-18/item-18-browser.json)
+  Handoff evidence (`out/shadcn-review/phase-3/item-18/item-18-browser.json`)
 - **19 passed.** Twenty focused presentation, preset, and media tests passed.
   Offline Edge checked inherited square crops, page and standalone overrides,
   and long captions and alt text at 320 and 390 px. Arrow keys, Home, End,
   and Enter moved slides in LTR and RTL, while a 30-second clock advance left
   the initial slide in place. All three images were visible with scripts off.
-  [Media evidence](../out/shadcn-review/phase-3/item-19/browser.json)
+  Media evidence (`out/shadcn-review/phase-3/item-19/browser.json`)
 - The seven frozen Phase 2 bundles rendered again. All 24 closing Edge cases
   passed across English LTR, Persian RTL, 390 and 1440 px, and light and dark.
   Visual review confirmed that Costs leads with budget figures, the weekly
@@ -561,12 +563,12 @@ with each local image in the content.
   delta was zero. Measured JavaScript sizes stayed the same. The Costs,
   Weekly report, and Checkout site pages gained 3,821, 4,080, and 4,125 raw
   CSS bytes respectively in both languages.
-  [Browser matrix](../out/shadcn-review/phase-3/after-browser/matrix.json) ·
-  [Asset measurements](../out/shadcn-review/phase-3/asset-comparison.json)
+  Browser matrix (`out/shadcn-review/phase-3/after-browser/matrix.json`) ·
+  Asset measurements (`out/shadcn-review/phase-3/asset-comparison.json`)
 - The full suite covered the 201-template catalog and ran 483 tests with
   482 passed and 1 skipped. Asset sync and whitespace checks passed, and the
   final Phase 3 source and tests are in both distribution mirrors.
-  [Full regression log](../out/shadcn-review/phase-3/full-suite.txt)
+  Full regression log (`out/shadcn-review/phase-3/full-suite.txt`)
 
 ### Validation handoff recheck
 
@@ -579,8 +581,8 @@ The rendered French price `1 234,50 €`, raw `1234.50 EUR`, and both Unicode
 forms of `Café` now match the product in offline Edge. Title-only search still
 excludes both price forms. Category filters, reset, table column scope, and
 the script-free raw price also passed.
-[Before](../out/template-validation-fixes/finding-1/before/browser.json) ·
-[After](../out/template-validation-fixes/finding-1/after/browser.json)
+Before (`out/template-validation-fixes/finding-1/before/browser.json`) ·
+After (`out/template-validation-fixes/finding-1/after/browser.json`)
 
 #### Mounted URLs after maintenance
 
@@ -596,13 +598,13 @@ returned 200. The root and mounted regression checks both passed.
 In `en-GB` and `fr-FR`, `1e-21` and `-1e-21` now display as `1E-21` and
 `-1E-21`. True zero stays zero. Ordinary localized separators, JPY and KWD
 precision, raw values, and script-free fallbacks passed the same checks.
-[Before](../out/template-validation-findings/finding-03/before-browser.json) ·
-[After](../out/template-validation-findings/finding-03/after-browser.json)
+Before (`out/template-validation-findings/finding-03/before-browser.json`) ·
+After (`out/template-validation-findings/finding-03/after-browser.json`)
 
 All 43 affected regression tests passed together on the final checkout,
 including the catalog export suite. Both distribution mirrors and whitespace
 checks passed after the fixes.
-[Follow-up regression log](../out/template-validation-fixes/final-regressions.txt)
+Follow-up regression log (`out/template-validation-fixes/final-regressions.txt`)
 
 ## Phase 4 — Richer controls where they save time
 
@@ -656,7 +658,7 @@ and [visual editor tests](../src/ui-ux-pro-max/scripts/tests/test_site_visual_ed
 **Completion evidence** — 2026-11-28
 
 Phase 4 started from base revision `6ec2bb5` and the existing Phase 3 working
-tree. The [frozen inputs](../out/shadcn-review/phase-4/inputs/) were captured
+tree. The frozen inputs (`out/shadcn-review/phase-4/inputs/`) were captured
 before item 20. The `verify.cjs` files beside the item-level browser receipts
 run against the actual loopback dashboard, one workspace per verification.
 
@@ -666,8 +668,8 @@ run against the actual loopback dashboard, one workspace per verification.
   showed a temporary notice, and rollback restored the previous version and exact
   page HTML. The dashboard edit also showed progress and blocked a repeat submit.
   Both scripts passed syntax checking, and all three focused editor tests passed.
-  [Browser evidence](../out/shadcn-review/phase-4/item-20/browser.json) ·
-  [Focused tests](../out/shadcn-review/phase-4/item-20/focused-tests.txt)
+  Browser evidence (`out/shadcn-review/phase-4/item-20/browser.json`) ·
+  Focused tests (`out/shadcn-review/phase-4/item-20/focused-tests.txt`)
 - **21 passed.** Offline Edge verified the launcher, Ctrl+K, arrow and Enter
   selection, empty results, Escape and focus return, and ordinary text-field
   shortcuts. The picker selected the landing template and operations site
@@ -676,9 +678,9 @@ run against the actual loopback dashboard, one workspace per verification.
   and focused the input for an image preset that needs content. The active
   version stayed unchanged and both outputs excluded picker assets. All eight
   dashboard HTTP tests and three focused editor tests passed.
-  [Browser evidence](../out/shadcn-review/phase-4/item-21/results.json) ·
-  [English picker](../out/shadcn-review/phase-4/item-21/en-commands.png) ·
-  [Persian picker](../out/shadcn-review/phase-4/item-21/fa-commands.png)
+  Browser evidence (`out/shadcn-review/phase-4/item-21/results.json`) ·
+  English picker (`out/shadcn-review/phase-4/item-21/en-commands.png`) ·
+  Persian picker (`out/shadcn-review/phase-4/item-21/fa-commands.png`)
 - **22 passed.** Offline Edge verified pointer dragging and Arrow, Home, and
   End controls in English LTR and Persian RTL. At 1440 px the inspector
   reached both limits, 256 and 640 px. At 1000 px its limit protected 448 px
@@ -687,7 +689,7 @@ run against the actual loopback dashboard, one workspace per verification.
   without a frame reload. The chosen width survived reload. The saved section
   width and active revision were unchanged, and exported HTML was byte-identical.
   The editor script passed syntax checking and all three focused tests passed.
-  [Browser evidence](../out/shadcn-review/phase-4/item-22/browser.json)
+  Browser evidence (`out/shadcn-review/phase-4/item-22/browser.json`)
 
 ### Final checks across all four phases
 
@@ -701,26 +703,26 @@ run against the actual loopback dashboard, one workspace per verification.
   checkout retained visible keyboard focus, localized validation, and form
   values after an error. Costs, the weekly report, and checkout remained
   readable with JavaScript disabled in both languages.
-  [Browser matrix](../out/shadcn-review/phase-4/after-browser/matrix.json) ·
-  [Interaction checks](../out/shadcn-review/phase-4/after-browser/interactions.json)
+  Browser matrix (`out/shadcn-review/phase-4/after-browser/matrix.json`) ·
+  Interaction checks (`out/shadcn-review/phase-4/after-browser/interactions.json`)
 - The complete catalog rendered 201 template pages and its index. No editor
   CSS, scripts, controls, or private runtime markers appeared in the catalog
   or frozen exports. The 14 author inputs matched byte for byte, so the
   model-authored token delta was zero. CSS and JavaScript size changes were
   both zero across the 11 measured pages.
-  [Export isolation](../out/shadcn-review/phase-4/export-isolation.json) ·
-  [Asset measurements](../out/shadcn-review/phase-4/asset-comparison.json)
+  Export isolation (`out/shadcn-review/phase-4/export-isolation.json`) ·
+  Asset measurements (`out/shadcn-review/phase-4/asset-comparison.json`)
 - A separate final recheck passed all three validation findings. Offline Edge
   confirmed localized price and Unicode search and preserved tiny nonzero
   metrics in English and French. Six loopback tests confirmed the mounted URL
   redirects, stylesheet loading, and maintenance responses.
-  [Search](../out/shadcn-review/phase-4/final-validation-findings/search/after/browser.json) ·
-  [Metrics](../out/shadcn-review/phase-4/final-validation-findings/numbers/after-browser.json) ·
-  [Maintenance](../out/shadcn-review/phase-4/final-validation-findings/maintenance.txt)
+  Search (`out/shadcn-review/phase-4/final-validation-findings/search/after/browser.json`) ·
+  Metrics (`out/shadcn-review/phase-4/final-validation-findings/numbers/after-browser.json`) ·
+  Maintenance (`out/shadcn-review/phase-4/final-validation-findings/maintenance.txt`)
 - The full regression suite ran 486 tests. It passed 485 with no failures.
   The brand-profile symbolic-link test was skipped because the Windows test
   process lacked symbolic-link privileges. JavaScript syntax, both
   distribution mirrors, and whitespace checks passed. All 22 implementation
   items and their acceptance and completion checks are recorded above.
-  [Full regression log](../out/shadcn-review/phase-4/full-suite.txt) ·
-  [Asset sync log](../out/shadcn-review/phase-4/asset-sync.txt)
+  Full regression log (`out/shadcn-review/phase-4/full-suite.txt`) ·
+  Asset sync log (`out/shadcn-review/phase-4/asset-sync.txt`)

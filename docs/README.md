@@ -49,7 +49,7 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
-| [template-catalog-redesign.md](template-catalog-redesign.md) | The redesign of all 201 template keys and its review coverage. Links into `out/`. |
+| [template-catalog-redesign.md](template-catalog-redesign.md) | The redesign of all 201 template keys and its review coverage. Its evidence paths into `out/` are plain text. |
 | [milestones/m943717d3/refactor-report.md](milestones/m943717d3/refactor-report.md) | The live record of refactor milestone m943717d3 (closed 2026-11-29). Starts with a "Status after closure" note. |
 | [milestones/m943717d3/phase-0.md](milestones/m943717d3/phase-0.md) to [phase-4.md](milestones/m943717d3/phase-4.md) | One record per phase, written as each phase closed. Later commits may have changed a statement. `phase-2.md` and `phase-4.md` carry a "Status after closure" note. |
 | [journals/](journals/) | Four session journals from August 2026 on the search data overhaul. |

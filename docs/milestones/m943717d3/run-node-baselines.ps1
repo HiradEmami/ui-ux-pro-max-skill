@@ -1,3 +1,7 @@
+# HISTORICAL: this script belongs to milestone m943717d3 and is kept as a record.
+# It needs the prepared .temp/m943717d3/artifacts/node-clients folder, which no
+# longer exists, so it cannot run as it stands. docs/architecture.md has the
+# current invocations for the Node baselines.
 param(
   [Parameter(Mandatory)][string]$Run,
   [string]$Browser = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
