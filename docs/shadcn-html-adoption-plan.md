@@ -1,5 +1,15 @@
 # shadcn/ui adoption plan for the HTML template system
 
+## Status after closure
+
+*Note added 2026-11-30. The original text below is unchanged.*
+
+- This plan is closed and is now a historical record. What is still planned lives in [roadmap.md](roadmap.md).
+- The plan reports that all three findings of [template-validation-findings.md](template-validation-findings.md)
+  were fixed and checked in a browser. The fixes are in the code and have unit or DOM-harness tests, but the
+  three automated browser regressions that file asks for do not exist yet. They are tracked in section 3 of
+  [roadmap.md](roadmap.md).
+
 > Evidence paths written as `out/...` are local-only. Git ignores `out/`, so they exist only in a checkout that still holds those files. See [the docs index](README.md).
 
 Improve the first render a person or an agent gets from the template system.

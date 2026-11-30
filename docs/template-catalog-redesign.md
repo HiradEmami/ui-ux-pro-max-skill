@@ -1,5 +1,12 @@
 # Template catalog redesign
 
+## Status after closure
+
+*Note added 2026-11-30. The original text below is unchanged.*
+
+- "Six bundled sample photographs" below describes the set at the time of this record. The catalog now
+  ships 12 JPEGs (row S5 in [evidence.md](evidence.md)).
+
 > Evidence paths written as `out/...` are local-only. Git ignores `out/`, so they exist only in a checkout that still holds those files. See [the docs index](README.md).
 
 The redesign covers all 201 existing template keys. The standard page and site

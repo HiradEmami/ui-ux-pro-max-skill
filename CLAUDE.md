@@ -13,11 +13,12 @@ It also ships an offline HTML template system: page and site renderers, a local 
 Read in this order before changing anything:
 
 1. This file. Then run `git status --short` and `git log --oneline origin/main..HEAD` to see where the branch stands, and preserve existing work.
-2. `docs/README.md`. It classifies every document under `docs/` as an active plan, a closed plan, a user reference, a historical record or evidence.
+2. `docs/README.md`. It classifies every document under `docs/` as a plan, a user reference, a historical record or evidence.
+   `docs/roadmap.md` is the one place that says what is planned, with the status of every item. `docs/evidence.md` traces every number the project states to its measurement.
 3. `docs/architecture.md`: the module layers, entry points, data flow, mirrors, test suites and frozen baselines.
 4. `docs/decisions.md`: owner decisions that are still pending. Do not act on a pending decision as if it were approved.
 
-Folders under `docs/milestones/` are historical records. Read the "Status after closure" note at the top of a record before you rely on it. Plans track work with checkboxes. "Resume at the first unchecked item in the first phase whose Definition of Done is incomplete" applies only to plans that `docs/README.md` marks as active. Tick a box only after verifying its result. There is no separate roadmap or backlog file.
+Folders under `docs/milestones/` are historical records. Read the "Status after closure" note at the top of a record before you rely on it. Older plan documents are historical records now; their open items moved to `docs/roadmap.md`. Change an item's status there only after verifying the result, and name the evidence.
 
 Links into `out/` are local-only evidence. Git ignores `out/`, so they resolve only in a checkout that still has those files.
 

@@ -1,12 +1,11 @@
 # Documentation index
 
 This index lists every file under `docs/` and says what kind of document it is.
-Read it before you open a plan, so you know whether the plan still asks for work.
+Read it first. For what is planned and its status, go to [roadmap.md](roadmap.md); the older plans below are historical records.
 
 | Class | Meaning |
 | --- | --- |
-| Active plan | Has open work. "Resume at the first unchecked item" applies only to these. |
-| Closed plan | Every work item is ticked, or the plan has no checkboxes. Do not resume it. |
+| Plan | Says what is planned or waits for a decision. [roadmap.md](roadmap.md) holds every planned item with its status; [decisions.md](decisions.md) holds the owner decisions. |
 | User reference | Describes how to use or maintain the project as it is now. |
 | Historical record | Records what was done and decided at a point in time. Do not rewrite it. Dated notes are added at the top when later work changes a statement in it. |
 | Evidence | Logs, ledgers and scripts that back a record. |
@@ -19,20 +18,12 @@ documents under `docs/` they are written as plain code paths, not links. The fil
 inside `docs/milestones/` still carry their original links. Treat an `out/`
 reference as a pointer to evidence that you may not have.
 
-## Active plans
+## Plans
 
 | File | Notes |
 | --- | --- |
-| [decisions.md](decisions.md) | Log of owner decisions D1 to D15. All are pending. |
-| [template-validation-findings.md](template-validation-findings.md) | Three defects from the 2026-11-28 validation. Three browser-regression criteria are still unchecked (lines 40, 43 and 135). |
-
-## Closed plans
-
-| File | Notes |
-| --- | --- |
-| [template-completion-plan.md](template-completion-plan.md) | Search and filtering, maintenance page, localization. All 41 boxes are ticked. Boxes were ticked by the original agent on local `out/` evidence and were not re-verified by the cleanup. |
-| [shadcn-html-adoption-plan.md](shadcn-html-adoption-plan.md) | Four phases of shadcn-inspired defaults for the HTML templates. Every work item is ticked. Boxes were ticked by the original agent on local `out/` evidence and were not re-verified by the cleanup. The "Start here" and "Verify and hand off" rules are plain bullets because they are standing rules, not work. |
-| [visual-editor-milestones.md](visual-editor-milestones.md) | Three visual editor milestones with acceptance criteria. It has no checkboxes. The text is in Persian. In English: three milestones for the visual editor beside the local preview (edit the selected element's content, set component width, add or reorder or remove sections), each with acceptance criteria, all using the same draft, local activation and rollback path. |
+| [roadmap.md](roadmap.md) | Status of every planned item: done with evidence, in progress, planned or dropped. Also the ideas explored and still open, and where older plans disagree with the code. |
+| [decisions.md](decisions.md) | Log of owner decisions D1 to D15 and their status. |
 
 ## User reference
 
@@ -50,9 +41,13 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
-| [template-catalog-redesign.md](template-catalog-redesign.md) | The redesign of all 201 template keys and its review coverage. Its evidence paths into `out/` are plain text. |
+| [template-completion-plan.md](template-completion-plan.md) | Former plan: search and filtering, maintenance page, localization. All 41 boxes are ticked, on local `out/` evidence that was not re-verified item by item. Status in [roadmap.md](roadmap.md), section 7. |
+| [shadcn-html-adoption-plan.md](shadcn-html-adoption-plan.md) | Former plan: four phases of shadcn-inspired defaults for the HTML templates. Every work item is ticked, on the same kind of evidence. Starts with a "Status after closure" note. |
+| [visual-editor-milestones.md](visual-editor-milestones.md) | Former plan, in Persian: three visual editor milestones (edit the selected element's content, set component width, add or reorder or remove sections), all using the same draft, local activation and rollback path. Status in English in [roadmap.md](roadmap.md), section 4. |
+| [template-validation-findings.md](template-validation-findings.md) | Three defects found on 2026-11-28, their causes and acceptance criteria. The defects are fixed; its three open browser-regression criteria are tracked in [roadmap.md](roadmap.md), section 3. |
+| [template-catalog-redesign.md](template-catalog-redesign.md) | The redesign of all 201 template keys and its review coverage. Its evidence paths into `out/` are plain text. Starts with a "Status after closure" note. |
 | [milestones/m943717d3/refactor-report.md](milestones/m943717d3/refactor-report.md) | The main record of refactor milestone m943717d3 (closed 2026-11-29). Starts with a "Status after closure" note. |
-| [milestones/m943717d3/phase-0.md](milestones/m943717d3/phase-0.md) to [phase-4.md](milestones/m943717d3/phase-4.md) | One record per phase, written as each phase closed. Later commits may have changed a statement. `phase-2.md` and `phase-4.md` carry a "Status after closure" note. |
+| [milestones/m943717d3/phase-0.md](milestones/m943717d3/phase-0.md) to [phase-4.md](milestones/m943717d3/phase-4.md) | One record per phase, written as each phase closed. Later commits may have changed a statement. `phase-1.md`, `phase-2.md` and `phase-4.md` carry a "Status after closure" note. |
 | [journals/](journals/) | Four session journals from August 2026 on the search data overhaul. |
 
 ## Evidence

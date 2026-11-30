@@ -1,8 +1,8 @@
 # Owner decisions
 
 This log holds the decisions that only the owner can make. Each row has the
-question, the recommendation of the platform cleanup, and a status. No decision
-here is approved. A decision becomes approved only when the owner records it in
+question, the recommendation of the platform cleanup, and a status. Only D9 (in
+part) and D11 are decided. A decision becomes approved only when the owner records it in
 this file with a date.
 
 Status values: **Pending** (nobody has decided), **Pending, applied provisionally**
@@ -19,9 +19,9 @@ owner has not confirmed it).
 | D6 | Describe the template and site system in the installed skill document. This changes the generated files for all 26 platforms. | Yes, with a short section. | Pending |
 | D7 | Keep shipping the template system in every install (+131 runtime files, about 3.6 MB). | Keep for now. | Pending |
 | D8 | Move `src/ui-ux-pro-max/scripts/` into subpackages and rename the history-named modules. | Defer to a follow-up. | Pending |
-| D9 | Verify the Node side: run `npm ci` in a worktree, and push a draft branch so the Tests workflow runs. | Both. | Pending |
+| D9 | Verify the Node side: run `npm ci` in a worktree, and push a draft branch so the Tests workflow runs. | Both. | Partly decided 2026-11-30: the owner approved `npm ci` in `cli/` and `gallery/` with Node 24 and installed Edge for the local Node gates, which now pass (row N1 in [evidence.md](evidence.md)). The push for a hosted run is still pending. |
 | D10 | Fix the documentation drift inherited from upstream (the `.factory/` mentions, the `CHANGELOG.md` claim, the `colors.csv` columns in `CONTRIBUTING.md`, the platform and stack counts in the manifests, and `.claude/skills/ui-ux-pro-max/SKILL.md` saying 23 stacks while its "Available stacks" list omits `pyside6-qss`, inherited from upstream) in the fork or upstream. | Send upstream pull requests. | Pending |
-| D11 | Pause the Codex process during the cleanup. | Yes. | Pending |
+| D11 | Pause the Codex process during the cleanup. | Yes. | Decided 2026-11-30: the owner paused Codex for the wrap-up. |
 | D12 | The 96 Markdown links that point into the ignored `out/` folder: (a) turn them into plain text, (b) publish selected evidence, or (c) leave them. | (a) | Pending. Applied provisionally by the cleanup; not yet confirmed by the owner. |
 | D13 | Send the generic fixes (C02 and C04 to C10) upstream. | Yes, after D2. | Pending |
 | D14 | `docs/visual-editor-milestones.md` is written in Persian. | Keep it, with an English one-line summary in the [docs index](README.md). | Pending |
