@@ -41,6 +41,8 @@ def load_env():
                         if key not in os.environ:
                             os.environ[key] = value.strip('"\'')
 
+load_env()
+
 def _connect_provider(*, show_key_hint=False):
     try:
         from google import genai
