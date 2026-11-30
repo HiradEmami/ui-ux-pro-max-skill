@@ -40,6 +40,7 @@ reference as a pointer to evidence that you may not have.
 | --- | --- |
 | [templates/](templates/README.md) | Reference for the HTML page and site renderers and their local tools, moved out of the root `README.md`: [pages](templates/pages.md), [sites](templates/sites.md), [local tools](templates/local-tools.md), [localization and branding](templates/localization-and-branding.md), [palettes](templates/palettes.md). |
 | [architecture.md](architecture.md) | Module layers, entry points, data flow, mirrors, test suites and frozen baselines. |
+| [provenance.md](provenance.md) | Licence and provenance findings for the template system and its demo images. Pending owner confirmation (D4). |
 | [INSTALL.md](INSTALL.md) | Installing the skill for AutoClaw. |
 | [ime-composition.md](ime-composition.md) | IME-safe Enter shortcuts. A test in `src/ui-ux-pro-max/scripts/tests/test_ime_composition.py` reads it. |
 | [template-motions.md](template-motions.md) | Motion presets for template pages and sites. |
