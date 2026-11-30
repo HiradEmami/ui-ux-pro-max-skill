@@ -295,7 +295,7 @@
       "exit": 0,
       "outputs": {},
       "stderr": "",
-      "stdout": "CSV validation passed: 35 runtime CSV files checked.\n"
+      "stdout": "CSV validation passed: 36 runtime CSV files checked.\n"
     },
     "csv-invalid-shape": {
       "exit": 1,
@@ -441,7 +441,7 @@
     "relevance-invalid-fixture": {
       "exit": 1,
       "outputs": {},
-      "stderr": "Invalid relevance fixture:\n- schemaVersion must be 1\n- fixture must contain 60-100 cases\n- hard-negative domain applicability must cover every registered domain\n- hard-negative stack applicability must cover every registered stack\n- positive coverage missing domains: chart, color, google-fonts, gsap, icons, landing, product, react, style, typography, ux, web\n- positive coverage missing stacks: angular, astro, avalonia, flutter, html-tailwind, javafx, jetpack-compose, laravel, nextjs, nuxt-ui, nuxtjs, react, react-native, shadcn, svelte, swiftui, threejs, uno, uwp, vue, winui, wpf\n",
+      "stderr": "Invalid relevance fixture:\n- schemaVersion must be 1\n- fixture must contain 60-100 cases\n- hard-negative domain applicability must cover every registered domain\n- hard-negative stack applicability must cover every registered stack\n- positive coverage missing domains: chart, color, google-fonts, gsap, icons, landing, product, react, style, typography, ux, web\n- positive coverage missing stacks: angular, astro, avalonia, flutter, html-tailwind, javafx, jetpack-compose, laravel, nextjs, nuxt-ui, nuxtjs, pyside6-qss, react, react-native, shadcn, svelte, swiftui, threejs, uno, uwp, vue, winui, wpf\n",
       "stdout": ""
     },
     "relevance-single-held-out": {
@@ -454,7 +454,7 @@
       "exit": 0,
       "outputs": {},
       "stderr": "",
-      "stdout": "OK: validated 12 domain files, 22 stack files, and ui-reasoning.csv\n"
+      "stdout": "OK: validated 12 domain files, 23 stack files, and ui-reasoning.csv\n"
     },
     "shadcn-pinned-command": {
       "exit": 0,
@@ -506,7 +506,7 @@
     "smoke-stacks-registry-guard": {
       "exit": 2,
       "outputs": {},
-      "stderr": "FAIL: STACK_CONFIG has 22 stacks, expected 999\n      Set EXPECTED_STACK_COUNT to override after an intentional change.\n",
+      "stderr": "FAIL: STACK_CONFIG has 23 stacks, expected 999\n      Set EXPECTED_STACK_COUNT to override after an intentional change.\n",
       "stdout": ""
     },
     "summary-check": {

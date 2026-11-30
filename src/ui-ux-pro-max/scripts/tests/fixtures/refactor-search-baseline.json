@@ -94,16 +94,16 @@
   },
   "design": {
     "default": {
-      "characters": 6904,
-      "sha256": "01179206a2d6aab2f6d8cd6924521befc7a4235ff61811d16b81ae37466adf8b"
+      "characters": 6938,
+      "sha256": "e43b40ea4e432695b0aeec93d1d3d401ead220eb0f28796cad3abde8ffe1948d"
     },
     "invalid-options": {
       "message": "Locked colors require palette generation",
       "type": "ValueError"
     },
     "tokenized": {
-      "characters": 12534,
-      "sha256": "e979d2f1e097737289c84d640a2b348e8e892d0837072b627085d0db44910adb"
+      "characters": 12568,
+      "sha256": "1891d5848cdc299ec3748320c056bfd9ce0130f9b7a3fb661ab7e7dfc48c58b6"
     }
   },
   "search": {
@@ -121,8 +121,8 @@
         "sha256": "493efcf4b77e45104b83a97ecdad96cf8100ef00c3cb49a5aa7a7ade09d8ce64"
       },
       "gsap": {
-        "characters": 2276,
-        "sha256": "de901458350eb04ba94c98417b9fcd92e1a10d9f353f290b68a7df9f4a396281"
+        "characters": 2277,
+        "sha256": "b69f709ec35d8530214708d30abdf2848839b660cf26c60c6aee4fc14008572d"
       },
       "icons": {
         "characters": 2266,
@@ -275,7 +275,7 @@
         ]
       },
       "unknown-stack": {
-        "error": "Unknown stack: not-a-stack. Available: react, nextjs, vue, svelte, astro, swiftui, react-native, flutter, nuxtjs, nuxt-ui, html-tailwind, shadcn, jetpack-compose, threejs, angular, laravel, javafx, wpf, winui, avalonia, uno, uwp"
+        "error": "Unknown stack: not-a-stack. Available: react, nextjs, vue, svelte, astro, swiftui, react-native, flutter, nuxtjs, nuxt-ui, html-tailwind, shadcn, jetpack-compose, threejs, angular, laravel, javafx, wpf, winui, avalonia, uno, uwp, pyside6-qss"
       },
       "unsupported-library": {
         "count": 0,
@@ -342,6 +342,10 @@
       "nuxtjs": {
         "characters": 1451,
         "sha256": "a2a9d581bc7ea6fcef36d0446c6ea7f69490219eb822cc16b5fc9c5e97efe008"
+      },
+      "pyside6-qss": {
+        "characters": 1928,
+        "sha256": "2c048b28d543ca30d8273f08e99dd83eccf38e44e91368641d85b2d98a6a4e40"
       },
       "react": {
         "characters": 1507,

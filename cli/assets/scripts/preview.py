@@ -19,6 +19,7 @@ from design_system import (
     _contrast_ratio,
     _palette_is_dark,
     _write_persisted_file,
+    resolve_preview_locale,
     safe_slug,
 )
 
@@ -106,11 +107,11 @@ def _role_contrast(colors: dict, key: str):
     return _contrast_ratio(colors.get(key, ""), colors.get(pair_key, ""))
 
 
-def _is_rtl_preview(design_system: dict) -> bool:
-    return bool(
-        design_system.get("direction") == "rtl"
-        or design_system.get("lang") == "ar"
-        or re.search(r"[\u0600-\u06FF]", str(design_system.get("project_name") or ""))
+def _preview_locale(design_system: dict) -> tuple:
+    return resolve_preview_locale(
+        str(design_system.get("project_name") or ""),
+        lang=design_system.get("lang"),
+        direction=design_system.get("direction"),
     )
 
 
@@ -175,10 +176,11 @@ def specimen_color_css(design_system: dict) -> str:
 
 def specimen_base_css(design_system: dict, *, include_colors: bool = True) -> str:
     """Build the shared CSS for a preview or a standalone specimen."""
-    is_arabic = _is_rtl_preview(design_system)
-    eyebrow_spacing = "0" if is_arabic else "0.08em"
-    eyebrow_transform = "none" if is_arabic else "uppercase"
-    badge_spacing = "0" if is_arabic else "0.04em"
+    _, direction = _preview_locale(design_system)
+    is_rtl = direction == "rtl"
+    eyebrow_spacing = "0" if is_rtl else "0.08em"
+    eyebrow_transform = "none" if is_rtl else "uppercase"
+    badge_spacing = "0" if is_rtl else "0.04em"
     typography = design_system.get("typography") or {}
     heading_font = typography.get("heading") or "sans-serif"
     body_font = typography.get("body") or "sans-serif"
@@ -411,9 +413,10 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
 
     project = design_system.get("project_name") or "Design system"
     document_title = project if specimen_title_only else f"{project} design system preview"
-    is_arabic = _is_rtl_preview(design_system)
-    html_lang = "ar" if is_arabic else "en"
-    html_dir = ' dir="rtl"' if is_arabic else ""
+    html_lang, direction = _preview_locale(design_system)
+    html_lang = _attr(html_lang)
+    is_rtl = direction == "rtl"
+    html_dir = ' dir="rtl"' if is_rtl else ""
     specimen_base = ""
     if specimen_language is not None:
         # A local fragment must resolve inside the sandboxed srcdoc.

@@ -56,6 +56,7 @@ STACK_QUERIES = {
     "winui": "Windows App SDK WinUI styling Mica",
     "uno": "Uno Platform responsive layout",
     "uwp": "UWP adaptive layout",
+    "pyside6-qss": "PySide6 qfluentwidgets QSS theme",
 }
 
 

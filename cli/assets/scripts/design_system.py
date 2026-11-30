@@ -22,6 +22,7 @@ import re
 import sys
 import io
 import tempfile
+import unicodedata
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -38,6 +39,30 @@ if sys.stderr.encoding and sys.stderr.encoding.lower() != 'utf-8':
 
 # ============ CONFIGURATION ============
 REASONING_FILE = "ui-reasoning.csv"
+
+_RTL_LANGUAGES = {"ar", "fa", "he", "ps", "ur", "yi"}
+
+
+def resolve_preview_locale(text: str, lang: str = None, direction: str = None) -> tuple:
+    """Resolve preview language and direction; only letters count for inference."""
+    if lang:
+        default_direction = "rtl" if lang.split("-")[0].lower() in _RTL_LANGUAGES else "ltr"
+        return lang, direction or default_direction
+
+    for character in text:
+        if not character.isalpha() or unicodedata.bidirectional(character) not in {"R", "AL"}:
+            continue
+        name = unicodedata.name(character, "")
+        if name.startswith("ARABIC "):
+            inferred_lang = "ar"
+        elif name.startswith("HEBREW "):
+            inferred_lang = "he"
+        else:
+            inferred_lang = "und"
+        return inferred_lang, direction or "rtl"
+
+    return "en", direction or "ltr"
+
 
 SEARCH_CONFIG = {
     "product": {"max_results": 1},
@@ -116,7 +141,7 @@ _DARK_PRIMARY_MARKERS = (
 # Query phrases that are an explicit request for a dark theme.
 _DARK_QUERY_MARKERS = (
     "dark mode", "dark theme", "dark ui", "dark-mode", "darkmode",
-    "night mode", "midnight", "oled",
+    "night mode", "midnight", "oled", "amoled",
 )
 
 # Anti-pattern clauses that contradict a resolved dark mode.
@@ -182,7 +207,9 @@ def _style_is_dark_primary(style: dict) -> bool:
 def _query_wants_dark(query: str) -> bool:
     """True when the query explicitly asks for a dark theme."""
     lowered = (query or "").lower()
-    return any(marker in lowered for marker in _DARK_QUERY_MARKERS)
+    # Anchor at a word start so "homeschooled" or "water-cooled" is not "oled".
+    return any(re.search(r"(?<!\w)" + re.escape(marker), lowered)
+               for marker in _DARK_QUERY_MARKERS)
 
 
 def _resolve_color_mode(query: str, style: dict) -> str:
@@ -485,6 +512,7 @@ class DesignSystemGenerator:
 
     def generate(self, query: str, project_name: str = None,
                  variance: int = None, motion: int = None, density: int = None,
+                 lang: str = None, direction: str = None,
                  color_mode: str = None) -> dict:
         """Generate complete design system recommendation.
 
@@ -556,8 +584,14 @@ class DesignSystemGenerator:
         reasoning_effects = reasoning.get("key_effects", "")
         combined_effects = style_effects if style_effects else reasoning_effects
 
+        preview_lang, preview_direction = resolve_preview_locale(query, lang=lang)
+        if not lang and preview_direction == "ltr" and project_name:
+            preview_lang, preview_direction = resolve_preview_locale(project_name)
+
         return {
             "project_name": project_name or query.upper(),
+            "lang": preview_lang,
+            "direction": direction or preview_direction,
             "category": category,
             "pattern": {
                 "name": best_landing.get("Pattern Name", reasoning.get("pattern", "Hero + Features + CTA")),
@@ -1231,7 +1265,8 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
                            persist: bool = False, page: str = None, output_dir: str = None,
                            variance: int = None, motion: int = None, density: int = None,
                            force: bool = False, preview: bool = False,
-                           token_format: str = None, *, brand_colors=None,
+                           token_format: str = None, lang: str = None,
+                           direction: str = None, *, brand_colors=None,
                            generate_palettes: bool = False, locked_colors=None,
                            palette_mode: str = None, palette_id: str = None) -> dict:
     """
@@ -1250,6 +1285,8 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
         force: If True, overwrite an existing MASTER.md; otherwise persistence
                is skipped (with a status message) when one already exists
         preview: If True, write a self-contained preview.html of this system
+        lang: Optional preview language tag (for example, "ar" or "he")
+        direction: Optional preview text direction ("ltr" or "rtl")
         token_format: Optional "dtcg" or "css". When set, "text" is the token
                document and persist writes tokens.json (and tokens.css for css)
                next to MASTER.md. Tokens are master-level only; --page does not
@@ -1278,6 +1315,7 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
 
     generator = DesignSystemGenerator()
     base = generator.generate(query, project_name, variance=variance, motion=motion, density=density,
+                              lang=lang, direction=direction,
                               **({"color_mode": palette_mode} if palette_mode else {}))
     design_system = base
     analysis = None
