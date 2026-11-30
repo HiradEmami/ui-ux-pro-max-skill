@@ -41,6 +41,7 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
+| [checkpoint/ui-ux-pro-max-checkpoint-2026-11-30.html](checkpoint/ui-ux-pro-max-checkpoint-2026-11-30.html) | A self-contained page, readable by anyone, on where the project stood on 2026-11-30: the problem and the idea, the story, the architecture, the measurements and evidence, the ideas explored and open, the plans and the dev log, at three reading depths. Open it with a double click; it makes no network request. Every number in it comes from [evidence.md](evidence.md). |
 | [template-completion-plan.md](template-completion-plan.md) | Former plan: search and filtering, maintenance page, localization. All 41 boxes are ticked, on local `out/` evidence that was not re-verified item by item. Status in [roadmap.md](roadmap.md), section 7. |
 | [shadcn-html-adoption-plan.md](shadcn-html-adoption-plan.md) | Former plan: four phases of shadcn-inspired defaults for the HTML templates. Every work item is ticked, on the same kind of evidence. Starts with a "Status after closure" note. |
 | [visual-editor-milestones.md](visual-editor-milestones.md) | Former plan, in Persian: three visual editor milestones (edit the selected element's content, set component width, add or reorder or remove sections), all using the same draft, local activation and rollback path. Status in English in [roadmap.md](roadmap.md), section 4. |
