@@ -1,5 +1,7 @@
 # Template motion
 
+> Evidence paths written as `out/...` are local-only. Git ignores `out/`, so they exist only in a checkout that still holds those files. See [the docs index](README.md).
+
 Site exports include the shared motion CSS in `assets/interaction.css`.
 Standalone pages embed the same styles. Interactive presets load their
 scripts only when their markup is present. Reduced-motion mode keeps the
@@ -256,8 +258,8 @@ status.dispatchEvent(new CustomEvent("uipro:feedback", {
 
 ## Local verification
 
-- Open the [motion workshop](../out/motion-showcase/site-release/pages/workshop/index.html) for navigation, disclosure, bookmark, and status examples. The Edge run exercised the workspace and local editor with standard motion and reduced motion, and the native controls with scripts disabled. [Browser results](../out/motion-showcase/browser-results.txt)
-- The [storefront demo](../out/motion-commerce/site-final-e6d70ebb/index.html) was checked with pointer and keyboard controls, offline video, and cart flows in English and Persian RTL. [Commerce evidence](../out/motion-commerce/browser-evidence.json)
-- The [forms and dashboard demo](../out/template-motion-forms/verified/pages/forms/index.html) was checked on desktop and in a 390-pixel Persian RTL, dark, reduced-motion viewport. [Forms and data evidence](../out/template-motion-forms/browser-results.json)
-- The [reports and content demo](../out/motion-content-verification/site-release/index.html) was checked on a 390-pixel viewport with standard motion, reduced motion, and JavaScript disabled. The delivery catalog produced four A4 pages. Bundled WebM and WAV also played in the sandboxed local editor. [Content evidence](../out/motion-content-verification/result.json) · [Editor media evidence](../out/motion-showcase/host-media.txt)
-- The full renderer suite passed 494 tests. One was skipped because the Windows process could not create symlinks. The CLI and installed-skill assets passed the mirror check. [Final regression log](../out/motion-showcase/full-suite-final.txt)
+- Open the motion workshop (`out/motion-showcase/site-release/pages/workshop/index.html`) for navigation, disclosure, bookmark, and status examples. The Edge run exercised the workspace and local editor with standard motion and reduced motion, and the native controls with scripts disabled. Browser results (`out/motion-showcase/browser-results.txt`)
+- The storefront demo (`out/motion-commerce/site-final-e6d70ebb/index.html`) was checked with pointer and keyboard controls, offline video, and cart flows in English and Persian RTL. Commerce evidence (`out/motion-commerce/browser-evidence.json`)
+- The forms and dashboard demo (`out/template-motion-forms/verified/pages/forms/index.html`) was checked on desktop and in a 390-pixel Persian RTL, dark, reduced-motion viewport. Forms and data evidence (`out/template-motion-forms/browser-results.json`)
+- The reports and content demo (`out/motion-content-verification/site-release/index.html`) was checked on a 390-pixel viewport with standard motion, reduced motion, and JavaScript disabled. The delivery catalog produced four A4 pages. Bundled WebM and WAV also played in the sandboxed local editor. Content evidence (`out/motion-content-verification/result.json`) · Editor media evidence (`out/motion-showcase/host-media.txt`)
+- The full renderer suite passed 494 tests. One was skipped because the Windows process could not create symlinks. The CLI and installed-skill assets passed the mirror check. Final regression log (`out/motion-showcase/full-suite-final.txt`)

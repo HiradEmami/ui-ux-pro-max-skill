@@ -1,5 +1,22 @@
 # Phase 4 verification
 
+## Status after closure
+
+*Note added 2026-11-30. The original text below is unchanged.*
+
+Milestone m943717d3 closed at `fbbb125` on 2026-11-29. Work continued on
+`feature/hirad-adoption` afterwards, so parts of this record no longer describe
+the repository:
+
+- `61c1772` through `63fb33c` implement proposals P2-C01 to P2-C13 from the Phase 2 audit, one commit each (`61c1772` is C01, `9627880` C02, `f45597a` C03, `ffe058b` C04, `6099e7f` C05, `fec5e0b` C06, `587a63a` C07, `287d328` C08, `cd844b9` C09, `1197db7` C10, `a3f5ada` C11, `45a5d4c` C12, `63fb33c` C13). The test-only commit `2bddf4e` then refreshed the runtime fingerprint in `relevance-thresholds.json`.
+- `aa172c0` preserves dashboard rejection responses on Windows (a socket fix in `site_dashboard.py`).
+- `c4be48c` (2026-11-30) merged GitHub `main` (`968fb31`) into the platform branch. Upstream changes moved several frozen expectations: the new `pyside6-qss` stack, new `motion.csv` rows, and new `lang` and `direction` keys in design-system output. Two follow-up fixes landed on the integration branch after the merge: `e338307` (the icon generator loads `.env` files when it is imported) and `bce1fb6` (restores upstream's file mode for `core.py`).
+- **No owner approval is recorded for P2-C01 to P2-C13 or for `aa172c0`.** They await ratification (decision D2 in [decisions.md](../../decisions.md)). `phase-2.md` marks C11 "Approval required" and C12 and C13 "Approval hold", and all three were implemented.
+- Frozen fixtures were edited inside behavior commits: `a3f5ada` (C11) changed `cli/tests/fixtures/refactor-cli-baseline.json` and `refactor-cli-probe.mjs`, and `aa172c0` changed `refactor-cli-probe.mjs`; the test-only commit `2bddf4e` later refreshed the runtime fingerprint in `relevance-thresholds.json`.
+- Real compatibility changes: C08 (`--domain` combined with `--stack` or `--design-system` now exits 2, and Python `search()` raises `ValueError` for an unknown domain), C11 (installs no longer contain `tests/`) and C04 (the CIP renderer exits 1 on failure). C12 deleted the tracked coverage database and `coverage-ui.json`.
+
+Correction: the sentence that the prepublish write-sync issue P2-C01 "remains open" is out of date. It was fixed in `61c1772`.
+
 Milestone **m943717d3** · 2026-11-29
 
 The reference is the [Phase 1 baseline](phase-1.md) at `b5139a6`. The final

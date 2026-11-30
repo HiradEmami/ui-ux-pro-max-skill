@@ -1,0 +1,190 @@
+# Architecture
+
+How the repository fits together: the module layers, the entry points, how data
+flows from the CSV files to a local site editor, which copies of the code ship
+to installs, which tests guard what, and how the frozen baselines are
+re-captured. For commands and rules for contributors see [../CLAUDE.md](../CLAUDE.md).
+For the template and site commands see [templates/README.md](templates/README.md).
+
+## Module layers
+
+The modules are the top-level `.py` files in `src/ui-ux-pro-max/scripts/`. A
+module may import only from its own layer or a lower one.
+
+| Layer | Name | Modules |
+|---|---|---|
+| L1 | search core | `core`, `reasoning_contract`, `validate_data` |
+| L2 | design system | `design_system`, `palette`, `preview`, `search` (the CLI over L1 and L2) |
+| L3 | pages | `render_page`, `palette_preview`, `palette_specimens`, `product_delivery_catalog`, `product_delivery_catalog_runtime`, every `template_*` module |
+| L4 | sites | `render_site`, `local_site_fields`, `site_composition`, `site_layout`, `site_layout_sections`, `site_maintenance`, `site_navigation`, `site_not_found`, `site_presets`, `site_shared_overrides`, `site_theme`, `site_theme_switch`, `site_visual_components` |
+| L5 | local tools | `site_workflow`, `site_edit_workflow`, `site_dashboard`, `site_dashboard_projects`, `site_mcp`, `site_maintenance_preview` |
+
+Two exceptions are allowed, and both must stay function-level (lazy) imports:
+`design_system -> palette_preview` and `preview -> template_brand`.
+`src/ui-ux-pro-max/scripts/tests/test_module_layers.py` enforces the table. The
+same table is in [../CLAUDE.md](../CLAUDE.md). Change all three together.
+
+What each layer is for:
+
+- **L1 search core.** Loads the CSV databases, ranks rows with BM25 plus regex matching (`core`), defines the closed grammar for design-system decision rules (`reasoning_contract`), and checks data integrity (`validate_data`).
+- **L2 design system.** Combines several searches and the reasoning rules into one design system (`design_system`), analyzes and generates color palettes from brand colors (`palette`), writes the self-contained `preview.html` (`preview`), and exposes it all as the `search.py` command.
+- **L3 pages.** Renders one offline HTML page from a template. `template_*` modules hold the template registry, the per-template content and styling, presets, locale and brand handling, and motion. The palette comparison page and the Product Delivery Catalog also live here.
+- **L4 sites.** Exports several pages with shared CSS and JavaScript, and owns the site-level features: navigation, layout, themes, shared sections and data, the maintenance and 404 documents, and the ready-made site presets.
+- **L5 local tools.** Keeps immutable local versions of a site, serves the dashboard and visual editor, exposes editing over MCP, and serves an exported maintenance site for verification. Nothing in this layer hosts a site.
+
+The `template_*` modules are the largest group (82 of 113 top-level modules at
+`c4be48c`). Modules also import 20 private names from one another at that
+commit (for example `_write_persisted_file`, `_path_parts` and `_READ_FLAGS`).
+Treat them as shared internals before you rename one.
+
+### Terminology
+
+The scripts use two words for the same step. `site_workflow.py` calls it
+`publish`. The MCP server (`site_activate`) and the dashboard call it
+"activate". In both cases the step only selects a reviewed version inside the
+local workspace. These docs use each tool's own word.
+
+## Entry points
+
+All entry points stay in `src/ui-ux-pro-max/scripts/`. In an installed skill the
+same files sit in the skill's `scripts` folder. Descriptions come from each
+script's `--help` text or module docstring.
+
+| Command | Layer | What it does |
+|---|---|---|
+| `search.py "<query>"` | L2 | BM25 search of a domain (`--domain`) or a stack (`--stack`), RTL filtering (`--rtl`), and design-system generation (`--design-system`) with persistence, tokens, palettes, preview and the variance, motion and density dials. |
+| `design_system.py "<query>"` | L2 | Generates a design system for a query. `-p` sets the project name and `-f` picks ascii or markdown output. |
+| `validate_data.py` | L1 | Data integrity check for the CSV databases and stacks. It prints one `OK` line on success. |
+| `render_page.py` | L3 | Renders an editable offline HTML page from a brief or a data folder. `--list` and `--example` show templates and their input. |
+| `render_site.py` | L4 | Exports template pages with one set of shared site assets. Input is `--layout`, `--pages`, `--data-dir` or `--preset`. `--apply-theme` recolors an export. |
+| `site_workflow.py` | L5 | Subcommands `build`, `preview`, `publish`, `rollback` and `active` over immutable local versions of a static site. |
+| `site_dashboard.py` | L5 | Serves the template management dashboard and visual editor on a local loopback address. |
+| `site_mcp.py` | L5 | Subcommands `init` and `serve`. Exposes a fixed local site-editing workspace over MCP stdio. |
+| `site_maintenance_preview.py` | L5 | Serves an exported maintenance site over loopback for local verification. |
+| `palette-image.html` | none | Offline page that reads a PNG or JPEG in the browser and prints a color argument for the design-system command. |
+
+Outside the skill:
+
+| Command | What it does |
+|---|---|
+| `uipro` (`cli/src/index.ts`) | The installer: `init`, `update`, `uninstall`, `versions`. |
+| `scripts/validate-csv.py`, `scripts/validate-agent-guide.py`, `scripts/generate-catalog-summary.py --check` | Root validators for the CSV files, the agent guide and the catalog summary. |
+| `scripts/evaluate-relevance.py` | Relevance metrics against frozen cases and thresholds. |
+| `scripts/smoke-domains.sh`, `scripts/smoke-stacks.sh` | Smoke tests for every search domain and stack. |
+| `scripts/sync-release-version.mjs` | Writes a release version into all five manifests: `skill.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `cli/package.json` and `cli/package-lock.json`. With `--skill-only` it writes only the first three. |
+| `scripts/refresh-google-fonts.py`, `scripts/refresh-icon-catalog.py` | Produce candidate catalog data for review. Promoting it into `src/ui-ux-pro-max/data/` needs the owner. |
+| `cli/scripts/sync-assets.mjs` | Writes and checks every mirror (see Mirrors below). |
+
+## Data flow
+
+1. **CSV data.** `src/ui-ux-pro-max/data/*.csv` and `data/stacks/*.csv` are the databases (products, styles, colors, typography, charts, icons, UX guidelines, motion, reasoning rules, stack guidelines). `validate-csv.py` and `validate_data.py` guard their structure.
+2. **Search.** `core.py` loads them and ranks rows with BM25 plus regex matching. `search.py` is the command over it. Domain auto-detection applies when `--domain` is omitted.
+3. **Design system.** `design_system.py` runs several searches for one brief (product, style, color, landing, typography) and applies the reasoning rules. `palette.py` can rank or generate palettes from a brand color. The output is text, markdown, tokens (`--tokens dtcg` or `css`), a persisted `MASTER.md` and an optional `preview.html`.
+4. **Pages.** `render_page.py` takes the design system for a brief, picks a template from the `template_*` registry, merges the content from JSON, and writes one self-contained HTML page.
+5. **Sites.** `render_site.py` renders many pages with shared base, theme and interaction CSS, and adds navigation, layout, themes, shared data and the optional maintenance and 404 documents. A data folder (`config.json`, `content.json`, local assets) is the editable source.
+6. **Local tools.** `site_workflow.py` builds, reviews and selects immutable versions of an export. `site_edit_workflow.py` applies field edits to a data folder and builds drafts through that workflow. `site_dashboard.py` (through `site_dashboard_projects.py`) and `site_mcp.py` drive the editing workflow from a browser and from an agent. `site_maintenance_preview.py` serves an exported site to check its maintenance behavior.
+
+## Mirrors and what ships
+
+`src/ui-ux-pro-max/` is the source of truth. Every other copy is a real file,
+not a symlink, kept in step by `cli/scripts/sync-assets.mjs`. Run
+`npm run sync:assets` in `cli/` to write the copies and `npm run check:assets`,
+or `node cli/scripts/sync-assets.mjs --check`, to verify them. The "Check asset
+sync" workflow enforces it. `.gitattributes` marks the generated copies so
+reviews and language statistics treat them as generated.
+
+| Copy | Source | Notes |
+|---|---|---|
+| `cli/assets/data`, `cli/assets/scripts`, `cli/assets/templates` | `src/ui-ux-pro-max/data`, `scripts`, `templates` | What the npm package bundles. |
+| `.claude/skills/ui-ux-pro-max/data`, `.claude/skills/ui-ux-pro-max/scripts` | `src/ui-ux-pro-max/data`, `scripts` | What Claude Code loads from this repository. `SKILL.md` and `references/` there are hand-authored and not mirrored. |
+| `cli/assets/skills/<six sub-skills>` | `.claude/skills/<six sub-skills>` | The one reverse direction: `banner-design`, `brand`, `design`, `design-system`, `slides` and `ui-styling` are edited under `.claude/skills/`. |
+| `gallery/data/styles.csv` | `src/ui-ux-pro-max/data/styles.csv` | Style data for the gallery. |
+
+The sync normalizes text to LF. It leaves out fonts, images, `__pycache__`,
+`canvas-fonts` and coverage files, with one exception: the JPEGs directly under
+`src/ui-ux-pro-max/scripts/template_media/` are copied byte for byte.
+
+An install (`uipro init`) does three things. It renders the skill document for
+the chosen platform from `src/ui-ux-pro-max/templates/` (25 platform configs in
+`templates/platforms/`). It copies `data/` and `scripts/` from the bundled
+assets, leaving out every `tests/` folder. It copies the six sub-skills. The npm
+package `files` list also excludes `assets/**/tests/**`. The template and site
+system is part of every install; whether to keep that is decision D7 in
+[decisions.md](decisions.md).
+
+### Version split
+
+`skill.json`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
+are at 2.15.0, while `cli/package.json` and its lock file are at 2.5.0. This is
+the release design inherited from upstream, not drift. `release.yml` runs
+semantic-release, which publishes the CLI from `cli/` and has no plugin that
+commits `package.json` back. `bump-versions.yml` then runs
+`sync-release-version.mjs --skill-only` and opens a pull request that updates
+only the skill manifests. The two numbers therefore advance separately. Whether
+to keep it is decision D5 in [decisions.md](decisions.md).
+
+## Test suites
+
+| Suite | Where | Command (from the repository root) |
+|---|---|---|
+| Canonical Python tests, including the frozen search, pipeline and site baselines and the layer test | `src/ui-ux-pro-max/scripts/tests/` | `python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p "test_*.py"` |
+| Search core only | same folder | `python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p "test_core*.py"` |
+| Data validators and relevance | `scripts/`, `src/ui-ux-pro-max/scripts/validate_data.py` | `python scripts/validate-csv.py`, `python src/ui-ux-pro-max/scripts/validate_data.py`, `python scripts/validate-agent-guide.py`, `python scripts/generate-catalog-summary.py --check`, `python scripts/evaluate-relevance.py`, `bash scripts/smoke-domains.sh`, `bash scripts/smoke-stacks.sh` |
+| Community docs | `scripts/tests/test_community_docs.py` | `python -B -m unittest scripts/tests/test_community_docs.py` |
+| Release version updater | `scripts/tests/sync-release-version.test.mjs` | `node --test scripts/tests/sync-release-version.test.mjs` |
+| Asset sync | `cli/scripts/sync-assets.mjs` | `node cli/scripts/sync-assets.mjs --check` |
+| Mirrored skill suites | `.claude/skills/**` | `python3 -m pytest .claude/skills -v` (needs `pytest`) |
+| CLI end to end | `cli/tests/e2e/` | `cd cli && npx playwright test` (needs `npm ci`) |
+| Type check and build | `cli/` | `npm --prefix cli run typecheck`, `npm --prefix cli run build` |
+| Gallery | `gallery/tests/` | `cd gallery && npm test && npm run build`, and `node --test gallery/tests/refactor-browser-baseline.test.mjs` with `UIPRO_REFACTOR_GALLERY_ROOT` set |
+| Stack starter | `stack/tests/` | `node --test stack/tests/refactor-stack-baseline.test.mjs` with `UIPRO_REFACTOR_STACK_ROOT` set |
+
+`npm --prefix cli run verify:data` runs the validators, the canonical Python
+suite, relevance, both smoke scripts and the asset check in one call. The Tests
+workflow (`.github/workflows/tests.yml`) runs everything above except the
+community docs test, which no workflow runs (it is outside the `test:python`
+discovery path). The workflow is the reference for the exact invocations,
+including the environment variables.
+
+### Running the suites on Windows
+
+- Put Node first on `PATH` for every Python suite. Time-zone validation in `template_localized_value` falls back to the `node` executable when Python has no `tzdata` package, which is the normal case on Windows. Without either, tests in `test_template_localized_values.py` fail. The pipeline baseline also skips its Node cases when Node is not on `PATH`.
+- Pass `--basetemp <a writable folder>` to `pytest` when the default temporary directory is not writable.
+- A dashboard HTTP case can abort with `WinError 10053` in a full run. Rerun that case alone before treating it as a regression.
+- With Node first on `PATH`, the mirrored skill suite at `bce1fb6` gave 684 passed, 1 skipped and 0 failed. The 8 failures seen earlier in `test_template_localized_values.py` came from this environment, not from the code. Whether a Python-only user without `tzdata` or Node should get a different result is decision D15 in [decisions.md](decisions.md).
+
+## Frozen baselines
+
+The `test_refactor_*_baseline.py` files and their fixtures freeze current
+behavior. Change an expected output only for a behavior change that was decided
+on purpose (see Owner Approval in [../CLAUDE.md](../CLAUDE.md)).
+
+| Baseline | Test | What it freezes |
+|---|---|---|
+| `src/ui-ux-pro-max/scripts/tests/fixtures/refactor-search-baseline.json` | `test_refactor_search_baseline.py` | Search results per domain and stack, design-system output, and the command line. |
+| `src/ui-ux-pro-max/scripts/tests/fixtures/refactor-pipeline-baseline.json` | `test_refactor_pipeline_baseline.py` | File and stack counts, release and asset pipeline behavior, and the smoke registry guard. Its Node cases are skipped when Node is not on `PATH`. |
+| `src/ui-ux-pro-max/scripts/tests/fixtures/refactor-m943717d3-site.json` | `test_refactor_site_baseline.py` | Site export output. |
+| `src/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json` | `scripts/evaluate-relevance.py` | Relevance floors plus two fingerprints. |
+| `cli/tests/fixtures/refactor-cli-baseline.json` (with `refactor-cli-probe.mjs`) | `cli/tests/e2e/refactor-cli-baseline.spec.ts` | Installer output and installed file digests. |
+| `gallery/tests/refactor-gallery-browser.json` | `gallery/tests/refactor-browser-baseline.test.mjs` | Gallery and static preview browser behavior. |
+| `stack/tests/refactor-stack-baseline.json` | `stack/tests/refactor-stack-baseline.test.mjs` | Stack setup and design-audit behavior. |
+
+### Re-capturing
+
+- **Search baseline.** Run `python -B src/ui-ux-pro-max/scripts/tests/test_refactor_search_baseline.py --capture > <file>`. Compare the output with `tests/fixtures/refactor-search-baseline.json` key by key and justify every key that moved.
+- **Pipeline baseline.** There is no capture mode. Edit the expectation of the failing subtest by hand. Put Node on `PATH` first so the Node cases are not skipped.
+- **Relevance.** `oracleFingerprint` follows the cases file. `runtimeFingerprint` comes from `runtime_fingerprint()` in `scripts/evaluate-relevance.py`. Then `python scripts/evaluate-relevance.py` must pass. Never lower a floor.
+- **Node-only fixtures** (CLI, gallery, stack). The three test files have no capture mode. The actual values come from the Playwright or `node:test` assertion diff, and you edit the expected JSON by hand when the change was decided on purpose. For the CLI baseline the values can also come from `collectCliBaseline(packageDir, projectDir)`, exported by `cli/tests/fixtures/refactor-cli-probe.mjs`, after the `tsc` build that the spec performs. Running any of this needs `npm ci`, which needs owner approval (decision D9 in [decisions.md](decisions.md)). `refactor-cli-baseline.spec.ts` runs inside `cd cli && npx playwright test`, not as its own workflow step. The gallery and stack tests run as separate steps in `.github/workflows/tests.yml`.
+
+### Expectations that moved with the upstream merge
+
+The merge `c4be48c` of GitHub `main` (`968fb31`) moved these expectations. All
+of the changes come from upstream. Two follow-up fixes followed on the integration
+branch: `e338307` (the icon generator loads `.env` files when it is imported) and
+`bce1fb6` (restores upstream's file mode for `core.py`). Decision D3 in [decisions.md](decisions.md)
+covers the merge.
+
+- `refactor-search-baseline.json`: a new key `search.stacks.pyside6-qss`; the "Available:" list in `search.edge.unknown-stack.error` gained `pyside6-qss`; the `search.domains.gsap` fingerprint moved because upstream added three rows to `motion.csv`; `design.default` and `design.tokenized` gained `lang` and `direction` keys. Their fingerprints equal the old values once those two keys are removed.
+- `refactor-pipeline-baseline.json`: `csv-current` went from 35 to 36 CSV files, `semantic-current` from 22 to 23 stack files, `smoke-stacks-registry-guard` from 22 to 23 stacks, and `relevance-invalid-fixture` gained `pyside6-qss`.
+- `relevance-thresholds.json`: the oracle fingerprint comes from `origin/main` and the runtime fingerprint was recomputed. No floor was lowered.
+- `refactor-m943717d3-site.json` did not change.
