@@ -211,8 +211,17 @@ Each moved value was traced by running the probe against builds of `aa172c0`
 - The `Valid types` line of the three invalid-command cases gained `minimax`,
   from `8dcc92c`.
 
-The installer hash covers the seven bundled `.cjs` files as raw bytes. Git
-stores them with CRLF line endings, so the frozen hash assumes a checkout.
-`node cli/scripts/sync-assets.mjs` in write mode rewrites them with LF and
-changes the hash, although `--check` still passes. Restore them with
-`git checkout -- cli/assets` before you run the CLI suite after a write sync.
+The probe compares installed text files with LF line endings. Until `65033d4`
+it hashed the seven bundled `.cjs` files as raw bytes; Git stores them with LF,
+but a Windows checkout (`core.autocrlf=true`) has CRLF, so the hash recorded in
+`801581b` held only on Windows. Since `65033d4` `.cjs` is normalized like the
+other text types, and a CRLF and an LF checkout give the same hash.
+
+### Platform-neutral baselines
+
+The first hosted CI run (Ubuntu, CPython 3.15.2) showed that two frozen values
+had been captured with Windows path separators. Since `65033d4` the search
+baseline writes paths under its `<workdir>` placeholder with forward slashes,
+and the site probe does the same for paths under `<workspace>` anywhere in a
+recorded value. A capture on Windows therefore matches a run on Linux. When you
+re-capture on Windows, check the result for backslashes after a placeholder.

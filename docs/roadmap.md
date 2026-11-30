@@ -53,7 +53,7 @@ All 15 are pending. Details and recommendations are in
 | D6 | Describe the template system in the installed skill document | Pending decision | Follow-up pull request; changes the generated files for 26 platforms |
 | D7 | Ship the template system in every install | Pending decision | A possible opt-out, which D8 would make easier |
 | D8 | Module restructure | Pending decision; recommended as a follow-up | Section 9 |
-| D9 | Verify the Node side | In progress: local Node gates run and pass since 2026-11-30 (owner approved `npm ci`); the hosted CI run still waits for a push | Row N2 |
+| D9 | Verify the Node side | In progress: local Node gates run and pass since 2026-11-30 (owner approved `npm ci`); the first hosted run on pull request #1 failed in 2 frozen tests that held Windows path separators, fixed in `65033d4`; re-run pending | Row N2 |
 | D10 | Documentation drift inherited from upstream | Pending decision | README stack count and wording, SKILL.md stack list |
 | D11 | Pause Codex during the cleanup | Done: decided and applied for the wrap-up on 2026-11-30 | Nothing |
 | D12 | Links into `out/` | Pending decision; applied provisionally as plain text | Nothing |
@@ -180,8 +180,8 @@ operations dashboard, a product landing page and, added later, a content page.
 | Short section on the template system in the installed skill document | Planned, follow-up pull request (D6) | Moves the CLI installer baseline again |
 | Accept IANA-shaped time zone names when neither `tzdata` nor Node is available | Planned (D15) | Behavior change |
 | Send the generic fixes and the doc corrections upstream | Planned (D10, D13) | After D2 |
-| Run the Tests workflow on hosted Ubuntu with Node 20 | Planned (D9) | Needs a push |
-| Make the bundled `.cjs` line endings independent of the asset sync | Planned | A write sync changes the installer hash; see [architecture.md](architecture.md) |
+| Run the Tests workflow on hosted Ubuntu with Node 20 | In progress (D9) | First run on pull request #1 (CPython 3.15.2) failed in 2 frozen tests; fixed in `65033d4`; re-run pending |
+| Make the installer baseline independent of `.cjs` line endings | Done | `65033d4`: the probe normalizes `.cjs`; a CRLF and an LF checkout give the same hash (row B5) |
 | Run `test_community_docs.py` in a workflow | Planned | No workflow runs it, and calling the file directly runs nothing (row G10) |
 | Reach the proposed relevance targets for MRR and nDCG at 3 | Planned | 0.876 against 0.88, 0.866 against 0.92 (row R4) |
 | Browser regressions for the editor, the comparison page and the validation findings | Planned | Sections 3 to 6 |
