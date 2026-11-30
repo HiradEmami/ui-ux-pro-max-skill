@@ -1748,7 +1748,7 @@
         ],
         [
           2,
-          "render_page.py: error: <workspace>\\standalone.html already exists. Use --force to replace it."
+          "render_page.py: error: <workspace>/standalone.html already exists. Use --force to replace it."
         ]
       ],
       "example": "519d4be8b60dd1daa641ecda9d76ee37e49cfc95118fb56b3525bf775f42931c",

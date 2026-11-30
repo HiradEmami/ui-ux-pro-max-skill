@@ -21,7 +21,7 @@
     },
     "persist": {
       "exit": 0,
-      "stderr": "\n============================================================\n✅ Design system persisted to <workdir>\\design-system\\phase-one/\n   📄 <workdir>\\design-system\\phase-one\\MASTER.md\n   📄 <workdir>\\design-system\\phase-one\\tokens.json\n   📄 <workdir>\\design-system\\phase-one\\tokens.css\n\n📖 Usage: When building a page, check <workdir>\\design-system\\phase-one/pages/[page].md first.\n   If it exists, its rules override MASTER.md. Otherwise, use MASTER.md.\n============================================================\n\n============================================================\n✅ Design system preview: <workdir>\\design-system\\phase-one\\preview.html\n============================================================\n",
+      "stderr": "\n============================================================\n✅ Design system persisted to <workdir>/design-system/phase-one/\n   📄 <workdir>/design-system/phase-one/MASTER.md\n   📄 <workdir>/design-system/phase-one/tokens.json\n   📄 <workdir>/design-system/phase-one/tokens.css\n\n📖 Usage: When building a page, check <workdir>/design-system/phase-one/pages/[page].md first.\n   If it exists, its rules override MASTER.md. Otherwise, use MASTER.md.\n============================================================\n\n============================================================\n✅ Design system preview: <workdir>/design-system/phase-one/preview.html\n============================================================\n",
       "stdout": {
         "characters": 767,
         "sha256": "cf8b700ce2423b97850790c30a681a2b01c831ffc16507c4189087ffff75756c"

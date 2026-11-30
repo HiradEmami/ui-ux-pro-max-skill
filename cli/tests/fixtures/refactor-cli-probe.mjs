@@ -95,7 +95,8 @@ globalThis.fetch = async (input) => {
           await visit(entryPath, relative + '/');
         } else {
           const raw = await readFile(entryPath);
-          const bytes = /\.(?:md|csv|txt|py|json|html|css|js|sh|mjs)$/i.test(entry.name)
+          // Text is compared with LF endings, so a Windows (CRLF) checkout and a Linux checkout hash alike.
+          const bytes = /\.(?:md|csv|txt|py|json|html|css|js|cjs|sh|mjs)$/i.test(entry.name)
             ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n')) : raw;
           const packagedPath = relative.startsWith(installPrefix)
             ? relative.slice(installPrefix.length)

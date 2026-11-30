@@ -85,6 +85,14 @@ def object_fingerprint(value):
     return fingerprint(json.dumps(ranked(value), ensure_ascii=False, sort_keys=True))
 
 
+_WORKDIR_PATH = re.compile(r"<workdir>[^\s'\"]*")
+
+
+def portable(text):
+    """Write paths under <workdir> with forward slashes, so Windows and Linux record the same text."""
+    return _WORKDIR_PATH.sub(lambda match: match.group(0).replace("\\", "/"), text)
+
+
 def invoke(script, *args, cwd, json_output=False):
     completed = subprocess.run(
         [sys.executable, "-B", str(SCRIPTS / script), *args], cwd=cwd, capture_output=True,
@@ -92,14 +100,14 @@ def invoke(script, *args, cwd, json_output=False):
         env={**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1", "COLUMNS": "80",
              "NO_COLOR": "1", "PYTHON_COLORS": "0"},
     )
-    stderr = completed.stderr.replace(str(cwd), "<workdir>")
+    stderr = portable(completed.stderr.replace(str(cwd), "<workdir>"))
     if stderr.startswith("usage:") and completed.returncode != 0:
         # Python versions can reflow usage. The explicit diagnostic is the error contract.
         stderr = {"usage": True, "diagnostic": stderr.strip().splitlines()[-1]}
     return {
         "exit": completed.returncode,
         "stdout": (ranked(json.loads(completed.stdout)) if json_output and completed.stdout else
-                   fingerprint(completed.stdout.replace(str(cwd), "<workdir>"))),
+                   fingerprint(portable(completed.stdout.replace(str(cwd), "<workdir>")))),
         "stderr": stderr,
     }
 

@@ -73,6 +73,9 @@ class Probe:
                 value = value.replace(actual, label)
             if value.startswith("<workspace>"):
                 value = value.replace("\\", "/")
+            # A path inside a message (for example an error) is written with forward slashes too,
+            # so a Windows run records what a Linux run records.
+            value = re.sub(r"<workspace>[^\s'\"]*", lambda match: match.group(0).replace("\\", "/"), value)
         return value
 
     def command(self, name, *args):
