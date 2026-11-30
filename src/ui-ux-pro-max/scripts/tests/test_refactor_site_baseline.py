@@ -25,7 +25,7 @@ from palette import analyze_palettes, parse_locks, parse_seeds
 
 EXPECTED = Path(__file__).with_name("fixtures") / "refactor-m943717d3-site.json"
 REPO = next(parent for parent in SCRIPTS.parents if (parent / "CLAUDE.md").is_file())
-SCRATCH = REPO / ".temp" / "m943717d3" / "tmp"
+SCRATCH = REPO / ".temp" / "test-scratch" / "site-baseline"
 SCRATCH.mkdir(parents=True, exist_ok=True)
 BRIEF = "Local stationery delivery and operations"
 TITLE = "دفتر تحویل & evidence"
@@ -420,7 +420,7 @@ if __name__ == "__main__":
         # It cannot overwrite the expected fixture.
         output = Path(sys.argv[2]).resolve()
         if not output.is_relative_to(SCRATCH.parent.resolve()):
-            sys.exit("Capture destination must be in the milestone scratch workspace.")
+            sys.exit("Capture destination must be in the test scratch workspace (.temp/test-scratch).")
         observations = {case: observe(case) for case in CASES}
         with output.open("x", encoding="utf-8", newline="\n") as stream:
             json.dump(observations, stream, ensure_ascii=False, indent=2, sort_keys=True)
