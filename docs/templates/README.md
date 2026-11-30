@@ -20,6 +20,7 @@ folder.
 | `site_workflow.py` | `build`, `preview`, `publish`, `rollback` and `active` over immutable local site versions. | [local-tools.md](local-tools.md) |
 | `site_dashboard.py` | Local loopback dashboard with a visual editor. | [local-tools.md](local-tools.md) |
 | `site_mcp.py` | Local site editing over MCP stdio (`init`, `serve`). | [local-tools.md](local-tools.md) |
+| `site_maintenance_preview.py` | Serves an exported maintenance site over loopback for local verification (`--mount`, `--maintenance`, `--retry-after`, `--status-path`, `--port`). | [template-completion-plan.md](../template-completion-plan.md#configure-and-verify-the-maintenance-page) |
 | `palette-image.html` | Offline page that picks colors from a PNG or JPEG. | [palettes.md](palettes.md) |
 
 The workflow script calls the step that selects a reviewed version `publish`.

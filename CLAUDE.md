@@ -12,7 +12,7 @@ It also ships an offline HTML template system: page and site renderers, a local 
 
 Read in this order before changing anything:
 
-1. This file. Then run `git status --short` and `git log --oneline main..HEAD` to see where the branch stands, and preserve existing work.
+1. This file. Then run `git status --short` and `git log --oneline origin/main..HEAD` to see where the branch stands, and preserve existing work.
 2. `docs/README.md`. It classifies every document under `docs/` as an active plan, a closed plan, a user reference, a historical record or evidence.
 3. `docs/architecture.md`: the module layers, entry points, data flow, mirrors, test suites and frozen baselines.
 4. `docs/decisions.md`: owner decisions that are still pending. Do not act on a pending decision as if it were approved.
@@ -173,7 +173,7 @@ When modifying files:
 
 ## Health Checks
 
-**Fast checks** need no `npm ci` and finish in about a minute. Run them before and after a change:
+**Fast checks** need no `npm ci` and finish in about a minute. Run them before and after a change. On Windows, put Node first on `PATH` for every Python suite and see "Running the suites on Windows" in `docs/architecture.md`.
 
 ```bash
 git diff --check

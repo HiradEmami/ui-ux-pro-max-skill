@@ -30,8 +30,8 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
-| [template-completion-plan.md](template-completion-plan.md) | Search and filtering, maintenance page, localization. All 41 boxes are ticked. |
-| [shadcn-html-adoption-plan.md](shadcn-html-adoption-plan.md) | Four phases of shadcn-inspired defaults for the HTML templates. Every work item is ticked. The "Start here" and "Verify and hand off" rules are plain bullets because they are standing rules, not work. |
+| [template-completion-plan.md](template-completion-plan.md) | Search and filtering, maintenance page, localization. All 41 boxes are ticked. Boxes were ticked by the original agent on local `out/` evidence and were not re-verified by the cleanup. |
+| [shadcn-html-adoption-plan.md](shadcn-html-adoption-plan.md) | Four phases of shadcn-inspired defaults for the HTML templates. Every work item is ticked. Boxes were ticked by the original agent on local `out/` evidence and were not re-verified by the cleanup. The "Start here" and "Verify and hand off" rules are plain bullets because they are standing rules, not work. |
 | [visual-editor-milestones.md](visual-editor-milestones.md) | Three visual editor milestones with acceptance criteria. It has no checkboxes. The text is in Persian. In English: three milestones for the visual editor beside the local preview (edit the selected element's content, set component width, add or reorder or remove sections), each with acceptance criteria, all using the same draft, local activation and rollback path. |
 
 ## User reference
@@ -51,7 +51,7 @@ reference as a pointer to evidence that you may not have.
 | File | Notes |
 | --- | --- |
 | [template-catalog-redesign.md](template-catalog-redesign.md) | The redesign of all 201 template keys and its review coverage. Its evidence paths into `out/` are plain text. |
-| [milestones/m943717d3/refactor-report.md](milestones/m943717d3/refactor-report.md) | The live record of refactor milestone m943717d3 (closed 2026-11-29). Starts with a "Status after closure" note. |
+| [milestones/m943717d3/refactor-report.md](milestones/m943717d3/refactor-report.md) | The main record of refactor milestone m943717d3 (closed 2026-11-29). Starts with a "Status after closure" note. |
 | [milestones/m943717d3/phase-0.md](milestones/m943717d3/phase-0.md) to [phase-4.md](milestones/m943717d3/phase-4.md) | One record per phase, written as each phase closed. Later commits may have changed a statement. `phase-2.md` and `phase-4.md` carry a "Status after closure" note. |
 | [journals/](journals/) | Four session journals from August 2026 on the search data overhaul. |
 
@@ -61,5 +61,5 @@ reference as a pointer to evidence that you may not have.
 | --- | --- |
 | [template-catalog-fieldwork-ledger.json](template-catalog-fieldwork-ledger.json) | Per-template review ledger for the 201 template keys. |
 | [milestones/m943717d3/evidence/](milestones/m943717d3/evidence/) | Gate logs and cold-search measurements for the milestone follow-up. Start at its `follow-up/README.md`. |
-| [milestones/m943717d3/benchmark.py](milestones/m943717d3/benchmark.py) | Benchmark script for the milestone. Needs a prepared `.temp/m943717d3/artifacts/node-clients` folder that no longer exists. |
+| [milestones/m943717d3/benchmark.py](milestones/m943717d3/benchmark.py) | Benchmark script for the milestone. Creates its own scratch folders under `.temp/m943717d3`. The CLI and gallery timings need `--cli-dist` and `--gallery-parser` pointing at built clients. |
 | [milestones/m943717d3/run-node-baselines.ps1](milestones/m943717d3/run-node-baselines.ps1) | Historical PowerShell runner for the Node baselines. Has the same missing prerequisite. |

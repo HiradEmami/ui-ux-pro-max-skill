@@ -71,7 +71,7 @@ Outside the skill:
 | `scripts/validate-csv.py`, `scripts/validate-agent-guide.py`, `scripts/generate-catalog-summary.py --check` | Root validators for the CSV files, the agent guide and the catalog summary. |
 | `scripts/evaluate-relevance.py` | Relevance metrics against frozen cases and thresholds. |
 | `scripts/smoke-domains.sh`, `scripts/smoke-stacks.sh` | Smoke tests for every search domain and stack. |
-| `scripts/sync-release-version.mjs` | Writes a release version into the skill manifests. |
+| `scripts/sync-release-version.mjs` | Writes a release version into all five manifests: `skill.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `cli/package.json` and `cli/package-lock.json`. With `--skill-only` it writes only the first three. |
 | `scripts/refresh-google-fonts.py`, `scripts/refresh-icon-catalog.py` | Produce candidate catalog data for review. Promoting it into `src/ui-ux-pro-max/data/` needs the owner. |
 | `cli/scripts/sync-assets.mjs` | Writes and checks every mirror (see Mirrors below). |
 
@@ -141,8 +141,10 @@ to keep it is decision D5 in [decisions.md](decisions.md).
 
 `npm --prefix cli run verify:data` runs the validators, the canonical Python
 suite, relevance, both smoke scripts and the asset check in one call. The Tests
-workflow (`.github/workflows/tests.yml`) runs everything above and is the
-reference for the exact invocations, including the environment variables.
+workflow (`.github/workflows/tests.yml`) runs everything above except the
+community docs test, which no workflow runs (it is outside the `test:python`
+discovery path). The workflow is the reference for the exact invocations,
+including the environment variables.
 
 ### Running the suites on Windows
 
@@ -172,7 +174,7 @@ on purpose (see Owner Approval in [../CLAUDE.md](../CLAUDE.md)).
 - **Search baseline.** Run `python -B src/ui-ux-pro-max/scripts/tests/test_refactor_search_baseline.py --capture > <file>`. Compare the output with `tests/fixtures/refactor-search-baseline.json` key by key and justify every key that moved.
 - **Pipeline baseline.** There is no capture mode. Edit the expectation of the failing subtest by hand. Put Node on `PATH` first so the Node cases are not skipped.
 - **Relevance.** `oracleFingerprint` follows the cases file. `runtimeFingerprint` comes from `runtime_fingerprint()` in `scripts/evaluate-relevance.py`. Then `python scripts/evaluate-relevance.py` must pass. Never lower a floor.
-- **Node-only fixtures** (CLI, gallery, stack). The three test files have no capture mode. Re-run them with the commands in `.github/workflows/tests.yml`, which need `npm ci`, and edit the expected JSON by hand when the change was decided on purpose.
+- **Node-only fixtures** (CLI, gallery, stack). The three test files have no capture mode. The actual values come from the Playwright or `node:test` assertion diff, and you edit the expected JSON by hand when the change was decided on purpose. For the CLI baseline the values can also come from `collectCliBaseline(packageDir, projectDir)`, exported by `cli/tests/fixtures/refactor-cli-probe.mjs`, after the `tsc` build that the spec performs. Running any of this needs `npm ci`, which needs owner approval (decision D9 in [decisions.md](decisions.md)). `refactor-cli-baseline.spec.ts` runs inside `cd cli && npx playwright test`, not as its own workflow step. The gallery and stack tests run as separate steps in `.github/workflows/tests.yml`.
 
 ### Expectations that moved with the upstream merge
 
@@ -182,7 +184,7 @@ branch: `e338307` (the icon generator loads `.env` files when it is imported) an
 `bce1fb6` (restores upstream's file mode for `core.py`). Decision D3 in [decisions.md](decisions.md)
 covers the merge.
 
-- `refactor-search-baseline.json`: a new key `search.stacks.pyside6-qss`; the "Available:" list in `search.edge.unknown-stack.error` gained `pyside6-qss`; `search.domains.gsap` gained three `motion.csv` rows; `design.default` and `design.tokenized` gained `lang` and `direction` keys. Their fingerprints equal the old values once those two keys are removed.
+- `refactor-search-baseline.json`: a new key `search.stacks.pyside6-qss`; the "Available:" list in `search.edge.unknown-stack.error` gained `pyside6-qss`; the `search.domains.gsap` fingerprint moved because upstream added three rows to `motion.csv`; `design.default` and `design.tokenized` gained `lang` and `direction` keys. Their fingerprints equal the old values once those two keys are removed.
 - `refactor-pipeline-baseline.json`: `csv-current` went from 35 to 36 CSV files, `semantic-current` from 22 to 23 stack files, `smoke-stacks-registry-guard` from 22 to 23 stacks, and `relevance-invalid-fixture` gained `pyside6-qss`.
 - `relevance-thresholds.json`: the oracle fingerprint comes from `origin/main` and the runtime fingerprint was recomputed. No floor was lowered.
 - `refactor-m943717d3-site.json` did not change.
