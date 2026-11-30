@@ -1,0 +1,8 @@
+cli-typecheck rc=0 secs=2
+cli-build rc=0 secs=2
+cli-playwright rc=0 secs=21
+gallery-test rc=0 secs=3
+gallery-build rc=0 secs=18
+gallery-browser-baseline rc=0 secs=29
+stack-baseline rc=0 secs=52
+DONE

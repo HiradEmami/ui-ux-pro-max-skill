@@ -1,0 +1,28 @@
+
+> style-gallery@1.0.0 test
+> tsc -p tsconfig.test.json && node --test .test-dist/lib/parseStyles.test.js .test-dist/components/metadata-badges.test.js .test-dist/components/style-card.test.js
+
+✔ extracts only the requested controlled taxonomy value (1.3296ms)
+✔ maps cost, risk, and mode support levels to semantic variants (0.307ms)
+✔ renders concise labels with explicit accessible meaning (6.2353ms)
+✔ filter groups expose names and selected state (2.211ms)
+✔ style card title is a keyboard-reachable button that opens the detail dialog (6.3406ms)
+✔ style card title is plain text when nothing can be opened (0.8543ms)
+✔ clicks on the card's own controls do not open the detail dialog (0.6704ms)
+✔ a control wrapped around the whole card does not block opening it (0.3105ms)
+✔ a click that ends a text selection does not open the detail dialog (0.3211ms)
+✔ style status badge renders corresponding semantic colors for status types (1.1269ms)
+✔ parses taxonomy fields by header name (2.8791ms)
+✔ gallery defaults to active and exposes explicit status views (2.3182ms)
+✔ parser rejects missing or unknown status (1.1546ms)
+✔ parses quoted multiline fields as one record (1.0324ms)
+✔ release baseline preserves real catalog sizes, order and filtering (15.1314ms)
+✔ release baseline rejects an unterminated catalog field (0.5476ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.0191

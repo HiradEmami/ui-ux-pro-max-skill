@@ -1,0 +1,2 @@
+# Raw tool output, kept byte for byte; whitespace checks do not apply.
+gates/**/*.txt -whitespace

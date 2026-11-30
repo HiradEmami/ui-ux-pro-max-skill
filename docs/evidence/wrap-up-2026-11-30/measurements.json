@@ -1,7 +1,42 @@
 {
-  "revision": "7048f0f26a3de6daeb156a89c12ef5c8197ef6d6",
+  "revision": "9e0b301f1eb66507723c49ecc2be9714e173a1fb",
   "templates": 201,
   "template_families": 33,
+  "templates_per_family": {
+    "Product": 8,
+    "Commerce": 7,
+    "Education": 7,
+    "Engineering workflows": 7,
+    "Events": 7,
+    "Finance": 7,
+    "Health and wellness": 7,
+    "Nonprofits": 7,
+    "Public services": 7,
+    "Release and delivery": 7,
+    "Team communication": 7,
+    "Agent collaboration": 6,
+    "Careers": 6,
+    "Creative services": 6,
+    "Delivery dashboards": 6,
+    "Hospitality": 6,
+    "Libraries and museums": 6,
+    "Manufacturing": 6,
+    "Media and entertainment": 6,
+    "Project reporting": 6,
+    "Property": 6,
+    "Publishing": 6,
+    "Quality and incidents": 6,
+    "Research": 6,
+    "Risk and dependencies": 6,
+    "Workspaces": 6,
+    "Accounts": 5,
+    "Environment": 5,
+    "Logistics": 5,
+    "Recreation": 5,
+    "Transportation": 5,
+    "Community": 4,
+    "Support": 4
+  },
   "script_modules": 113,
   "template_modules": 82,
   "catalog_jpegs": 12,
@@ -86,6 +121,877 @@
     "files": 177,
     "bytes": 7012535
   },
-  "pr_shortstat_vs_origin_main": "670 files changed, 156145 insertions(+), 943 deletions(-)",
-  "pr_commits_ahead": 61
+  "pr_shortstat_vs_origin_main": "695 files changed, 157708 insertions(+), 943 deletions(-)",
+  "pr_commits_ahead": 65,
+  "history_commits": [
+    {
+      "commit": "0e73641",
+      "when": "2026-11-29 13:15",
+      "subject": "chore: checkpoint template work for m943717d3",
+      "merge": false,
+      "phase": "checkpoint",
+      "files": 565,
+      "insertions": 136349,
+      "deletions": 481
+    },
+    {
+      "commit": "8a29834",
+      "when": "2026-11-29 13:20",
+      "subject": "docs: record refactor Phase 0 for m943717d3",
+      "merge": false,
+      "phase": "baseline",
+      "files": 1,
+      "insertions": 41,
+      "deletions": 0
+    },
+    {
+      "commit": "b5139a6",
+      "when": "2026-11-29 13:22",
+      "subject": "style: clear Phase 0 whitespace for m943717d3",
+      "merge": false,
+      "phase": "baseline",
+      "files": 16,
+      "insertions": 3,
+      "deletions": 18
+    },
+    {
+      "commit": "1a2f4a5",
+      "when": "2026-11-29 13:45",
+      "subject": "test: freeze refactor behavior baseline for m943717d3",
+      "merge": false,
+      "phase": "baseline",
+      "files": 31,
+      "insertions": 12615,
+      "deletions": 6
+    },
+    {
+      "commit": "ab6ab3a",
+      "when": "2026-11-29 14:41",
+      "subject": "docs: record Phase 2 audit for m943717d3",
+      "merge": false,
+      "phase": "findings",
+      "files": 1,
+      "insertions": 93,
+      "deletions": 0
+    },
+    {
+      "commit": "1b5d4fe",
+      "when": "2026-11-29 14:45",
+      "subject": "P2-P01: reuse normalized style identity tokens",
+      "merge": false,
+      "phase": "findings",
+      "files": 8,
+      "insertions": 52,
+      "deletions": 10
+    },
+    {
+      "commit": "c8d8b99",
+      "when": "2026-11-29 14:47",
+      "subject": "P2-P02: walk visual editor fields once per scope",
+      "merge": false,
+      "phase": "findings",
+      "files": 5,
+      "insertions": 107,
+      "deletions": 78
+    },
+    {
+      "commit": "21a524d",
+      "when": "2026-11-29 14:48",
+      "subject": "refactor: reuse compiled routing phrase patterns (P2-P03)",
+      "merge": false,
+      "phase": "findings",
+      "files": 7,
+      "insertions": 34,
+      "deletions": 12
+    },
+    {
+      "commit": "96a4a21",
+      "when": "2026-11-29 14:49",
+      "subject": "ci: run the stack design audit once (P2-P04)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 11,
+      "deletions": 2
+    },
+    {
+      "commit": "200f6a0",
+      "when": "2026-11-29 14:50",
+      "subject": "docs: qualify validation evidence and restore a tracked replay (P2-P05)",
+      "merge": false,
+      "phase": "findings",
+      "files": 3,
+      "insertions": 53,
+      "deletions": 18
+    },
+    {
+      "commit": "8007d93",
+      "when": "2026-11-29 14:51",
+      "subject": "docs: align contributor instructions with the tracked toolchain (P2-P06)",
+      "merge": false,
+      "phase": "findings",
+      "files": 4,
+      "insertions": 26,
+      "deletions": 14
+    },
+    {
+      "commit": "30c57af",
+      "when": "2026-11-29 14:52",
+      "subject": "refactor: reuse parsing for design catalog snapshots (P2-P07)",
+      "merge": false,
+      "phase": "findings",
+      "files": 8,
+      "insertions": 80,
+      "deletions": 42
+    },
+    {
+      "commit": "1997fe3",
+      "when": "2026-11-29 14:53",
+      "subject": "refactor: reuse loaded installer platform configuration (P2-P08)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 26,
+      "deletions": 2
+    },
+    {
+      "commit": "8e6da81",
+      "when": "2026-11-29 14:55",
+      "subject": "ci: run focused gallery and stack behavior checks (P2-P09)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 23,
+      "deletions": 0
+    },
+    {
+      "commit": "f78603c",
+      "when": "2026-11-29 14:55",
+      "subject": "refactor: centralize the installer AI option validation (P2-P10)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 16,
+      "deletions": 18
+    },
+    {
+      "commit": "12c8419",
+      "when": "2026-11-29 14:57",
+      "subject": "refactor: index asset sync membership with sets (P2-P11)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 8,
+      "deletions": 4
+    },
+    {
+      "commit": "f4496f5",
+      "when": "2026-11-29 14:57",
+      "subject": "refactor: remove unused private release reader (P2-P12)",
+      "merge": false,
+      "phase": "findings",
+      "files": 2,
+      "insertions": 4,
+      "deletions": 4
+    },
+    {
+      "commit": "5a0ad24",
+      "when": "2026-11-29 14:58",
+      "subject": "refactor: reuse pure palette color conversions (P2-P13)",
+      "merge": false,
+      "phase": "findings",
+      "files": 5,
+      "insertions": 26,
+      "deletions": 3
+    },
+    {
+      "commit": "00bc8b3",
+      "when": "2026-11-29 14:59",
+      "subject": "docs: defer preview manifest reread optimization (P2-P14)",
+      "merge": false,
+      "phase": "findings",
+      "files": 1,
+      "insertions": 4,
+      "deletions": 0
+    },
+    {
+      "commit": "ff8247e",
+      "when": "2026-11-29 14:59",
+      "subject": "docs: defer overlapping CI consolidation and close Phase 3 (P2-P15)",
+      "merge": false,
+      "phase": "findings",
+      "files": 1,
+      "insertions": 12,
+      "deletions": 0
+    },
+    {
+      "commit": "fe41414",
+      "when": "2026-11-29 15:25",
+      "subject": "test: verify shipped Phase 1 installer proof inputs",
+      "merge": false,
+      "phase": "closure",
+      "files": 1,
+      "insertions": 25,
+      "deletions": 8
+    },
+    {
+      "commit": "fbbb125",
+      "when": "2026-11-29 16:04",
+      "subject": "docs: close refactor milestone m943717d3",
+      "merge": false,
+      "phase": "closure",
+      "files": 6,
+      "insertions": 373,
+      "deletions": 19
+    },
+    {
+      "commit": "965ea71",
+      "when": "2026-11-29 16:44",
+      "subject": "docs: preserve m943717d3 follow-up verification evidence",
+      "merge": false,
+      "phase": "closure",
+      "files": 16,
+      "insertions": 2273,
+      "deletions": 13
+    },
+    {
+      "commit": "61c1772",
+      "when": "2026-11-29 18:49",
+      "subject": "fix: preserve catalog JPEGs during asset sync (P2-C01)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 5,
+      "insertions": 141,
+      "deletions": 20
+    },
+    {
+      "commit": "9627880",
+      "when": "2026-11-29 19:01",
+      "subject": "fix: make release manifest sync transactional (P2-C02)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 6,
+      "insertions": 414,
+      "deletions": 72
+    },
+    {
+      "commit": "f45597a",
+      "when": "2026-11-29 19:09",
+      "subject": "fix: use the content locale for collection search (P2-C03)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 8,
+      "insertions": 332,
+      "deletions": 5
+    },
+    {
+      "commit": "ffe058b",
+      "when": "2026-11-29 19:15",
+      "subject": "fix: report CIP render failures with a nonzero exit (P2-C04)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 10,
+      "insertions": 171,
+      "deletions": 55
+    },
+    {
+      "commit": "6099e7f",
+      "when": "2026-11-29 19:21",
+      "subject": "fix: toggle the gallery's resolved theme (P2-C05)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 3,
+      "insertions": 60,
+      "deletions": 5
+    },
+    {
+      "commit": "fec5e0b",
+      "when": "2026-11-29 19:24",
+      "subject": "fix: audit keyboard focus and accessible names (P2-C06)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 3,
+      "insertions": 166,
+      "deletions": 27
+    },
+    {
+      "commit": "587a63a",
+      "when": "2026-11-29 19:24",
+      "subject": "fix: report gallery clipboard results accessibly (P2-C07)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 6,
+      "insertions": 214,
+      "deletions": 45
+    },
+    {
+      "commit": "287d328",
+      "when": "2026-11-29 19:25",
+      "subject": "fix: validate explicit search modes and domains (P2-C08)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 14,
+      "insertions": 113,
+      "deletions": 53
+    },
+    {
+      "commit": "cd844b9",
+      "when": "2026-11-29 19:26",
+      "subject": "fix: reset BM25 state on refit (P2-C09)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 7,
+      "insertions": 81,
+      "deletions": 14
+    },
+    {
+      "commit": "1197db7",
+      "when": "2026-11-29 19:28",
+      "subject": "fix: allow offline icon command discovery (P2-C10)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 12,
+      "insertions": 260,
+      "deletions": 144
+    },
+    {
+      "commit": "a3f5ada",
+      "when": "2026-11-29 19:33",
+      "subject": "perf: exclude development tests from runtime packages (P2-C11)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 5,
+      "insertions": 47,
+      "deletions": 43
+    },
+    {
+      "commit": "45a5d4c",
+      "when": "2026-11-29 19:34",
+      "subject": "chore: stop tracking generated coverage artifacts (P2-C12)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 8,
+      "insertions": 26,
+      "deletions": 9
+    },
+    {
+      "commit": "63fb33c",
+      "when": "2026-11-29 19:37",
+      "subject": "test: preserve the installer fallback deep import (P2-C13)",
+      "merge": false,
+      "phase": "proposals",
+      "files": 2,
+      "insertions": 24,
+      "deletions": 7
+    },
+    {
+      "commit": "2bddf4e",
+      "when": "2026-11-29 19:58",
+      "subject": "test: refresh the search fingerprint and record proposal verification",
+      "merge": false,
+      "phase": "proposals",
+      "files": 4,
+      "insertions": 23,
+      "deletions": 3
+    },
+    {
+      "commit": "7788bf1",
+      "when": "2026-11-29 21:06",
+      "subject": "docs: add the onboarding route to the repository guide",
+      "merge": false,
+      "phase": "fixes",
+      "files": 1,
+      "insertions": 101,
+      "deletions": 9
+    },
+    {
+      "commit": "aa172c0",
+      "when": "2026-11-30 01:28",
+      "subject": "fix: preserve dashboard rejection responses on Windows",
+      "merge": false,
+      "phase": "fixes",
+      "files": 8,
+      "insertions": 392,
+      "deletions": 32
+    },
+    {
+      "commit": "c4be48c",
+      "when": "2026-11-30 06:19",
+      "subject": "merge: integrate GitHub main (968fb31) into the platform branch",
+      "merge": true,
+      "phase": "merge1",
+      "files": 153,
+      "insertions": 9592,
+      "deletions": 677
+    },
+    {
+      "commit": "e1238cd",
+      "when": "2026-11-30 06:25",
+      "subject": "test: move the site baseline scratch folder out of the milestone path",
+      "merge": false,
+      "phase": "tracka",
+      "files": 3,
+      "insertions": 6,
+      "deletions": 6
+    },
+    {
+      "commit": "15d4532",
+      "when": "2026-11-30 06:25",
+      "subject": "docs: add an index that classifies every file under docs/",
+      "merge": false,
+      "phase": "trackb",
+      "files": 1,
+      "insertions": 61,
+      "deletions": 0
+    },
+    {
+      "commit": "78612df",
+      "when": "2026-11-30 06:26",
+      "subject": "test: enforce the module layering of the scripts folder",
+      "merge": false,
+      "phase": "tracka",
+      "files": 3,
+      "insertions": 627,
+      "deletions": 0
+    },
+    {
+      "commit": "e338307",
+      "when": "2026-11-30 06:27",
+      "subject": "fix(design): load .env files when the icon generator is imported",
+      "merge": false,
+      "phase": "merge1",
+      "files": 2,
+      "insertions": 4,
+      "deletions": 0
+    },
+    {
+      "commit": "bce1fb6",
+      "when": "2026-11-30 06:27",
+      "subject": "chore: restore upstream file mode for core.py",
+      "merge": false,
+      "phase": "merge1",
+      "files": 1,
+      "insertions": 0,
+      "deletions": 0
+    },
+    {
+      "commit": "cf3c823",
+      "when": "2026-11-30 06:27",
+      "subject": "test: smoke-render the Fieldwork project bundles",
+      "merge": false,
+      "phase": "tracka",
+      "files": 3,
+      "insertions": 156,
+      "deletions": 0
+    },
+    {
+      "commit": "f3f7a7b",
+      "when": "2026-11-30 06:27",
+      "subject": "docs: move the template and site reference out of the root README",
+      "merge": false,
+      "phase": "trackb",
+      "files": 10,
+      "insertions": 1012,
+      "deletions": 898
+    },
+    {
+      "commit": "dc0699a",
+      "when": "2026-11-30 06:28",
+      "subject": "docs: note what changed after milestone m943717d3 closed",
+      "merge": false,
+      "phase": "trackb",
+      "files": 3,
+      "insertions": 55,
+      "deletions": 0
+    },
+    {
+      "commit": "dfa3e7f",
+      "when": "2026-11-30 06:28",
+      "subject": "docs: add a log of pending owner decisions",
+      "merge": false,
+      "phase": "trackb",
+      "files": 2,
+      "insertions": 34,
+      "deletions": 0
+    },
+    {
+      "commit": "f72dc4d",
+      "when": "2026-11-30 06:29",
+      "subject": "docs: point CLAUDE.md at the docs index and add the module layer table",
+      "merge": false,
+      "phase": "trackb",
+      "files": 1,
+      "insertions": 22,
+      "deletions": 6
+    },
+    {
+      "commit": "9c5aa2a",
+      "when": "2026-11-30 06:31",
+      "subject": "docs: add an architecture overview",
+      "merge": false,
+      "phase": "trackb",
+      "files": 2,
+      "insertions": 187,
+      "deletions": 0
+    },
+    {
+      "commit": "a24962b",
+      "when": "2026-11-30 06:31",
+      "subject": "docs: replace dead out/ links and process-rule checkboxes in the plans",
+      "merge": false,
+      "phase": "trackb",
+      "files": 6,
+      "insertions": 107,
+      "deletions": 95
+    },
+    {
+      "commit": "3ce61a3",
+      "when": "2026-11-30 06:32",
+      "subject": "chore: mark the generated mirrors as linguist-generated",
+      "merge": false,
+      "phase": "trackb",
+      "files": 1,
+      "insertions": 8,
+      "deletions": 0
+    },
+    {
+      "commit": "f72db99",
+      "when": "2026-11-30 06:32",
+      "subject": "docs: record licence provenance findings for the template system",
+      "merge": false,
+      "phase": "trackb",
+      "files": 2,
+      "insertions": 48,
+      "deletions": 0
+    },
+    {
+      "commit": "b926950",
+      "when": "2026-11-30 06:32",
+      "subject": "docs: record the integration follow-up fixes and the Windows test environment",
+      "merge": false,
+      "phase": "trackb",
+      "files": 6,
+      "insertions": 14,
+      "deletions": 11
+    },
+    {
+      "commit": "5854be3",
+      "when": "2026-11-30 06:40",
+      "subject": "docs: apply review corrections to CLAUDE.md, architecture, index and decisions",
+      "merge": false,
+      "phase": "trackb",
+      "files": 8,
+      "insertions": 22,
+      "deletions": 19
+    },
+    {
+      "commit": "ab28188",
+      "when": "2026-11-30 06:45",
+      "subject": "merge: add the module layer test and project smoke tests (track A)",
+      "merge": true,
+      "phase": "tracka",
+      "files": 9,
+      "insertions": 789,
+      "deletions": 6
+    },
+    {
+      "commit": "a64365b",
+      "when": "2026-11-30 06:45",
+      "subject": "merge: restructure the documentation and correct the records (track B)",
+      "merge": true,
+      "phase": "trackb",
+      "files": 21,
+      "insertions": 1541,
+      "deletions": 1000
+    },
+    {
+      "commit": "8c03c67",
+      "when": "2026-11-30 06:49",
+      "subject": "test: check dynamic imports and keep the layer table in step with the docs",
+      "merge": false,
+      "phase": "hardening",
+      "files": 3,
+      "insertions": 360,
+      "deletions": 42
+    },
+    {
+      "commit": "90ef2b8",
+      "when": "2026-11-30 17:01",
+      "subject": "merge: integrate GitHub main (8dcc92c) into the platform branch",
+      "merge": true,
+      "phase": "wrapup",
+      "files": 14,
+      "insertions": 128,
+      "deletions": 9
+    },
+    {
+      "commit": "7048f0f",
+      "when": "2026-11-30 17:01",
+      "subject": "docs: record the merge of GitHub main at 8dcc92c",
+      "merge": false,
+      "phase": "wrapup",
+      "files": 2,
+      "insertions": 11,
+      "deletions": 3
+    },
+    {
+      "commit": "d8e9cbd",
+      "when": "2026-11-30 17:19",
+      "subject": "docs: summarize all evidence in docs/evidence.md",
+      "merge": false,
+      "phase": "wrapup",
+      "files": 30,
+      "insertions": 1385,
+      "deletions": 13
+    },
+    {
+      "commit": "00cb577",
+      "when": "2026-11-30 17:37",
+      "subject": "chore: remove the milestone Node baseline runner",
+      "merge": false,
+      "phase": "wrapup",
+      "files": 3,
+      "insertions": 12,
+      "deletions": 68
+    },
+    {
+      "commit": "801581b",
+      "when": "2026-11-30 17:50",
+      "subject": "test: re-capture the CLI installer baseline after the upstream merges",
+      "merge": false,
+      "phase": "wrapup",
+      "files": 2,
+      "insertions": 28,
+      "deletions": 9
+    },
+    {
+      "commit": "9e0b301",
+      "when": "2026-11-30 18:03",
+      "subject": "docs: add docs/roadmap.md as the one status of all plans",
+      "merge": false,
+      "phase": "wrapup",
+      "files": 6,
+      "insertions": 250,
+      "deletions": 22
+    }
+  ],
+  "history_phases": {
+    "checkpoint": {
+      "name": "Template work committed",
+      "commits": 1,
+      "merges": 0,
+      "from": "2026-11-29 13:15",
+      "to": "2026-11-29 13:15",
+      "insertions": 136349,
+      "deletions": 481
+    },
+    "baseline": {
+      "name": "Milestone: baseline",
+      "commits": 3,
+      "merges": 0,
+      "from": "2026-11-29 13:20",
+      "to": "2026-11-29 13:45",
+      "insertions": 12659,
+      "deletions": 24
+    },
+    "findings": {
+      "name": "Milestone: audit and findings",
+      "commits": 16,
+      "merges": 0,
+      "from": "2026-11-29 14:41",
+      "to": "2026-11-29 14:59",
+      "insertions": 575,
+      "deletions": 207
+    },
+    "closure": {
+      "name": "Milestone: closure",
+      "commits": 3,
+      "merges": 0,
+      "from": "2026-11-29 15:25",
+      "to": "2026-11-29 16:44",
+      "insertions": 2671,
+      "deletions": 40
+    },
+    "proposals": {
+      "name": "Post-closure proposals",
+      "commits": 14,
+      "merges": 0,
+      "from": "2026-11-29 18:49",
+      "to": "2026-11-29 19:58",
+      "insertions": 2072,
+      "deletions": 502
+    },
+    "fixes": {
+      "name": "Guide and Windows fix",
+      "commits": 2,
+      "merges": 0,
+      "from": "2026-11-29 21:06",
+      "to": "2026-11-30 01:28",
+      "insertions": 493,
+      "deletions": 41
+    },
+    "merge1": {
+      "name": "First upstream merge",
+      "commits": 3,
+      "merges": 1,
+      "from": "2026-11-30 06:19",
+      "to": "2026-11-30 06:27",
+      "insertions": 4,
+      "deletions": 0
+    },
+    "tracka": {
+      "name": "Cleanup track A: tests",
+      "commits": 4,
+      "merges": 1,
+      "from": "2026-11-30 06:25",
+      "to": "2026-11-30 06:45",
+      "insertions": 789,
+      "deletions": 6
+    },
+    "trackb": {
+      "name": "Cleanup track B: documents",
+      "commits": 12,
+      "merges": 1,
+      "from": "2026-11-30 06:25",
+      "to": "2026-11-30 06:45",
+      "insertions": 1570,
+      "deletions": 1029
+    },
+    "hardening": {
+      "name": "Layer test hardening",
+      "commits": 1,
+      "merges": 0,
+      "from": "2026-11-30 06:49",
+      "to": "2026-11-30 06:49",
+      "insertions": 360,
+      "deletions": 42
+    },
+    "wrapup": {
+      "name": "Wrap-up",
+      "commits": 6,
+      "merges": 1,
+      "from": "2026-11-30 17:01",
+      "to": "2026-11-30 18:03",
+      "insertions": 1686,
+      "deletions": 115
+    }
+  },
+  "history_commits_per_day": {
+    "2026-11-29": 38,
+    "2026-11-30": 27
+  },
+  "history_upstream_commits_merged": [
+    {
+      "commit": "281e453",
+      "when": "2026-11-23 09:38",
+      "subject": "fix(i18n): 🐞 infer RTL for mixed-script previews (#588)"
+    },
+    {
+      "commit": "7e935ad",
+      "when": "2026-11-23 13:08",
+      "subject": "docs: add GitHub CLI skill installation command (#591)"
+    },
+    {
+      "commit": "f823ab5",
+      "when": "2026-11-23 17:06",
+      "subject": "fix(design): keep logo generate.py from crashing on a non-UTF-8 stdout (#592)"
+    },
+    {
+      "commit": "e8b065f",
+      "when": "2026-11-23 22:10",
+      "subject": "perf: skip synonym replacements when no rule matches (#593)"
+    },
+    {
+      "commit": "f2f7266",
+      "when": "2026-11-24 12:09",
+      "subject": "fix(gallery): improve watermark contrast and add status badges to style cards (#573) (#594)"
+    },
+    {
+      "commit": "a4fc248",
+      "when": "2026-11-24 14:10",
+      "subject": "feat(copilot): add workspace-level Copilot instructions and docs (#241)"
+    },
+    {
+      "commit": "cc7b20d",
+      "when": "2026-11-24 17:05",
+      "subject": "feat(antigravity): add workspace-level instructions (AGENTS.md) and docs (#595)"
+    },
+    {
+      "commit": "8db3633",
+      "when": "2026-11-24 22:05",
+      "subject": "feat(search): support exact hex palette lookup (#598)"
+    },
+    {
+      "commit": "bde080f",
+      "when": "2026-11-26 00:34",
+      "subject": "fix(ui-styling): find installed shadcn components under src/ and custom aliases (#602)"
+    },
+    {
+      "commit": "b73ee96",
+      "when": "2026-11-26 06:08",
+      "subject": "feat: add PySide6 / Qt (qfluentwidgets) stack (#600)"
+    },
+    {
+      "commit": "a0d0410",
+      "when": "2026-11-26 18:05",
+      "subject": "docs: sync Chinese README with English version (#603)"
+    },
+    {
+      "commit": "0170613",
+      "when": "2026-11-26 14:07",
+      "subject": "fix(design): keep cip search.py --cip-brief from crashing on a non-UTF-8 stdout (#605)"
+    },
+    {
+      "commit": "3442615",
+      "when": "2026-11-27 00:06",
+      "subject": "feat(motion): add ambient / continuous decoration presets (#604)"
+    },
+    {
+      "commit": "b244c04",
+      "when": "2026-11-26 20:05",
+      "subject": "fix(design): read .env files as UTF-8 in the logo, cip and icon generators (#606)"
+    },
+    {
+      "commit": "13e1b98",
+      "when": "2026-11-27 06:06",
+      "subject": "fix(ui-styling): guard existing .cts/.mts Tailwind configs (#607)"
+    },
+    {
+      "commit": "9086b92",
+      "when": "2026-11-27 09:05",
+      "subject": "fix(design-system): match dark-mode query markers at word starts (#608)"
+    },
+    {
+      "commit": "72e5fc7",
+      "when": "2026-11-27 09:35",
+      "subject": "fix(skill): 🐞 resolve search examples from the skill directory (#610)"
+    },
+    {
+      "commit": "11ca2b3",
+      "when": "2026-11-26 23:07",
+      "subject": "docs: correct WCAG large-text and contrast claims in brand skills (#612)"
+    },
+    {
+      "commit": "75992e4",
+      "when": "2026-11-29 00:35",
+      "subject": "fix(motion): ♿ wire the manual switch in ambient presets (#616)"
+    },
+    {
+      "commit": "968fb31",
+      "when": "2026-11-29 03:34",
+      "subject": "fix(design-system): 🐞 recognize explicit AMOLED queries (#617)"
+    },
+    {
+      "commit": "8dcc92c",
+      "when": "2026-11-30 15:04",
+      "subject": "feat(cli): add MiniMax Code platform (--ai minimax) (#618)"
+    }
+  ],
+  "roadmap_status_counts": {
+    "Pending decision": 14,
+    "In progress": 4,
+    "Done": 39,
+    "Planned": 22,
+    "Dropped": 8
+  }
 }

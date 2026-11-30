@@ -25,12 +25,12 @@ gone before the wrap-up; see
 
 | Item | Value |
 | --- | --- |
-| Revision | `7048f0f` (gates and measurements), 2026-11-30 |
+| Revision | `9e0b301` (gates and measurements), 2026-11-30, the cleaned tree. Later commits change only documents. |
 | Operating system | Windows 10 Home, build 19045.6466 |
 | Python | CPython 3.13.18; pytest 9.2.0 in the local `.venv` |
-| Node | v24.22.3, first on `PATH`. No npm and no `node_modules`, so the Node gates did not run (row N1). |
+| Node | v24.22.3 first on `PATH`; npm 11.9.0; dependencies from `npm ci` in `cli/` and `gallery/` (owner-approved, decision D9); browser tests on installed Edge 158.0.4370.45 through Playwright 1.61.1 |
 | Shell | Git Bash 4.4.23 |
-| Raw logs | [docs/evidence/wrap-up-2026-11-30/gates/](evidence/wrap-up-2026-11-30/gates/), one log per check, with `env.txt` and `status.txt` |
+| Raw logs | [gates/python/](evidence/wrap-up-2026-11-30/gates/python/) and [gates/node/](evidence/wrap-up-2026-11-30/gates/node/), one log per check, with `env.txt`, `node-env.txt` and `status.txt` |
 | Measurements | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json), written by [measure.py](evidence/wrap-up-2026-11-30/measure.py) |
 
 The gate commands, run from the repository root:
@@ -51,31 +51,43 @@ bash scripts/smoke-stacks.sh
 python -B -m unittest -v scripts/tests/test_community_docs.py
 python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p "test_*.py"
 .venv/Scripts/python.exe -m pytest .claude/skills -q -p no:cacheprovider --basetemp=<writable folder>
+npm --prefix cli run typecheck
+npm --prefix cli run build
+cd cli && npx playwright test --config=<temporary copy of playwright.config.ts with channel: msedge>
+cd gallery && npm test && npm run build
+node --test gallery/tests/refactor-browser-baseline.test.mjs   # UIPRO_REFACTOR_GALLERY_ROOT, UIPRO_BASELINE_BROWSER=<msedge.exe>
+node --test stack/tests/refactor-stack-baseline.test.mjs       # stack/node_modules linked to cli/node_modules, PW_EXECUTABLE_PATH=<msedge.exe>
 ```
+
+The Edge config and the `stack/node_modules` link were temporary and are not in the
+repository. CI uses Playwright's own Chromium and a symbolic link instead.
 
 ## 1. Gates on the pull request branch
 
 | ID | Claim | Number | How measured | Raw data | Label |
 | --- | --- | --- | --- | --- | --- |
-| G1 | The canonical Python suite passes | 535 tests ran: 534 passed, 1 skipped, 0 failed | `unittest discover -p "test_*.py"` | [full-canonical.txt](evidence/wrap-up-2026-11-30/gates/full-canonical.txt) | Fresh |
-| G2 | The mirrored skill suites pass | 695 passed, 1 skipped, 9,988 subtests passed | `pytest .claude/skills` | [skill-pytest.txt](evidence/wrap-up-2026-11-30/gates/skill-pytest.txt) | Fresh |
-| G3 | The frozen Python baselines hold | 12 of 12 tests pass | `unittest discover -p "test_refactor_*_baseline.py"` | [frozen-baselines.txt](evidence/wrap-up-2026-11-30/gates/frozen-baselines.txt) | Fresh |
-| G4 | The search core tests pass | 55 of 55 | `unittest discover -p "test_core*.py"` | [test-core.txt](evidence/wrap-up-2026-11-30/gates/test-core.txt) | Fresh |
+| G1 | The canonical Python suite passes | 535 tests ran: 534 passed, 1 skipped, 0 failed | `unittest discover -p "test_*.py"` | [full-canonical.txt](evidence/wrap-up-2026-11-30/gates/python/full-canonical.txt) | Fresh |
+| G2 | The mirrored skill suites pass | 695 passed, 1 skipped, 9,988 subtests passed | `pytest .claude/skills` | [skill-pytest.txt](evidence/wrap-up-2026-11-30/gates/python/skill-pytest.txt) | Fresh |
+| G3 | The frozen Python baselines hold | 12 of 12 tests pass | `unittest discover -p "test_refactor_*_baseline.py"` | [frozen-baselines.txt](evidence/wrap-up-2026-11-30/gates/python/frozen-baselines.txt) | Fresh |
+| G4 | The search core tests pass | 55 of 55 | `unittest discover -p "test_core*.py"` | [test-core.txt](evidence/wrap-up-2026-11-30/gates/python/test-core.txt) | Fresh |
 | G5 | The module layer rule holds | 5 layers, 2 allowed lazy exceptions, no violation | `test_module_layers.py`, inside G1 | G1 log | Fresh |
-| G6 | The data validators pass | 36 runtime CSV files; 12 domain files, 23 stack files and `ui-reasoning.csv`; 26 platforms and 3 locked examples; catalog summary current | the four validator commands | [validate-csv.txt](evidence/wrap-up-2026-11-30/gates/validate-csv.txt), [validate-data.txt](evidence/wrap-up-2026-11-30/gates/validate-data.txt), [agent-guide.txt](evidence/wrap-up-2026-11-30/gates/agent-guide.txt), [catalog-summary.txt](evidence/wrap-up-2026-11-30/gates/catalog-summary.txt) | Fresh |
-| G7 | Every domain and stack answers a smoke query | 12 of 12 domains, 23 of 23 stacks | `smoke-domains.sh`, `smoke-stacks.sh` | [smoke-domains.txt](evidence/wrap-up-2026-11-30/gates/smoke-domains.txt), [smoke-stacks.txt](evidence/wrap-up-2026-11-30/gates/smoke-stacks.txt) | Fresh |
-| G8 | The mirrors match their sources | in sync | `sync-assets.mjs --check` | [asset-sync.txt](evidence/wrap-up-2026-11-30/gates/asset-sync.txt) | Fresh |
-| G9 | The release version updater works | 14 of 14 Node tests | `node --test` | [release-version.txt](evidence/wrap-up-2026-11-30/gates/release-version.txt) | Fresh |
-| G10 | The community docs test passes | 1 of 1 | `unittest -v test_community_docs.py`. Calling the file directly with `python` runs no test at all, so an empty run proves nothing. | [community-docs.txt](evidence/wrap-up-2026-11-30/gates/community-docs.txt) | Fresh |
-| G11 | The fast checks take about a minute | 75 s for the 13 checks before the two full suites (the fast list in `CLAUDE.md` is a subset); the full suites took 218 s (G1) and 237 s (G2) | whole seconds per check | [status.txt](evidence/wrap-up-2026-11-30/gates/status.txt) | Fresh |
-| N1 | Node gates: CLI type check, CLI build, CLI Playwright suite with the frozen installer baseline, gallery tests and build, gallery and stack browser baselines | not run | They need `npm ci` in `cli/` and `gallery/` (decision D9). `8dcc92c` added a platform, so the frozen CLI installer baseline is expected to move. | none | Not verified |
-| N2 | Hosted CI (Ubuntu, Node 20) | never run for this branch | Nothing has been pushed. | none | Not verified |
+| G6 | The data validators pass | 36 runtime CSV files; 12 domain files, 23 stack files and `ui-reasoning.csv`; 26 platforms and 3 locked examples; catalog summary current | the four validator commands | [validate-csv.txt](evidence/wrap-up-2026-11-30/gates/python/validate-csv.txt), [validate-data.txt](evidence/wrap-up-2026-11-30/gates/python/validate-data.txt), [agent-guide.txt](evidence/wrap-up-2026-11-30/gates/python/agent-guide.txt), [catalog-summary.txt](evidence/wrap-up-2026-11-30/gates/python/catalog-summary.txt) | Fresh |
+| G7 | Every domain and stack answers a smoke query | 12 of 12 domains, 23 of 23 stacks | `smoke-domains.sh`, `smoke-stacks.sh` | [smoke-domains.txt](evidence/wrap-up-2026-11-30/gates/python/smoke-domains.txt), [smoke-stacks.txt](evidence/wrap-up-2026-11-30/gates/python/smoke-stacks.txt) | Fresh |
+| G8 | The mirrors match their sources | in sync | `sync-assets.mjs --check` | [asset-sync.txt](evidence/wrap-up-2026-11-30/gates/python/asset-sync.txt) | Fresh |
+| G9 | The release version updater works | 14 of 14 Node tests | `node --test` | [release-version.txt](evidence/wrap-up-2026-11-30/gates/python/release-version.txt) | Fresh |
+| G10 | The community docs test passes | 1 of 1 | `unittest -v test_community_docs.py`. Calling the file directly with `python` runs no test at all, so an empty run proves nothing. | [community-docs.txt](evidence/wrap-up-2026-11-30/gates/python/community-docs.txt) | Fresh |
+| G11 | The fast checks take about a minute | 74 s for the 13 checks before the two full suites (the fast list in `CLAUDE.md` is a subset); the full suites took 216 s (G1) and 226 s (G2) | whole seconds per check | [status.txt](evidence/wrap-up-2026-11-30/gates/python/status.txt) | Fresh |
+| N1 | The CLI type check and build pass | both pass; the build uses the TypeScript fallback because Bun is not installed | `npm --prefix cli run typecheck`, `npm --prefix cli run build` | [cli-typecheck.txt](evidence/wrap-up-2026-11-30/gates/node/cli-typecheck.txt), [cli-build.txt](evidence/wrap-up-2026-11-30/gates/node/cli-build.txt) | Fresh |
+| N1a | The CLI end-to-end suite passes, including the frozen installer baseline | 63 of 63 | Playwright 1.61.1 on installed Edge | [cli-playwright.txt](evidence/wrap-up-2026-11-30/gates/node/cli-playwright.txt) | Fresh |
+| N1b | The gallery tests and build pass | 16 of 16 tests; the build passes | `npm test`, `npm run build` in `gallery/` | [gallery-test.txt](evidence/wrap-up-2026-11-30/gates/node/gallery-test.txt), [gallery-build.txt](evidence/wrap-up-2026-11-30/gates/node/gallery-build.txt) | Fresh |
+| N1c | The gallery and stack browser baselines hold | 2 of 2 and 2 of 2 | `node --test` on Edge | [gallery-browser-baseline.txt](evidence/wrap-up-2026-11-30/gates/node/gallery-browser-baseline.txt), [stack-baseline.txt](evidence/wrap-up-2026-11-30/gates/node/stack-baseline.txt) | Fresh |
+| N2 | Hosted CI (Ubuntu, Node 20, Playwright's own Chromium) | never run for this branch | Nothing has been pushed. | none | Not verified |
 
 ## 2. Search quality
 
 | ID | Claim | Number | How measured | Raw data | Label |
 | --- | --- | --- | --- | --- | --- |
-| R1 | The relevance gate passes on 92 graded cases | all cases: precision at 1 0.8205, precision at 3 0.3932, MRR at 3 0.8761, nDCG at 3 0.8659, negative abstention 0.9810, routing accuracy 1.0, typo recovery at 3 1.0, design-system coherence 1.0 | `python scripts/evaluate-relevance.py` | [relevance.txt](evidence/wrap-up-2026-11-30/gates/relevance.txt), [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
+| R1 | The relevance gate passes on 92 graded cases | all cases: precision at 1 0.8205, precision at 3 0.3932, MRR at 3 0.8761, nDCG at 3 0.8659, negative abstention 0.9810, routing accuracy 1.0, typo recovery at 3 1.0, design-system coherence 1.0 | `python scripts/evaluate-relevance.py` | [relevance.txt](evidence/wrap-up-2026-11-30/gates/python/relevance.txt), [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
 | R2 | The held-out split | precision at 1 0.7368, MRR at 3 0.8158, nDCG at 3 0.8086, abstention 0.9619, routing 1.0, typo 1.0, coherence 1.0 | same | same | Fresh |
 | R3 | No relevance floor was lowered | all 24 floors are identical at `aa172c0` (the branch before the merges), `968fb31` (upstream) and `7048f0f` | compare every `floor` value in `relevance-thresholds.json` at the three revisions with `git show` | `src/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json` | Fresh |
 | R4 | The proposed final targets | 5 of 7 met. Not met: MRR at 3 (0.876, target 0.88) and nDCG at 3 (0.866, target 0.92). | R1 against `proposedFinalTargets` in the thresholds file | same | Fresh |
@@ -91,20 +103,21 @@ R1 and R5 differ because upstream added two graded cases for the new
 | B1 | The first upstream merge kept the branch's files | Of 627 files that only the branch changed, all are identical after the merge except 9: the search and pipeline baselines and the search baseline test, in the source and both mirrors. All 118 files that only upstream changed are identical. 26 files changed on both sides were resolved by hand. | `git diff --quiet` per file between each parent and `c4be48c` | Git history | Fresh |
 | B2 | Frozen expectations moved only where upstream forced them | `c4be48c`: new `pyside6-qss` stack (search key, error text, 35 to 36 CSVs, 22 to 23 stacks twice, relevance fixture), 3 new `motion.csv` rows, new `lang` and `direction` keys, both relevance fingerprints. `90ef2b8`: 25 to 26 platforms. | commit messages checked against the diffs; G3 passes | [architecture.md](architecture.md), "Expectations that moved with the upstream merge" | Fresh |
 | B3 | The track merges dropped nothing | all 9 files of track A and all 21 files of track B are identical in their merges `ab28188` and `a64365b` | `git diff --quiet` per file | Git history | Fresh |
+| B5 | The frozen CLI installer baseline moved only where upstream forced it | 276 to 277 installed files and a new hash. A build of `aa172c0` reproduces the old values, builds of `8c03c67` and the branch give the new ones, and the one new installed file is upstream's `data/stacks/pyside6-qss.csv` (`c4be48c`). `minimax` joins the valid `--ai` types (`8dcc92c`). | the frozen probe run against builds of the three revisions | message of commit `801581b`; [architecture.md](architecture.md) | Fresh |
 | B4 | Behavior changes after the milestone closed are unratified | 13 proposals (P2-C01 to C13) and `aa172c0`. The changes users can notice: C04 (CIP renderer exits 1 on failure), C08 (`--domain` with `--stack` or `--design-system` exits 2; unknown domain raises `ValueError`), C11 (installs no longer contain `tests/`), C12 (3 tracked coverage files deleted). | commit history | [decisions.md](decisions.md), D2 | Fresh |
 
 ## 4. Size of the template and site system
 
 | ID | Claim | Number | How measured | Raw data | Label |
 | --- | --- | --- | --- | --- | --- |
-| S1 | Templates | 201 templates in 33 families. The eight software-delivery families hold 51 of them: 50 Fieldwork templates and the Product Delivery Catalog. | `render_page.py --list --json` | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
+| S1 | Templates | 201 templates in 33 families, from 8 in the largest family down to 1 (`templates_per_family`). The eight software-delivery families hold 51 of them: 50 Fieldwork templates and the Product Delivery Catalog. | `render_page.py --list --json` | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
 | S2 | Modules | 113 top-level Python modules in `src/ui-ux-pro-max/scripts/`, 82 of them `template_*`. Upstream has 6. | file count | same | Fresh |
 | S3 | Coupling | 298 import statements between the modules; 41 distinct private names imported across modules, in 30 statements | `ast` walk over the top-level modules, function-level imports included | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
 | S4 | Interface languages with bundled labels | 10: en, fa, ar, he, zh, ja, hi, de, es, fr | `template_locale.UI_LANGUAGES` | same | Fresh |
 | S5 | Catalog photographs | 12 JPEGs, 2,032,946 bytes | `git ls-tree -l` on `template_media/` | Git | Fresh |
 | S6 | Platforms the installer supports | 26 platform configs | file count; G6 | same | Fresh |
 | S7 | What the template system adds to every install | 131 more runtime files (46 to 177) and 3,620,584 more bytes (3.45 MiB, about 3.6 MB) in `cli/assets/data` and `cli/assets/scripts` without `tests/`, compared with `origin/main` | `git ls-tree -l` at both revisions | same | Fresh |
-| S8 | Size of the pull request against `origin/main` | 61 commits; 670 files changed, 156,145 insertions, 943 deletions (at `7048f0f`, before the cleanup) | `git rev-list --count`, `git diff --shortstat` | same | Fresh |
+| S8 | Size of the pull request against `origin/main` | 65 commits; 695 files changed, 157,708 insertions, 943 deletions (at `9e0b301`) | `git rev-list --count`, `git diff --shortstat` | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
 
 ## 5. Catalog counts in README and SKILL.md
 
@@ -136,7 +149,7 @@ Exact-match checks cannot rule out re-typed code or design derivation.
 | ID | Claim | Number | How measured | Raw data | Label |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Audit and outcome | 15 behavior-preserving findings: 13 implemented, 2 deferred. 13 behavior-changing proposals, all implemented after closure. | audit and per-finding verification | [phase-2.md](milestones/m943717d3/phase-2.md), [phase-3.md](milestones/m943717d3/phase-3.md), [refactor-report.md](milestones/m943717d3/refactor-report.md) | Historical |
-| M2 | Frozen behavior tests at the candidate | 18 of 18 (12 Python, 6 Node and browser) at `fe41414` | unittest and `run-node-baselines.ps1` | [phase-4.md](milestones/m943717d3/phase-4.md); no log kept | Historical |
+| M2 | Frozen behavior tests at the candidate | 18 of 18 (12 Python, 6 Node and browser) at `fe41414` | unittest and `run-node-baselines.ps1` (removed 2026-11-30) | [phase-4.md](milestones/m943717d3/phase-4.md); no log kept | Historical |
 | M3 | Full gates at `fbbb125` | `verify:data`: 506 canonical tests passed, 1 skipped; mirrored suites 650 passed, 1 skipped, 9,938 subtests; CLI build and type check passed; CLI Playwright 57 of 57 (Playwright 1.61.1, Edge 158.0.4370.45) | Windows 10 19045, Python 3.13.18, Node 24.22.3 | [evidence/follow-up/logs/](milestones/m943717d3/evidence/follow-up/logs/) | Historical |
 | M4 | Speed: medians of 5 timed trials after 1 warm-up | warm ranking batch 11.540 to 5.627 ms (-51.24%); warm design tokens 35.386 to 12.467 ms (-64.77%); Fieldwork operations export 193.769 to 114.143 ms (-41.09%); compiled installer dry run 306.000 to 239.689 ms (-21.67%); cold gallery CSV parser 204.694 to 96.159 ms (-53.02%, unchanged code, so session noise); cold search CLI 218.873 to 257.568 ms (+17.68%, see M5) | [benchmark.py](milestones/m943717d3/benchmark.py) on an Intel i7-6700HQ, 4 cores, 15.94 GB RAM | raw samples in refactor-report.md; `benchmark.py` cannot run now because the `.temp/m943717d3` clients it needs are gone | Historical |
 | M5 | The cold-search slowdown did not reproduce | 64 alternating pairs: +0.69% between medians; 96-pair replication: -0.11%; pooled 160 pairs: +0.29%, paired median +1.51 ms, 95% block-bootstrap interval [+0.05, +4.96] ms | `cold-control.py`, fresh Python process per sample, 20,000 bootstrap draws | [cold-search-results.json](milestones/m943717d3/evidence/follow-up/cold-search-results.json), [replication](milestones/m943717d3/evidence/follow-up/replication/cold-search-results.json), [pooled](milestones/m943717d3/evidence/follow-up/cold-search-pooled.json) | Historical |
@@ -164,7 +177,17 @@ own revision; none was rerun.
 | --- | --- | --- | --- | --- | --- |
 | J1 | Search data overhaul | 9 phases; 192 products and 161 reasoning rows at the start (now 194 and 194, C1); 589 rows refreshed; relevance and test counts per journal | [docs/journals/](journals/) | none cited | Not verified |
 
-## 10. Numbers that disagree
+## 10. History and cleanup
+
+| ID | Claim | Number | How measured | Raw data | Label |
+| --- | --- | --- | --- | --- | --- |
+| H1 | Commits on the branch ahead of `origin/main` | 65 at `9e0b301`: 38 on 2026-11-29 and 27 on 2026-11-30, 5 of them merges | `git log origin/main..HEAD` | `history_commits`, `history_commits_per_day` in [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
+| H2 | The history in phases | 11 phases, from the template checkpoint (1 commit, 565 files, 136,349 lines added) to the wrap-up, with commits, merges, times and lines for each | `git diff --numstat` of each commit against its first parent; the phases are explicit commit lists in [measure.py](evidence/wrap-up-2026-11-30/measure.py) | `history_phases` in measurements.json | Fresh |
+| H3 | Upstream commits merged | 21: 20 in `c4be48c` and 1 in `90ef2b8` | `git log 6ec2bb5..origin/main` | `history_upstream_commits_merged` | Fresh |
+| H4 | Branches, worktrees and local folders cleaned | 8 branches deleted with `git branch -d`; 3 worktrees removed; `out/` from 546 MB to 40 MB (27,008 files and 484.7 MB removed); `.temp/` (1.7 GB) removed | `du -sh`, file sizes, Git | [cleanup.txt](evidence/wrap-up-2026-11-30/cleanup.txt) | Fresh |
+| P1 | Status of every planned item | 87 items in [roadmap.md](roadmap.md): 39 done, 4 in progress, 22 planned, 8 dropped, 14 waiting for an owner decision | first status word in the Status column of each roadmap table | `roadmap_status_counts` in measurements.json | Fresh |
+
+## 11. Numbers that disagree
 
 | ID | Where | Disagreement | Current value | Action |
 | --- | --- | --- | --- | --- |

@@ -1,0 +1,10 @@
+✔ website stack setup and audit preserve their public contract (27935.5952ms)
+✔ website audit checks browser Tab stops and computed accessible names (24032.3184ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52116.9012

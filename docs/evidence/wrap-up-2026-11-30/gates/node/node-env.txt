@@ -1,0 +1,6 @@
+rev: 9e0b301f1eb66507723c49ecc2be9714e173a1fb
+date: 2026-11-30T18:13:05+01:00
+node: v24.22.3
+npm: 11.9.0
+edge: 158.0.4370.45
+playwright: Version 1.61.1

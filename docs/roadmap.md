@@ -53,9 +53,9 @@ All 15 are pending. Details and recommendations are in
 | D6 | Describe the template system in the installed skill document | Pending decision | Follow-up pull request; changes the generated files for 26 platforms |
 | D7 | Ship the template system in every install | Pending decision | A possible opt-out, which D8 would make easier |
 | D8 | Module restructure | Pending decision; recommended as a follow-up | Section 9 |
-| D9 | Verify the Node side | Applied on 2026-11-30 with the owner's approval of `npm ci`; the hosted CI run still waits for a push | Row N2 |
+| D9 | Verify the Node side | In progress: local Node gates run and pass since 2026-11-30 (owner approved `npm ci`); the hosted CI run still waits for a push | Row N2 |
 | D10 | Documentation drift inherited from upstream | Pending decision | README stack count and wording, SKILL.md stack list |
-| D11 | Pause Codex during the cleanup | Applied for the wrap-up | Nothing |
+| D11 | Pause Codex during the cleanup | Done: decided and applied for the wrap-up on 2026-11-30 | Nothing |
 | D12 | Links into `out/` | Pending decision; applied provisionally as plain text | Nothing |
 | D13 | Send generic fixes upstream | Pending decision; after D2 | Upstream pull requests |
 | D14 | Keep the visual editor plan in Persian | Pending decision | Nothing; section 4 carries its status in English |
