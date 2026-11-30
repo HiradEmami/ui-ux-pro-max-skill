@@ -13,10 +13,10 @@ owner has not confirmed it).
 | --- | --- | --- | --- |
 | D1 | Is the fork its own product, or a superset that keeps tracking upstream (`nextlevelbuilder/ui-ux-pro-max-skill`)? | Superset that tracks upstream. | Pending |
 | D2 | Ratify or revert proposals P2-C01 to P2-C13 and `aa172c0` (the dashboard socket fix)? They changed behavior after milestone m943717d3 closed, and no owner approval is recorded. See [the status note in the refactor report](milestones/m943717d3/refactor-report.md). `e338307` also restores import-time `.env` loading in `icon/generate.py`, which partly reverts C10's lazy setup to match upstream. Ratifying C10 means accepting it in this form. | Ratify all. | Pending |
-| D3 | Integration strategy for the 20 newer upstream commits on GitHub `main`. | Merge `origin/main`. The merge is commit `c4be48c`, and the cleanup builds on it. | Pending. Applied provisionally by the cleanup; not yet confirmed by the owner. |
+| D3 | Integration strategy for the 21 newer upstream commits on GitHub `main`. | Merge `origin/main`. The merges are commits `c4be48c` (20 commits, up to `968fb31`) and `90ef2b8` (1 commit, `8dcc92c`), and the cleanup builds on them. | Pending. Applied provisionally by the cleanup; not yet confirmed by the owner. |
 | D4 | Licence provenance: confirm that the 12 template JPEGs are AI-generated, accept the Gentelella-inspired (MIT) structure of the palette dashboard specimen, and keep the `.codex` template bundles out of the repository. See [provenance.md](provenance.md). | Confirm, and credit Gentelella. | Pending |
 | D5 | The version split: the skill manifests are at 2.15.0 and `cli/package.json` is at 2.5.0. | Leave it and document why. The reason is in [architecture.md](architecture.md). | Pending |
-| D6 | Describe the template and site system in the installed skill document. This changes the generated files for all 25 platforms. | Yes, with a short section. | Pending |
+| D6 | Describe the template and site system in the installed skill document. This changes the generated files for all 26 platforms. | Yes, with a short section. | Pending |
 | D7 | Keep shipping the template system in every install (+131 runtime files, about 3.6 MB). | Keep for now. | Pending |
 | D8 | Move `src/ui-ux-pro-max/scripts/` into subpackages and rename the history-named modules. | Defer to a follow-up. | Pending |
 | D9 | Verify the Node side: run `npm ci` in a worktree, and push a draft branch so the Tests workflow runs. | Both. | Pending |

@@ -105,7 +105,7 @@ The sync normalizes text to LF. It leaves out fonts, images, `__pycache__`,
 `src/ui-ux-pro-max/scripts/template_media/` are copied byte for byte.
 
 An install (`uipro init`) does three things. It renders the skill document for
-the chosen platform from `src/ui-ux-pro-max/templates/` (25 platform configs in
+the chosen platform from `src/ui-ux-pro-max/templates/` (26 platform configs in
 `templates/platforms/`). It copies `data/` and `scripts/` from the bundled
 assets, leaving out every `tests/` folder. It copies the six sub-skills. The npm
 package `files` list also excludes `assets/**/tests/**`. The template and site
@@ -188,3 +188,11 @@ covers the merge.
 - `refactor-pipeline-baseline.json`: `csv-current` went from 35 to 36 CSV files, `semantic-current` from 22 to 23 stack files, `smoke-stacks-registry-guard` from 22 to 23 stacks, and `relevance-invalid-fixture` gained `pyside6-qss`.
 - `relevance-thresholds.json`: the oracle fingerprint comes from `origin/main` and the runtime fingerprint was recomputed. No floor was lowered.
 - `refactor-m943717d3-site.json` did not change.
+
+The second merge `90ef2b8` brought in GitHub `main` at `8dcc92c` (one commit,
+which adds the MiniMax Code platform as the 26th platform config). It moved one
+expectation:
+
+- `refactor-pipeline-baseline.json`: `agent-guide-current` now reports 26
+  platforms instead of 25, because `scripts/validate-agent-guide.py` raised
+  `PLATFORM_COUNT` with the new config.
