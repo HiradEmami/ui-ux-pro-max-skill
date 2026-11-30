@@ -16,16 +16,20 @@ loads the higher one. The test fails if a listed exception disappears or
 stops pointing upward, so the list cannot rot.
 
 The same layer table is documented in ``CLAUDE.md`` and ``docs/architecture.md``.
-Change all three together.
+``test_layer_table_matches_docs`` compares all three, so change them together.
 
-Only static imports are followed: ``import x``, ``from x import y`` and
-``import_module("x")`` with a literal name. A module name assembled at run
-time (``template_presets`` builds ``template_preset_<kind>``) is not visible
-to this test; every such target sits in the same layer as its caller.
+Imports are followed when they are ``import x``, ``from x import y`` or
+``import_module("x")`` / ``import_module(name="x")`` with a literal name. A
+module name assembled at run time cannot be followed, so the test fails on
+every such call except the one allowed case: ``template_presets`` builds
+``template_preset_<kind>``, and every target of that call sits in the same
+layer as its caller. Relative imports are rejected outright, because the
+scan resolves siblings by absolute name.
 """
 
 import ast
 from pathlib import Path
+import re
 import unittest
 
 
@@ -68,6 +72,9 @@ ALLOWED_UPWARD = (
     ("preview", "template_brand"),
 )
 
+# (module, constant prefix): the only call that builds a module name at run time.
+ALLOWED_COMPUTED_IMPORT = ("template_presets", "template_preset_")
+
 NAMED_LAYER = {name: layer for layer, names in LAYER_MODULES.items() for name in names}
 
 
@@ -83,17 +90,91 @@ def top_level_modules():
     return sorted(path.stem for path in SCRIPTS.glob("*.py"))
 
 
-def _literal_import_module(node):
-    """Return the module name of ``import_module("x")`` / ``__import__("x")``."""
-    if not isinstance(node, ast.Call) or not node.args:
-        return None
+def _import_call_name_argument(node):
+    """Return the name argument of an import_module/__import__ call.
+
+    Returns ``False`` when ``node`` is not such a call, ``None`` when the call
+    passes no name at all, and the argument expression otherwise.
+    """
+    if not isinstance(node, ast.Call):
+        return False
     function = node.func
     name = function.attr if isinstance(function, ast.Attribute) else getattr(function, "id", None)
     if name not in ("import_module", "__import__"):
-        return None
-    first = node.args[0]
-    if isinstance(first, ast.Constant) and isinstance(first.value, str):
-        return first.value.split(".")[0]
+        return False
+    if node.args:
+        return node.args[0]
+    for keyword in node.keywords:
+        if keyword.arg == "name":
+            return keyword.value
+    return None
+
+
+def _literal_import_module(node):
+    """Return the module name of ``import_module("x")`` / ``import_module(name="x")``."""
+    argument = _import_call_name_argument(node)
+    if isinstance(argument, ast.Constant) and isinstance(argument.value, str):
+        return argument.value.split(".")[0]
+    return None
+
+
+def _is_allowed_computed_import(source, argument):
+    """The one computed import: ``import_module("template_preset_" + kind)``."""
+    return (
+        source == ALLOWED_COMPUTED_IMPORT[0]
+        and isinstance(argument, ast.BinOp)
+        and isinstance(argument.op, ast.Add)
+        and isinstance(argument.left, ast.Constant)
+        and argument.left.value == ALLOWED_COMPUTED_IMPORT[1]
+    )
+
+
+def find_unchecked_imports(modules):
+    """Return descriptions of imports the layer scan cannot follow."""
+    problems = []
+    for source in modules:
+        path = SCRIPTS / f"{source}.py"
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level > 0:
+                problems.append(
+                    f"{source}.py:{node.lineno} uses a relative import "
+                    f"(from {'.' * node.level}{node.module or ''} import ...)"
+                )
+                continue
+            argument = _import_call_name_argument(node)
+            if argument is False:
+                continue
+            literal = isinstance(argument, ast.Constant) and isinstance(argument.value, str)
+            if not literal and not _is_allowed_computed_import(source, argument):
+                problems.append(
+                    f"{source}.py:{node.lineno} imports a module by a name that is not "
+                    "a string literal, so its layer cannot be checked"
+                )
+    return problems
+
+
+def _doc_layer_rows(path):
+    """Return {layer: (name, modules)} from the ``| L1 |`` .. ``| L5 |`` table rows."""
+    rows = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^\|\s*L(\d)\s*\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$", line)
+        if not match:
+            continue
+        layer = int(match.group(1))
+        modules = {
+            name for name in re.findall(r"`([^`]+)`", match.group(3)) if "*" not in name
+        }
+        if layer in rows:
+            raise AssertionError(f"{path.name} lists layer L{layer} more than once")
+        rows[layer] = (match.group(2), modules)
+    return rows
+
+
+def find_docs_root():
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "CLAUDE.md").is_file() and (parent / "docs" / "architecture.md").is_file():
+            return parent
     return None
 
 
@@ -177,6 +258,31 @@ class ModuleLayerTests(unittest.TestCase):
             violations, [],
             "Upward imports break the layering:\n  " + "\n  ".join(violations),
         )
+
+    def test_no_unchecked_dynamic_or_relative_imports(self):
+        problems = find_unchecked_imports(self.modules)
+        self.assertEqual(
+            problems, [],
+            "Imports the layer test cannot follow:\n  " + "\n  ".join(problems),
+        )
+
+    def test_layer_table_matches_docs(self):
+        root = find_docs_root()
+        if root is None:
+            self.skipTest("CLAUDE.md and docs/architecture.md are not part of this copy")
+        for document in (root / "CLAUDE.md", root / "docs" / "architecture.md"):
+            with self.subTest(document=document.name):
+                rows = _doc_layer_rows(document)
+                self.assertEqual(
+                    sorted(rows), sorted(LAYER_NAMES),
+                    f"{document.name} must have one table row for each of L1..L5",
+                )
+                for layer, (name, modules) in rows.items():
+                    self.assertEqual(name, LAYER_NAMES[layer], f"{document.name} L{layer} name")
+                    self.assertEqual(
+                        modules, set(LAYER_MODULES[layer]),
+                        f"{document.name} L{layer} modules differ from test_module_layers.py",
+                    )
 
     def test_allowed_exceptions_still_exist_and_point_upward(self):
         present = {(source, target) for source, target, _, _ in self.edges}
