@@ -43,7 +43,7 @@ are rendered as text. New code and fixtures belong to the MIT-licensed project.
 
 ### HTML template library
 
-The library offers 200 editable HTML templates across 33 families. Fifty
+The library offers 201 editable HTML templates across 33 families. Fifty
 templates focus on software delivery, covering dashboards, reports, team and
 agent communication, engineering workflows, quality, risks, dependencies, and
 releases. Each template has an editable example. The design-system generator

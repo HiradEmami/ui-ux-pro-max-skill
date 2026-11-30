@@ -32,10 +32,11 @@ What each layer is for:
 - **L4 sites.** Exports several pages with shared CSS and JavaScript, and owns the site-level features: navigation, layout, themes, shared sections and data, the maintenance and 404 documents, and the ready-made site presets.
 - **L5 local tools.** Keeps immutable local versions of a site, serves the dashboard and visual editor, exposes editing over MCP, and serves an exported maintenance site for verification. Nothing in this layer hosts a site.
 
-The `template_*` modules are the largest group (82 of 113 top-level modules at
-`c4be48c`). Modules also import 20 private names from one another at that
-commit (for example `_write_persisted_file`, `_path_parts` and `_READ_FLAGS`).
-Treat them as shared internals before you rename one.
+The `template_*` modules are the largest group (82 of 113 top-level modules).
+Modules also import 41 distinct private names from one another, in 30
+`from ... import` statements (for example `_write_persisted_file`, `_path_parts`
+and `_READ_FLAGS`). Treat them as shared internals before you rename one. Both
+counts are rows S2 and S3 in [evidence.md](evidence.md).
 
 ### Terminology
 

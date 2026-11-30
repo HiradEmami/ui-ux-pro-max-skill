@@ -1,0 +1,4 @@
+out/fieldwork-operations-review/pages/catalog/index.html
+out/fieldwork-operations-review/pages/overview/index.html
+out/fieldwork-store-review/pages/store/index.html
+out/report.html

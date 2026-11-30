@@ -13,7 +13,7 @@ renderer. Use a language tag such as `ar-EG`, `he`, or `ja-JP`. Put the
 actual translated page content in `content.json`. Generated controls such
 as menus, forms, overlays, and the delivery catalog use bundled labels
 for English, Persian, Arabic, Hebrew, Simplified Chinese, Japanese,
-Hindi, and German.
+Hindi, German, Spanish, and French.
 
 ```json
 {
