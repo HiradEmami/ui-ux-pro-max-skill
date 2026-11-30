@@ -197,3 +197,22 @@ expectation:
 - `refactor-pipeline-baseline.json`: `agent-guide-current` now reports 26
   platforms instead of 25, because `scripts/validate-agent-guide.py` raised
   `PLATFORM_COUNT` with the new config.
+
+The Node-only CLI installer baseline (`cli/tests/fixtures/refactor-cli-baseline.json`)
+was re-captured on 2026-11-30, after `npm ci` became available (decision D9).
+Each moved value was traced by running the probe against builds of `aa172c0`
+(before both merges), `8c03c67` (after the first) and the current branch:
+
+- `installed`, `updated` and `cancelledFiles`: 276 to 277 files and a new
+  content hash. Both come from the first merge `c4be48c`: upstream added
+  `data/stacks/pyside6-qss.csv` (the one new installed file) and changed the
+  content of other installed files. `aa172c0` reproduces the old values exactly;
+  `8c03c67` and the current branch give the new ones.
+- The `Valid types` line of the three invalid-command cases gained `minimax`,
+  from `8dcc92c`.
+
+The installer hash covers the seven bundled `.cjs` files as raw bytes. Git
+stores them with CRLF line endings, so the frozen hash assumes a checkout.
+`node cli/scripts/sync-assets.mjs` in write mode rewrites them with LF and
+changes the hash, although `--check` still passes. Restore them with
+`git checkout -- cli/assets` before you run the CLI suite after a write sync.

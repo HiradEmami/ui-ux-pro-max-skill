@@ -30,7 +30,7 @@
       "stdout": [],
       "stderr": [
         "Invalid AI type: baseline-missing",
-        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, minimax, amazonq, openclaw, autoclaw, universal, all"
       ]
     },
     "update": {
@@ -38,7 +38,7 @@
       "stdout": [],
       "stderr": [
         "Invalid AI type: baseline-missing",
-        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, minimax, amazonq, openclaw, autoclaw, universal, all"
       ]
     },
     "uninstall": {
@@ -46,7 +46,7 @@
       "stdout": [],
       "stderr": [
         "Invalid AI type: baseline-missing",
-        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, amazonq, openclaw, autoclaw, universal, all"
+        "Valid types: claude, cursor, windsurf, antigravity, copilot, roocode, kiro, codex, qoder, gemini, trae, opencode, continue, codebuddy, droid, kilocode, warp, augment, codewhale, zcode, kimi, minimax, amazonq, openclaw, autoclaw, universal, all"
       ]
     }
   },
@@ -95,8 +95,8 @@
     ]
   },
   "installed": {
-    "count": 276,
-    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
+    "count": 277,
+    "hash": "514c00cdc99174c2e8fa2c0cfa277e84f735a412b27880dd9ef33d5beb8604f4",
     "roots": [
       ".amazonq",
       "keep.txt"
@@ -136,8 +136,8 @@
     ]
   },
   "updated": {
-    "count": 276,
-    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
+    "count": 277,
+    "hash": "514c00cdc99174c2e8fa2c0cfa277e84f735a412b27880dd9ef33d5beb8604f4",
     "roots": [
       ".amazonq",
       "keep.txt"
@@ -152,8 +152,8 @@
     "stderr": []
   },
   "cancelledFiles": {
-    "count": 276,
-    "hash": "eb1f0b7df9ae4462967b8748120281a1c91700edf3e2de9378890eaac30ce3ca",
+    "count": 277,
+    "hash": "514c00cdc99174c2e8fa2c0cfa277e84f735a412b27880dd9ef33d5beb8604f4",
     "roots": [
       ".amazonq",
       "keep.txt"
