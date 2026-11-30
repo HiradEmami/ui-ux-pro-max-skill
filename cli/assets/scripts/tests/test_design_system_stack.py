@@ -56,6 +56,14 @@ class TestStackFlagWithDesignSystem(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertNotIn("ignored", proc.stderr.lower())
 
+    def test_domain_cannot_be_combined_with_other_modes(self):
+        for mode in (("--stack", "nextjs"), ("--design-system",)):
+            with self.subTest(mode=mode):
+                proc = self.run_search("dashboard", "--domain", "style", *mode)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertEqual(proc.stdout, "")
+                self.assertIn(f"--domain cannot be combined with {mode[0]}", proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

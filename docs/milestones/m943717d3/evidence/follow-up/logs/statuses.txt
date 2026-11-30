@@ -1,0 +1,8 @@
+cli-locked-install exit=0
+skill-pytest-full exit=0
+verify-data-full exit=0
+cli-build exit=0
+cli-typecheck exit=0
+cli-playwright-full exit=0
+cold-search-control exit=0
+cold-search-replication exit=0

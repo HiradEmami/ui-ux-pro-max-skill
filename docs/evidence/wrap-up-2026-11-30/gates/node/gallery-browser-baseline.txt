@@ -1,0 +1,10 @@
+✔ gallery preserves the catalog and keyboard workflow in Chromium (27858.1087ms)
+✔ tracked pet preview preserves its mobile document and navigation (1173.9813ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29163.3801

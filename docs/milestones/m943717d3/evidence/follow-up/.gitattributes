@@ -1,0 +1,4 @@
+# Retain original CRLF bytes in the captured datasets.
+cold-search-*.json -text diff whitespace=cr-at-eol
+cold-control.py text eol=lf
+logs/*.txt text eol=lf

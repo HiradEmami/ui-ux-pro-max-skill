@@ -1,0 +1,91 @@
+/* Shared workspace typography and navigation chrome. */
+:root {
+  --fieldwork-ui: "Segoe UI", system-ui, sans-serif;
+  --fieldwork-shell: 76rem;
+  --fieldwork-gutter: clamp(1rem, 4vw, 3rem);
+}
+@media screen {
+  :root[data-uipro-theme], :root:not([data-uipro-theme]) {
+    --color-background: light-dark(#f7f7f5, #181a1d);
+    --color-foreground: light-dark(#22252a, #eff0f2);
+    --color-card: light-dark(#ffffff, #22252a);
+    --color-card-foreground: var(--color-foreground);
+    --color-muted: light-dark(#f0f1f2, #2b3036);
+    --color-muted-foreground: light-dark(#505863, #bdc3cc);
+    --color-border: light-dark(#d7dade, #4b535e);
+    --color-ring: light-dark(#2455a4, #abc7ff);
+  }
+  body { font-family: var(--fieldwork-ui); }
+  .site-layout-header,
+  .site-layout-navigation[data-position="top"],
+  .site-layout-footer {
+    padding-inline: max(var(--fieldwork-gutter), calc((100% - var(--fieldwork-shell)) / 2));
+  }
+  .site-layout .site-layout-header {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: 3.8rem;
+    margin: 0;
+    padding-block: .4rem;
+  }
+  .uipro-theme-control {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: .48rem;
+    inset-inline-end: max(var(--fieldwork-gutter), calc((100% - var(--fieldwork-shell)) / 2));
+    inline-size: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .uipro-theme-control select {
+    border-color: var(--color-border);
+    border-radius: .45rem;
+    background: var(--color-card);
+  }
+  .site-layout .site-layout-header .brand-identity {
+    padding: .3rem 0;
+    gap: .7rem;
+    font-size: 1.03rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    text-decoration: none;
+  }
+  .site-layout .site-layout-header .brand-identity:hover { text-decoration: underline; }
+  .site-layout .site-layout-navigation { padding-block: .2rem; }
+  .site-layout-navigation .site-layout-links { gap: 0 clamp(.3rem, 1.2vw, 1.1rem); padding: 0; }
+  .site-layout-navigation .site-layout-link {
+    padding-inline: .2rem;
+    border-radius: 0;
+    border-block-end: 2px solid transparent;
+    text-decoration: none;
+    white-space: normal;
+    font-size: .88rem;
+    font-weight: 630;
+  }
+  .site-layout-navigation .site-layout-link:not(:hover) { color: var(--color-muted-foreground); }
+  .site-layout-navigation .site-layout-link[aria-current="page"] {
+    background: transparent;
+    border-color: var(--color-primary);
+    color: var(--color-foreground);
+    font-weight: 750;
+  }
+  .site-layout-navigation .site-layout-link:hover { text-decoration: underline; }
+  .site-layout-navigation .site-layout-icon { display: none; }
+  .site-layout-footer .site-layout-link { padding-inline: 0; }
+  .site-layout a:focus-visible { outline-offset: 3px; }
+  @media (max-width: 48rem) {
+    .site-layout .site-layout-header { padding-inline-end: 7.25rem; }
+    .site-layout .site-layout-header .brand-identity { font-size: .9rem; }
+    .uipro-theme-control select { inline-size: 5.9rem; }
+    .uipro-theme-control label > span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

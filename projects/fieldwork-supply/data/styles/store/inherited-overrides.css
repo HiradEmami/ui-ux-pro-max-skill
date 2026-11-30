@@ -1,0 +1,66 @@
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-heading .catalog-button {
+  justify-self: start;
+  margin: 0;
+  background: var(--fieldwork-cream);
+  border-color: transparent;
+  color: var(--fieldwork-forest-deep);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-heading .catalog-button:focus-visible {
+  outline-color: var(--fieldwork-gold);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] [data-section-kind="products"] > h2 {
+  padding-block-end: .7rem;
+  margin-block-end: 1.1rem;
+  border-block-end: 1px solid var(--color-border);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .catalog-card .catalog-raster {
+  border-radius: .22rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-muted);
+}
+
+.catalog-page[data-template-key="shop-catalog"] .catalog-product-info {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .45rem .65rem;
+  padding-block: .78rem 0;
+  padding-inline: 0;
+  align-items: baseline;
+}
+
+.catalog-page[data-template-key="shop-catalog"] .catalog-card .catalog-product-info h3 {
+  font: 400 clamp(1.22rem, 2.15vw, 1.8rem) / 1.08 var(--fieldwork-display);
+}
+
+.catalog-page[data-template-key="shop-catalog"] .catalog-product-info .catalog-price {
+  margin: 0;
+  color: var(--color-foreground);
+  font: 730 .95rem / 1.1 var(--fieldwork-body);
+}
+
+.catalog-page[data-template-key="shop-catalog"] .catalog-product-info > p:last-child {
+  color: var(--color-muted-foreground);
+  font-size: .91rem;
+}
+
+.catalog-page[data-template-key="shop-catalog"] a.catalog-product-link {
+  color: var(--color-foreground);
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+}
+
+@media (min-width: 851px) {
+.catalog-redesign-commerce[data-template-key="shop-catalog"] {
+    padding-block-start: clamp(1.05rem, 2.5vw, 2.2rem);
+  }
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-heading p {
+    padding-block-start: .3rem;
+    border-block-start: 1px solid #afc1a384;
+  }
+}

@@ -500,6 +500,25 @@ or `Next.js 15`) return only curated legacy rows, labeled by `Status` and
 `Applies To`; when no matching legacy guidance is curated, search returns no
 results instead of mixing framework generations.
 
+### HTML pages and sites
+
+The skill also renders editable, offline HTML. `render_page.py` writes one
+page from a template, `render_site.py` exports several pages with shared
+assets, and the local dashboard, visual editor and MCP server edit a site on
+your machine without hosting it. The full reference is in
+[docs/templates/](docs/templates/README.md):
+
+- [Pages](docs/templates/pages.md): single-page rendering, the template library, layouts, the Product Delivery Catalog.
+- [Sites](docs/templates/sites.md): site export, data folders, section presets, overlays, themes, navigation and layout.
+- [Local tools](docs/templates/local-tools.md): version review, dashboard, visual editor, MCP.
+- [Localization and branding](docs/templates/localization-and-branding.md): language, direction, brand and brand profiles.
+- [Palettes](docs/templates/palettes.md): brand colors, generated palettes and the local image color tool.
+
+```bash
+python src/ui-ux-pro-max/scripts/render_page.py --list
+python src/ui-ux-pro-max/scripts/render_site.py "operations dashboard" --output-dir site
+```
+
 ### RTL Compatibility (`--rtl`)
 
 Every style and product row carries an `rtl_level` for right-to-left interfaces
@@ -543,7 +562,7 @@ python3 .claude/skills/ui-ux-pro-max/scripts/search.py "SaaS dashboard" --design
 python3 .claude/skills/ui-ux-pro-max/scripts/search.py "SaaS dashboard" --design-system --persist --tokens css -p "MyApp"
 ```
 
-`--preview` requires `--design-system`. With `--persist` it writes `preview.html` next to `MASTER.md`. Without `--persist`, pass `--output-dir` to write `preview.html` there, or omit it to get a temp file whose path is printed. Existing files are skipped unless you also pass `--force`.
+`--preview` requires `--design-system`. It writes `preview.html` for the default workflow and `palette-compare.html` for opt-in palette analysis. With `--persist` the preview goes next to `MASTER.md`. Without `--persist`, pass `--output-dir` to write `preview.html` there, or omit it to get a temp file whose path is printed. Existing files are skipped unless you also pass `--force`.
 
 The preview uses RTL layout when it finds an RTL letter in the query or, if
 the query has none, in the project name. A leading Latin brand or acronym does
@@ -720,7 +739,9 @@ This repository uses semantic-release with Conventional Commits to create GitHub
 - `dev` branch creates beta GitHub prereleases such as `2.6.0-beta.1`.
 - `main` branch creates official stable GitHub releases such as `2.6.0`.
 
-Release notes and `CHANGELOG.md` are generated from Conventional Commit messages. Version numbers are synchronized across `skill.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `cli/package.json`, and `cli/package-lock.json` during release preparation.
+Release notes and `CHANGELOG.md` are generated from Conventional Commit messages. To prepare all five version manifests locally, run `node scripts/sync-release-version.mjs <version>` from the repository root. The updater validates the requested version and all five manifests before staging any changes, and restores files already replaced if a later replacement fails. It selects the single marketplace entry whose name matches `.claude-plugin/plugin.json`.
+
+After a GitHub release, the manifest bump workflow runs the same updater with `--skill-only <version>` for `skill.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`. Semantic-release's npm step manages `cli/package.json` and `cli/package-lock.json` for publication.
 
 Use these commit types for correct version bumps:
 

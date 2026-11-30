@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from math import log
 from collections import defaultdict
+from functools import lru_cache
 from itertools import islice
 
 # ============ CONFIGURATION ============
@@ -353,14 +354,14 @@ class BM25:
         return [w for w in text.split() if len(w) >= 2 and w not in _STOPWORDS]
 
     def fit(self, documents):
-        """Build BM25 index from documents"""
+        """Rebuild the BM25 index from the supplied documents."""
         self.corpus = [self.tokenize(doc) for doc in documents]
         self.N = len(self.corpus)
-        if self.N == 0:
-            return
         self.doc_lengths = [len(doc) for doc in self.corpus]
-        self.avgdl = sum(self.doc_lengths) / self.N or 1.0
+        self.avgdl = (sum(self.doc_lengths) / self.N or 1.0) if self.N else 0
 
+        self.idf.clear()
+        self.doc_freqs.clear()
         self._term_freqs = []
         for doc in self.corpus:
             tf = defaultdict(int)
@@ -661,10 +662,16 @@ def _domain_keywords():
     return _DOMAIN_KEYWORDS
 
 
-def _contains_phrase(text, phrase):
+@lru_cache(maxsize=1024)
+def _phrase_pattern(phrase):
     if re.search(r"\w", phrase):
-        return bool(re.search(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)', text))
-    return phrase in text
+        return re.compile(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)')
+    return None
+
+
+def _contains_phrase(text, phrase):
+    pattern = _phrase_pattern(phrase)
+    return phrase in text if pattern is None else bool(pattern.search(text))
 
 
 def _rewrite_query_for_domain(query, domain, index):
@@ -736,6 +743,12 @@ def detect_domain(query, return_scores=False):
     return result
 
 
+@lru_cache(maxsize=1024)
+def _style_identity_tokens(folded_identity):
+    # Cache only the text-derived value. Every lookup still uses the current CSV rows.
+    return frozenset(re.findall(r"\w+", _normalize(folded_identity), re.UNICODE))
+
+
 def _style_identity(rows, query, allow_contained=True):
     """Resolve an explicit style identity without opening generic variant ranking."""
     folded = str(query or "").strip().casefold()
@@ -749,8 +762,7 @@ def _style_identity(rows, query, allow_contained=True):
         if not allow_contained:
             continue
         for identity in identities:
-            identity_tokens = set(re.findall(
-                r"\w+", _normalize(identity.casefold()), re.UNICODE))
+            identity_tokens = _style_identity_tokens(identity.casefold())
             if (identity_tokens and identity_tokens <= query_tokens
                     and any(len(token) >= 4 for token in identity_tokens)):
                 distinctive = identity_tokens - generic_tokens
@@ -855,6 +867,7 @@ def _rtl_row_filter(level):
 def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=None):
     """Main search function with auto-domain detection.
 
+    Pass None to detect the domain. Unknown explicit domains raise ValueError.
     rtl: None (off) or one of "all", "full", "partial", "caveats". When set,
     only styles/products whose rtl_level matches are ranked and returned; the
     filter runs before max_results truncation, so a narrow level cannot mask
@@ -862,6 +875,8 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
     """
     if not _valid_max_results(max_results):
         return {"error": "max_results must be an integer from 1 to 20", "domain": domain}
+    if domain is not None and (not isinstance(domain, str) or domain not in CSV_CONFIG):
+        raise ValueError(f"unknown search domain {domain!r}. Choose one of {', '.join(CSV_CONFIG)}.")
     rtl_level = _normalize_rtl_level(rtl, domain)
     auto_detected = domain is None
     runner_up = None
@@ -879,19 +894,18 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
         else:
             domain, runner_up = detect_domain(query, return_scores=True)
 
-    search_domain = domain if domain in CSV_CONFIG else "style"
-    config = CSV_CONFIG[search_domain]
+    config = CSV_CONFIG[domain]
     filepath = DATA_DIR / config["file"]
 
     if not filepath.exists():
         return {"error": f"File not found: {filepath}", "domain": domain}
 
-    if search_domain == "style" and exact_style is None and redirect is None:
+    if domain == "style" and exact_style is None and redirect is None:
         if style_rows is None:
             style_rows = _load_rows_or_empty(filepath)
         exact_style, redirect = _style_search_destination(
             style_rows, _style_identity(style_rows, query))
-    elif search_domain == "landing":
+    elif domain == "landing":
         landing_rows = _load_rows_or_empty(filepath)
         exact_style = _exact_row_identity(
             landing_rows, query, _LANDING_IDENTITY_FIELDS)
@@ -919,20 +933,20 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
     else:
         results, bm25, diagnostic = _search_csv_detailed(
             filepath, config["search_cols"], config["output_cols"], query,
-            max_results, _SEARCH_THRESHOLDS[search_domain], search_domain,
+            max_results, _SEARCH_THRESHOLDS[domain], domain,
             row_filter=(
                 (lambda row: row.get("Status", "active") == "active")
-                if search_domain == "style" else None
+                if domain == "style" else None
             ),
             # RTL is metadata, not a ranking signal: score the full corpus,
             # then drop non-matching rows before max_results truncation.
             ranked_filter=(
                 _rtl_row_filter(rtl_level) if rtl_level is not None else None
             ),
-            cache_variant="active-only" if search_domain == "style" else "",
+            cache_variant="active-only" if domain == "style" else "",
         )
 
-    if search_domain == "icons" and _contains_phrase(_normalize(query.lower()), "lucide"):
+    if domain == "icons" and _contains_phrase(_normalize(query.lower()), "lucide"):
         results = []
         diagnostic.update({"abstained": True, "reason": "unsupported-library"})
 
@@ -952,12 +966,12 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
     if diagnostic.get("error"):
         out["error"] = diagnostic["error"]
     if not results:
-        if search_domain == "landing":
+        if domain == "landing":
             out["suggestions"] = _suggest_identities(
                 landing_rows, query, _LANDING_IDENTITY_FIELDS)
         else:
             out["suggestions"] = _suggest_terms(
-                bm25, query, threshold=_SEARCH_THRESHOLDS[search_domain])
+                bm25, query, threshold=_SEARCH_THRESHOLDS[domain])
     if diagnostics:
         out["diagnostics"] = diagnostic
     return out

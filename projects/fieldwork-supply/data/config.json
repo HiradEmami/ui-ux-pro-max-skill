@@ -1,0 +1,31 @@
+{
+  "brief": "Stationery store with decision-ready local operations and delivery evidence",
+  "brand_colors": [
+    "#26564C"
+  ],
+  "themes": {},
+  "brand": {
+    "name": "Fieldwork Supply"
+  },
+  "navigation": {
+    "topbar": true
+  },
+  "pages": [
+    {
+      "slug": "home",
+      "template": "landing"
+    },
+    {
+      "slug": "store",
+      "template": "shop-catalog"
+    },
+    {
+      "slug": "product",
+      "template": "shop-product"
+    },
+    {
+      "slug": "checkout",
+      "template": "shop-checkout"
+    }
+  ]
+}

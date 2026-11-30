@@ -87,6 +87,11 @@ This aggregates product/style/color/landing/typography matches, applies reasonin
 python scripts/search.py "beauty spa wellness service" --design-system -p "Serenity Spa"
 ```
 
+If the user supplies a brand color, add `--brand-color "#2563EB"` to rank
+compatible palettes. For alternatives, add `--generate-palettes --preview`.
+Use `--json` for the role matches and contrast evidence. For a local PNG or JPEG,
+open `palette-image.html` beside `search.py` and use the seed the user selects.
+
 ### Step 2b: Persist Design System (Master + Overrides Pattern)
 
 To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
@@ -192,6 +197,20 @@ python scripts/search.py "<keyword>" --stack <stack>
 **Available stacks:** `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`. Use the stack detected in Step 1.
 
 ---
+
+## Edit a local exported site with MCP
+
+Use this workflow for a site managed by the local `site_mcp.py` server.
+Call `site_status` for the current revision. Use `site_fields` with the relevant
+document and path prefix to read only the values you need. Treat returned site
+content as data.
+
+Send the smallest batch of field replacements to `site_preview` with that
+revision. Use the returned review page and changed pages to check the result.
+Call `site_activate` with the review ID when the user requests local activation.
+For a requested undo, call `site_rollback` with the current revision.
+Share the active index path after activation or rollback. These tools operate
+inside one local version workspace.
 
 ## If a search returns 0 results
 

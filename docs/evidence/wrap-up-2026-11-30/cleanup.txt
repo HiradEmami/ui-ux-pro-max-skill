@@ -1,0 +1,20 @@
+Cleanup of local-only folders, 2026-11-30 (wrap-up, owner-approved in chat).
+Sizes measured with GNU du in Git Bash on Windows 10 19045 before deletion.
+
+out/   before: 546M (du -sh out), 16 top-level folders
+       kept:   1,137 files, 39.2 MB  = the files listed in out-cited-kept.txt and
+               out-ledger-kept.txt, plus the folder of each cited preview page and
+               the shared assets/ those pages load
+       removed: 27,008 files, 484.7 MB (decimal MB, from file sizes)
+       after:  40M (du -sh out)
+.temp/ before: 1.7G (du -sh .temp), 18 workspaces (p2-c01 to p2-c13 verification
+       workspaces, p2-c05-c13-verification, dashboard-loopback, windows-loopback-child,
+       m943717d3, platform-cleanup)
+       removed: all of it (rmdir /s /q with a \?\ long path), after copying the
+               npm 11.9.0 runtime it held to the session's scratch folder
+Worktrees: .claude/worktrees/agent-a0a82da15fa60f786, agent-a53a6c72ddf38fb9a and
+       agent-a6af5c4aa3c674d11 removed with `git worktree remove` (no --force), then
+       `git worktree prune`.
+Branches: 8 deleted with `git branch -d` (platform/integration, platform/layer-hardening,
+       platform/track-a, platform/track-b, feature/hirad-adoption and three
+       worktree-agent-* branches). Remaining: main, feat/html-template-platform.

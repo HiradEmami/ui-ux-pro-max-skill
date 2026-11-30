@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 UI/UX Pro Max Search - BM25 search engine for UI/UX style guides
-Usage: python search.py "<query>" [--domain <domain>] [--stack <stack>] [--max-results 3]
+Usage: python search.py "<query>" [--domain <domain> | --stack <stack>] [--max-results 3]
        python search.py "<query>" --design-system [-p "Project Name"]
        python search.py "<query>" --design-system --tokens dtcg|css
        python search.py "<query>" --design-system --persist [-p "Project Name"] --output-dir "<project-root>" [--page "dashboard"]
@@ -50,7 +50,7 @@ import io
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core import CSV_CONFIG, AVAILABLE_STACKS, MAX_RESULTS, RTL_LEVEL_CHOICES, UNTRUNCATED_COLS, search, search_stack
-from design_system import generate_design_system
+from design_system import format_palette_analysis, generate_design_system
 
 # Force UTF-8 for stdout/stderr to handle emojis on Windows (cp1252 default)
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -116,7 +116,8 @@ def format_output(result, full=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="UI Pro Max Search")
     parser.add_argument("query", help="Search query")
-    parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()), help="Search domain")
+    parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()),
+                        help="Search domain (use separately from --stack and --design-system)")
     parser.add_argument("--rtl", nargs="?", const="all", choices=list(RTL_LEVEL_CHOICES), metavar="LEVEL",
                         help="Filter style/product results by RTL compatibility: full (mirrors without work), "
                              "partial (mirrors with per-component work), caveats (layout depends on reading "
@@ -135,11 +136,20 @@ if __name__ == "__main__":
     parser.add_argument("--page", type=str, default=None, help="Create page-specific override file in design-system/<project-slug>/pages/")
     parser.add_argument("--output-dir", "-o", type=str, default=None, help="Output directory for persisted files (default: current directory -- pass this explicitly, pointed at the project root)")
     parser.add_argument("--force", action="store_true", help="Overwrite an existing MASTER.md when persisting (default: skip if it already exists)")
-    parser.add_argument("--preview", action="store_true", help="Write a self-contained preview.html of the generated design system (requires --design-system)")
+    parser.add_argument("--preview", action="store_true", help="Write a self-contained design system preview or opt-in palette comparison (requires --design-system)")
     parser.add_argument("--lang", help="Set the preview language tag, e.g. ar or he (requires --design-system)")
     parser.add_argument("--direction", choices=["ltr", "rtl"], help="Set the preview text direction (requires --design-system)")
     parser.add_argument("--tokens", choices=["dtcg", "css"], default=None,
                         help="Export design tokens as W3C DTCG JSON or CSS variables (requires --design-system)")
+    parser.add_argument("--brand-color", action="append", metavar="[ROLE=]HEX",
+                        help="Rank palettes for a six-digit HEX seed. Repeat with explicit primary, secondary, or accent roles; image: records an image seed.")
+    parser.add_argument("--generate-palettes", action="store_true",
+                        help="Generate new role-based palettes from the given seeds or the relevant catalog base")
+    parser.add_argument("--lock-color", action="append", metavar="ROLE=HEX",
+                        help="Keep a semantic role fixed during palette generation; may be repeated")
+    parser.add_argument("--palette-mode", choices=["light", "dark"],
+                        help="Override the resolved mode for opt-in palette analysis")
+    parser.add_argument("--palette-id", help="Select an eligible palette ID from a previous analysis")
     # Design dials (1-10), only applied with --design-system
     parser.add_argument("--variance", type=int, choices=range(1, 11), metavar="1-10", help="DESIGN_VARIANCE dial: 1=centered/minimal, 10=bold/asymmetric (only with --design-system)")
     parser.add_argument("--motion", type=int, choices=range(1, 11), metavar="1-10", help="MOTION_INTENSITY dial: 1=subtle, 10=complex; pulls a matching GSAP snippet from motion.csv (only with --design-system)")
@@ -147,12 +157,25 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    if args.domain is not None and args.stack is not None:
+        parser.error("--domain cannot be combined with --stack. Run separate searches.")
+    if args.domain is not None and args.design_system:
+        parser.error("--domain cannot be combined with --design-system. Run a separate domain search.")
     if args.preview and not args.design_system:
         parser.error("--preview requires --design-system")
     if (args.lang is not None or args.direction is not None) and not args.design_system:
         parser.error("--lang and --direction require --design-system")
     if args.tokens and not args.design_system:
         parser.error("--tokens requires --design-system")
+    palette_options = {
+        "brand_colors": args.brand_color,
+        "generate_palettes": args.generate_palettes,
+        "locked_colors": args.lock_color,
+        "palette_mode": args.palette_mode,
+        "palette_id": args.palette_id,
+    }
+    if any(palette_options.values()) and not args.design_system:
+        parser.error("Palette options require --design-system")
 
     # Design system takes priority
     if args.design_system:
@@ -167,22 +190,29 @@ if __name__ == "__main__":
                 "run a separate --stack query for stack-specific guidelines",
                 file=sys.stderr,
             )
-        result = generate_design_system(
-            args.query,
-            args.project_name,
-            args.format,
-            persist=args.persist,
-            page=args.page,
-            output_dir=args.output_dir,
-            variance=args.variance,
-            motion=args.motion,
-            density=args.density,
-            force=args.force,
-            preview=args.preview,
-            token_format=args.tokens,
-            lang=args.lang,
-            direction=args.direction,
-        )
+        try:
+            result = generate_design_system(
+                args.query,
+                args.project_name,
+                args.format,
+                persist=args.persist,
+                page=args.page,
+                output_dir=args.output_dir,
+                variance=args.variance,
+                motion=args.motion,
+                density=args.density,
+                force=args.force,
+                preview=args.preview,
+                token_format=args.tokens,
+                lang=args.lang,
+                direction=args.direction,
+                **palette_options,
+            )
+        except ValueError as error:
+            parser.error(str(error))
+
+        palette = result.get("palette_analysis")
+        missing_tokens = args.tokens and result["tokens"] is None
 
         if args.json:
             payload = {
@@ -193,18 +223,23 @@ if __name__ == "__main__":
                 payload["preview"] = result["preview"]
             if result.get("tokens") is not None:
                 payload["tokens"] = result["tokens"]
+            if palette is not None:
+                payload["palette_analysis"] = palette
             print(json_module.dumps(payload, indent=2, ensure_ascii=False))
         else:
             # Token export is meant to be redirected; keep a trailing newline
             # matching generate-tokens.cjs stdout without doubling print()'s.
             text = result["text"]
             if args.tokens:
-                sys.stdout.write(text if text.endswith("\n") else text + "\n")
+                if not missing_tokens:
+                    sys.stdout.write(text if text.endswith("\n") else text + "\n")
+                if palette is not None:
+                    print(format_palette_analysis(palette), file=sys.stderr)
             else:
                 print(text)
 
-            if args.persist:
-                persistence = result["persistence"] or {}
+            if args.persist and result["persistence"] is not None:
+                persistence = result["persistence"]
                 persist_stream = sys.stderr if args.tokens else sys.stdout
                 print("\n" + "=" * 60, file=persist_stream)
                 if persistence.get("status") == "skipped_exists":
@@ -233,6 +268,8 @@ if __name__ == "__main__":
                     print(f"✅ Design system preview: {preview.get('preview_file')}",
                           file=preview_stream)
                 print("=" * 60, file=preview_stream)
+        if missing_tokens:
+            sys.exit(1)
     # Stack search
     elif args.stack:
         if args.rtl is not None:

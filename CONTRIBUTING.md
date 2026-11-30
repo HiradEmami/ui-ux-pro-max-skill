@@ -24,7 +24,7 @@ This guide will help you get started quickly.
 
 - **Node.js** 18+ and **npm**
 - **Python 3.x**
-- **Bun** (for building the CLI)
+- **Bun** (optional, the CLI build falls back to local TypeScript)
 - **Git**
 
 ### Fork & Clone
@@ -38,7 +38,7 @@ cd ui-ux-pro-max-skill
 git remote add upstream https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
 
 # 3. Install CLI dependencies
-cd cli && npm install && cd ..
+npm --prefix cli ci
 ```
 
 ---
@@ -52,13 +52,14 @@ ui-ux-pro-max-skill/
 │   ├── scripts/                # Python search engine & design system generator
 │   └── templates/              # Platform-specific skill templates
 ├── cli/                        # npm CLI installer (ui-ux-pro-max-cli)
-├── .claude/                    # Local dev/test files for Claude Code
-├── .factory/                   # Local dev/test files for Droid (Factory)
+├── .claude/skills/             # Bundled subskills and the Claude runtime mirror
 ├── docs/                       # Documentation
 └── preview/                    # Preview screenshots and demos
 ```
 
-> **Important:** Always make data/script changes in `src/ui-ux-pro-max/`, then sync to the CLI (see below). Do not edit `.claude/` or `.factory/` directly for permanent changes.
+> **Important:** Edit canonical data and scripts in `src/ui-ux-pro-max/`,
+> then sync the CLI and Claude mirrors. The Claude `SKILL.md` and the
+> bundled subskills are maintained in `.claude/skills/`.
 
 ---
 
@@ -78,7 +79,7 @@ Add a new entry to `src/ui-ux-pro-max/data/styles.csv`. Each row needs:
 Add entries to `src/ui-ux-pro-max/data/colors.csv`. Match the existing format (primary, secondary, CTA, background, text, notes).
 
 ### 🏭 New Industry Reasoning Rules
-Add rules to `src/ui-ux-pro-max/data/rules.csv`. Each rule needs a product type, recommended pattern, style priority, color mood, typography mood, key effects, and anti-patterns.
+Add rules to `src/ui-ux-pro-max/data/ui-reasoning.csv`. Each rule needs a product type, recommended pattern, style priority, color mood, typography mood, key effects, and anti-patterns.
 
 ### 🌍 Translations
 Translate `README.md` into your language and save it as `README.[lang].md` (e.g., `README.zh.md`, `README.es.md`).
@@ -87,7 +88,7 @@ Translate `README.md` into your language and save it as `README.[lang].md` (e.g.
 Fix typos, clarify confusing sections, or add missing examples in `README.md` or `docs/`.
 
 ### 🔧 CLI Improvements
-Improvements to the `cli/` installer. Run `cd cli && bun run build` to test locally.
+Improvements to the `cli/` installer. Run `npm --prefix cli run build` from the repository root to build locally.
 
 ---
 
@@ -103,9 +104,11 @@ git checkout -b feat/your-feature-name
 cd cli && npm run sync:assets && cd ..
 
 # 4. Build and test the CLI locally
-cd cli && bun run build
-mkdir /tmp/test-project && cd /tmp/test-project
-node /path/to/cli/dist/index.js init --ai claude --offline
+npm --prefix cli run build
+cli_dir="$PWD/cli"
+test_project="$(mktemp -d)"
+cd "$test_project"
+node "$cli_dir/dist/index.js" init --ai claude --offline
 
 # 5. Test the Python search script
 cd /path/to/repo

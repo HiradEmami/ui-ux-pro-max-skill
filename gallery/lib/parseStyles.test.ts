@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 
-import { DEFAULT_FILTERS, filterStyles } from "./filterStyles";
+import { DEFAULT_FILTERS, filterStyles, getUniqueValues } from "./filterStyles";
 import { parseStylesCSV } from "./parseStyles";
 
 const headers = [
@@ -74,4 +77,36 @@ test("parses quoted multiline fields as one record", () => {
   const styles = parseStylesCSV([headers.join(","), multiline].join("\r\n"));
   assert.equal(styles.length, 1);
   assert.equal(styles[0].keywords, "clean\nlayered");
+});
+
+test("release baseline preserves real catalog sizes, order and filtering", () => {
+  const styles = parseStylesCSV(readFileSync(join(process.cwd(), "data", "styles.csv"), "utf8"));
+  const summary = (rows: typeof styles) => ({
+    count: rows.length,
+    names: createHash("sha256").update(JSON.stringify(rows.map((style) => style.styleCategory))).digest("hex"),
+  });
+  const select = (status: string) => filterStyles(styles, { ...DEFAULT_FILTERS, status });
+  assert.deepEqual({
+    all: summary(styles),
+    active: summary(select("active")),
+    supplemental: summary(select("supplemental")),
+    deprecated: summary(select("deprecated")),
+    alias: filterStyles(styles, { ...DEFAULT_FILTERS, search: "SWISS" }).map((style) => style.styleId),
+    missing: filterStyles(styles, { ...DEFAULT_FILTERS, search: "no-baseline-style-match" }).map((style) => style.styleId),
+    types: getUniqueValues(select("active"), "type"),
+  }, {
+    all: { count: 89, names: "9f87f05ef0d90b05ae489febcbb56d1c8a10fd332a68f09703915bd789163d91" },
+    active: { count: 51, names: "aee5f9a89d24a5bd2f79c0ef858c941a6e1e40db7dd67724fe0d213b0e404ad4" },
+    supplemental: { count: 29, names: "3625713a0e0d117b5b7d270ea044020b619686bbace222b859f222223e9f4e90" },
+    deprecated: { count: 9, names: "b4d7c0ad079a28441e02647d8a8431617a5ab529d5fae82ee683811565bda269" },
+    alias: ["minimalism-and-swiss-style"],
+    missing: [],
+    types: ["BI/Analytics", "General", "Mobile", "Platform/Material", "Platform/System"],
+  });
+});
+
+test("release baseline rejects an unterminated catalog field", () => {
+  assert.throws(() => parseStylesCSV('Status,Style ID\n"active,broken\n'), {
+    message: "Unterminated quoted CSV field",
+  });
 });

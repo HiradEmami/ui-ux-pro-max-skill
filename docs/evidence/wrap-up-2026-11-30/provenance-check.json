@@ -1,0 +1,25 @@
+{
+  "bundle_root": ".codex/html-templates (ignored local folder, not in the repository)",
+  "bundle_files": 20891,
+  "bundle_images": 10134,
+  "tracked_images_non_mirror": 25,
+  "image_sha256_matches": [],
+  "bundle_text_files": 8882,
+  "bundle_distinct_lines_ge45": 150930,
+  "tracked_text_files_compared": 278,
+  "overlapping_lines": {
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">": [
+      "src/ui-ux-pro-max/scripts/palette-image.html",
+      "src/ui-ux-pro-max/scripts/palette_preview.py",
+      "src/ui-ux-pro-max/scripts/preview.py",
+      "src/ui-ux-pro-max/scripts/site_dashboard_assets/editor.html",
+      "src/ui-ux-pro-max/scripts/site_dashboard_assets/index.html"
+    ],
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">": [
+      "preview/xiaomaomi-app.html",
+      "projects/healthcare-dashboard/index.html",
+      "projects/portfolio-dark/index.html",
+      "projects/saas-landing/index.html"
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI/UX Pro Max Dashboard</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/command-picker.css">
+  <script src="/command-picker.js" defer></script>
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Skip to workspace</a>
+  <header class="app-header">
+    <div class="app-brand">
+      <span class="app-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>UI/UX Pro Max</span>
+    </div>
+    <div class="header-actions">
+      <span class="local-status" data-copy="localWorkspace">Local workspace</span>
+      <button type="button" class="button secondary compact command-launcher" id="workspace-commands"
+        aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" disabled>
+        <span data-copy="commands">Commands</span><kbd dir="ltr" aria-hidden="true">Ctrl/⌘ K</kbd>
+      </button>
+      <label for="interface-language" class="sr-only" data-copy="interfaceLanguage">Interface language</label>
+      <select id="interface-language" class="interface-language">
+        <option value="en" lang="en">English</option>
+        <option value="fa" lang="fa">فارسی</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-heading">
+        <h2 id="projects-title" data-copy="projects">Projects</h2>
+        <span class="project-count" id="project-count" aria-hidden="true"></span>
+      </div>
+      <button type="button" class="button primary new-project" id="new-project" disabled>
+        <span aria-hidden="true">+</span> <span data-copy="newProject">New project</span>
+      </button>
+      <nav aria-labelledby="projects-title">
+        <ul id="project-list" class="project-list"></ul>
+        <p id="no-projects" class="small muted" data-copy="noProjects" hidden>No projects yet.</p>
+      </nav>
+    </aside>
+
+    <main id="main" class="workspace" tabindex="-1">
+      <p class="notice" id="notice" role="status" hidden></p>
+      <progress id="workspace-operation" class="operation-progress" aria-labelledby="notice" hidden></progress>
+      <p class="notice error" id="error" role="alert" tabindex="-1" hidden></p>
+      <section id="empty-workspace" class="empty-workspace" aria-labelledby="empty-title">
+        <div class="empty-intro">
+          <h1 id="empty-title" data-copy="emptyTitle">Build a site from your templates</h1>
+          <p data-copy="emptyDescription">Choose pages, edit their content, and review changes before making them active locally.</p>
+          <button type="button" class="button primary" id="browse-templates" data-copy="browseTemplates" disabled>Browse templates</button>
+        </div>
+        <div class="starter-section">
+          <h2 data-copy="starterTemplates">Popular starting points</h2>
+          <div id="starter-templates" class="starter-grid"></div>
+        </div>
+      </section>
+
+      <section id="project-workspace" aria-labelledby="project-title" hidden>
+        <header class="workspace-heading">
+          <div>
+            <h1 id="project-title" tabindex="-1"><bdi></bdi></h1>
+            <p id="project-summary" class="muted"></p>
+          </div>
+          <button type="button" class="button secondary" id="rollback" data-copy="restore" disabled>Restore previous version</button>
+        </header>
+        <div class="work-grid">
+          <section class="panel editor-panel" aria-labelledby="editor-title">
+            <header class="panel-heading">
+              <h2 id="editor-title" data-copy="editProject">Edit project</h2>
+              <div class="segmented" role="group" aria-label="Editable document" data-copy-aria="editableDocument">
+                <button type="button" id="content-tab" data-copy="content" aria-pressed="true">Content</button>
+                <button type="button" id="config-tab" data-copy="settings" aria-pressed="false">Settings</button>
+              </div>
+            </header>
+            <form id="editor-form" novalidate>
+              <label class="form-field editor-scope" for="editor-scope" id="field-scope" hidden>
+                <span data-copy="fieldScope">Edit scope</span>
+                <select id="editor-scope"></select>
+              </label>
+              <fieldset id="editor-fields" class="editor-fields">
+                <legend class="sr-only" data-copy="editFields">Editable fields</legend>
+                <div id="field-list"></div>
+              </fieldset>
+              <div class="field-pagination" id="field-pagination" hidden>
+                <button type="button" class="button secondary compact" id="previous-fields" data-copy="previous">Previous</button>
+                <span id="field-page" class="small muted"></span>
+                <button type="button" class="button secondary compact" id="next-fields" data-copy="next">Next</button>
+              </div>
+              <footer class="editor-footer">
+                <p class="small muted" id="pending" aria-live="polite"></p>
+                <div class="action-row">
+                  <button type="submit" class="button primary" id="preview-changes" data-copy="previewChanges" disabled>Preview changes</button>
+                  <button type="button" class="button text-button" id="discard-changes" data-copy="discardChanges" disabled>Discard edits</button>
+                </div>
+              </footer>
+            </form>
+          </section>
+          <section class="panel preview-panel" aria-labelledby="preview-title">
+            <header class="panel-heading preview-heading">
+              <div>
+                <h2 id="preview-title" data-copy="previewSite">Site preview</h2>
+                <p class="preview-state small muted" id="preview-state"></p>
+              </div>
+              <div class="preview-actions">
+                <a class="button secondary compact" id="open-preview" target="_blank" rel="noopener noreferrer" data-copy="openPreview">Open preview</a>
+                <a class="button secondary compact" id="open-maintenance" target="_blank" rel="noopener noreferrer" data-copy="openMaintenance" hidden>Preview maintenance page</a>
+                <a class="button primary compact" id="visual-editor" target="_blank" rel="noopener noreferrer" data-copy="visualEditor">Visual editor</a>
+              </div>
+            </header>
+            <div id="draft-card" class="draft-card" aria-labelledby="draft-title" hidden>
+              <h3 id="draft-title" data-copy="reviewDraft">Review your draft</h3>
+              <p id="draft-summary"></p>
+              <ul id="changed-pages" class="changed-pages"></ul>
+              <div class="action-row">
+                <button type="button" class="button primary" id="activate" data-copy="activate">Activate locally</button>
+                <button type="button" class="button secondary" id="show-active" data-copy="backToActive">Show active version</button>
+              </div>
+            </div>
+            <div class="preview-toolbar">
+              <label for="preview-page" class="sr-only" data-copy="previewPage">Preview page</label>
+              <select id="preview-page" data-copy-aria="previewPage"></select>
+              <div class="segmented" role="group" aria-label="Preview width" data-copy-aria="previewWidth">
+                <button type="button" id="full-width" data-copy="desktop" aria-pressed="true">Desktop</button>
+                <button type="button" id="mobile-width" data-copy="mobile" aria-pressed="false">Mobile</button>
+              </div>
+            </div>
+            <div class="preview-stage" id="preview-stage">
+              <iframe id="preview-frame" title="Project site preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+            </div>
+          </section>
+        </div>
+      </section>
+      <noscript><p class="notice error">Enable JavaScript to manage local projects from this dashboard.</p></noscript>
+    </main>
+  </div>
+
+  <dialog id="create-dialog" class="create-dialog" aria-labelledby="create-title">
+    <form id="create-form">
+      <header class="dialog-heading">
+        <div>
+          <h2 id="create-title" data-copy="newProject">New project</h2>
+          <p class="muted" data-copy="createIntro">Give your site a name and choose its first pages.</p>
+        </div>
+        <button type="button" class="button secondary compact" id="close-create" data-copy="close">Close</button>
+      </header>
+      <p class="notice error" id="create-error" role="alert" tabindex="-1" hidden></p>
+      <div class="dialog-grid">
+        <div class="project-options">
+          <label class="form-field" for="project-preset" id="preset-picker" hidden>
+            <span data-copy="startFrom">Start from</span>
+            <select id="project-preset" aria-describedby="preset-description"></select>
+            <span class="small muted" id="preset-description"></span>
+          </label>
+          <label class="form-field" for="project-name">
+            <span data-copy="projectName">Project name</span>
+            <input id="project-name" name="name" required maxlength="120" dir="auto" autofocus>
+          </label>
+          <label class="form-field" for="project-brief">
+            <span data-copy="projectBrief">Project brief</span>
+            <input id="project-brief" name="brief" maxlength="300" dir="auto" data-copy-placeholder="briefPlaceholder" placeholder="Optional">
+          </label>
+          <label class="form-field" for="project-language">
+            <span data-copy="siteLanguage">Site language</span>
+            <select name="language" id="project-language">
+              <option value="en" lang="en">English</option>
+              <option value="fa" lang="fa">فارسی</option>
+              <option value="ar" lang="ar">العربية</option>
+              <option value="he" lang="he">עברית</option>
+              <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+              <option value="ja" lang="ja">日本語</option>
+              <option value="hi" lang="hi">हिन्दी</option>
+              <option value="de" lang="de">Deutsch</option>
+            </select>
+          </label>
+          <label class="form-field" for="project-color">
+            <span data-copy="brandColor">Brand color</span>
+            <span class="small muted" id="color-help" data-copy="colorHelp">Optional hex color, such as #2563EB.</span>
+            <input id="project-color" name="brand_color" pattern="#[0-9a-fA-F]{6}" maxlength="7" dir="ltr" aria-describedby="color-help" placeholder="#2563EB" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="chosen">
+            <h3 data-copy="pageOrder">Page order</h3>
+            <p class="small muted" id="no-templates-selected" data-copy="noneSelected">Choose at least one template.</p>
+            <ol id="selected-templates"></ol>
+          </div>
+        </div>
+        <section class="catalog" aria-labelledby="catalog-title">
+          <h3 id="catalog-title" data-copy="templates">Templates</h3>
+          <div class="catalog-filters">
+            <label class="form-field" for="template-search">
+              <span data-copy="searchTemplates">Search templates</span>
+              <input id="template-search" type="search" dir="auto" autocomplete="off">
+            </label>
+            <label class="form-field" for="template-family">
+              <span data-copy="family">Category</span>
+              <select id="template-family"></select>
+            </label>
+          </div>
+          <p class="small muted" id="catalog-summary" role="status"></p>
+          <div id="template-list" class="template-list"></div>
+        </section>
+      </div>
+      <footer class="dialog-footer">
+        <p id="create-status" class="small muted" role="status"></p>
+        <progress id="create-operation" class="operation-progress" aria-labelledby="create-status" hidden></progress>
+        <button type="submit" id="create-project" class="button primary" data-copy="createProject">Create project</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

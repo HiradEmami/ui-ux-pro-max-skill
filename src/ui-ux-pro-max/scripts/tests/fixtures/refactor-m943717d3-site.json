@@ -1,0 +1,1819 @@
+{
+  "dashboard": {
+    "active": {
+      "json": {
+        "has_shared_data": false,
+        "id": "<dashboard-project>",
+        "name": "Delivery ledger",
+        "pages": [
+          {
+            "has_content": true,
+            "preview_url": "/preview/<dashboard-project>/<dashboard-review>/pages/landing/index.html",
+            "slug": "landing",
+            "template": "landing",
+            "title": "بازبینی تحویل"
+          }
+        ],
+        "preview_url": "/preview/<dashboard-project>/<dashboard-review>/index.html",
+        "previous_revision": "<dashboard-original>",
+        "revision": "<dashboard-active-revision>",
+        "version": "<dashboard-review>"
+      },
+      "status": 200
+    },
+    "candidate": {
+      "json": {
+        "base_revision": "<dashboard-revision>",
+        "candidate_revision": "<dashboard-review>",
+        "changed_files": {
+          "index.html": "Changed",
+          "pages/landing/index.html": "Changed"
+        },
+        "changed_pages": [
+          "landing"
+        ],
+        "changes": [
+          {
+            "document": "content",
+            "path": [
+              "pages",
+              "landing",
+              "title"
+            ],
+            "value": "بازبینی تحویل"
+          }
+        ],
+        "preview_url": "/preview/<dashboard-project>/<dashboard-review>/index.html",
+        "review_id": "<dashboard-review>"
+      },
+      "status": 200
+    },
+    "catalog": {
+      "body": "ef90f70b6bd4845320372a85fea2e542bada48efb1b5ee16ea735b78e56bd736",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "status": 200
+    },
+    "create": {
+      "json": {
+        "has_shared_data": false,
+        "id": "<dashboard-project>",
+        "name": "Delivery ledger",
+        "pages": [
+          {
+            "has_content": true,
+            "preview_url": "/preview/<dashboard-project>/<dashboard-original>/pages/landing/index.html",
+            "slug": "landing",
+            "template": "landing",
+            "title": "Plan the team’s work"
+          }
+        ],
+        "preview_url": "/preview/<dashboard-project>/<dashboard-original>/index.html",
+        "previous_revision": null,
+        "revision": "<dashboard-revision>",
+        "version": "<dashboard-original>"
+      },
+      "status": 201
+    },
+    "editor": {
+      "body": "9873abaff9b99afb740014e09e82835f00e41ced745f6f369d76804d5d1b8302",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "status": 200
+    },
+    "empty_projects": {
+      "json": {
+        "projects": []
+      },
+      "status": 200
+    },
+    "fields": {
+      "json": {
+        "document": "content",
+        "fields": [
+          {
+            "path": [
+              "pages",
+              "landing",
+              "action"
+            ],
+            "value": "Explore features"
+          },
+          {
+            "path": [
+              "pages",
+              "landing",
+              "description"
+            ],
+            "value": "Keep decisions and deadlines in view."
+          }
+        ],
+        "next_offset": 2,
+        "path": [],
+        "revision": "<dashboard-restored-revision>",
+        "version": "<dashboard-original>"
+      },
+      "status": 200
+    },
+    "inspection": {
+      "body": "78a454e09b32bf89a14ea1a8e91210acf94719c24293063cc593233532ca7c44",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "status": 200
+    },
+    "missing": {
+      "json": {
+        "error": "No such dashboard project or preview asset."
+      },
+      "status": 404
+    },
+    "missing_auth": {
+      "json": {
+        "error": "Open the local dashboard before making changes."
+      },
+      "status": 403
+    },
+    "preview": {
+      "body": "04e8423e99d30e252f96c5b19a02f871ac0257450a288ff3049d304978a2d700",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "status": 200
+    },
+    "rollback": {
+      "json": {
+        "has_shared_data": false,
+        "id": "<dashboard-project>",
+        "name": "Delivery ledger",
+        "pages": [
+          {
+            "has_content": true,
+            "preview_url": "/preview/<dashboard-project>/<dashboard-original>/pages/landing/index.html",
+            "slug": "landing",
+            "template": "landing",
+            "title": "Plan the team’s work"
+          }
+        ],
+        "preview_url": "/preview/<dashboard-project>/<dashboard-original>/index.html",
+        "previous_revision": null,
+        "revision": "<dashboard-restored-revision>",
+        "version": "<dashboard-original>"
+      },
+      "status": 200
+    },
+    "session": {
+      "status": 200,
+      "token": "<dashboard-token>"
+    },
+    "shell": {
+      "body": "1b73200dfd3aa2d95dc18556d95b99dedd7db08b22ac904b0ae7f077af6ecc08",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "status": 200
+    },
+    "stale": {
+      "json": {
+        "error": "The site revision has changed. Read the current version and try again."
+      },
+      "status": 400
+    },
+    "startup": "<origin>/",
+    "unchanged": {
+      "json": {
+        "has_shared_data": false,
+        "id": "<dashboard-project>",
+        "name": "Delivery ledger",
+        "pages": [
+          {
+            "has_content": true,
+            "preview_url": "/preview/<dashboard-project>/<dashboard-original>/pages/landing/index.html",
+            "slug": "landing",
+            "template": "landing",
+            "title": "Plan the team’s work"
+          }
+        ],
+        "preview_url": "/preview/<dashboard-project>/<dashboard-original>/index.html",
+        "previous_revision": null,
+        "revision": "<dashboard-revision>",
+        "version": "<dashboard-original>"
+      },
+      "status": 200
+    },
+    "visual": {
+      "body": "868aba55f39c33de28bf50d557bf5a4d4c1ca0ab9c2c009505c85e47a8235d0d",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "status": 200
+    }
+  },
+  "maintenance": {
+    "healthy": {
+      "requests": {
+        "GET pages/missing/index.html": {
+          "body": "fb863184d7f6b9068c4011fc8a8d37491c0d728673fcadf80430aff6af430d91",
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "status": 404
+        },
+        "GET pages/overview/": {
+          "body": "2a9444c4462f539f8703b162c6fa47dc15b1d8704272abfe4cab98a128984ece",
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "status": 200
+        },
+        "GET pages/overview?mode=preview&return=%2Findex.html": {
+          "body": "",
+          "headers": {
+            "Cache-Control": "no-store",
+            "Location": "/manual/pages/overview/?mode=preview&return=%2Findex.html"
+          },
+          "status": 301
+        }
+      },
+      "startup": "Preview at <origin>/manual/"
+    },
+    "invalid_interval": [
+      2,
+      "site_maintenance_preview.py: error: Retry interval must be a nonnegative number of seconds."
+    ],
+    "maintenance": {
+      "requests": {
+        "GET assets/base.css": {
+          "body": "f552beeb9d7ede9623d687b4b95fedd27c0d8c129f113f1cb37799f05d9c4bc4",
+          "headers": {
+            "Content-Type": "text/css"
+          },
+          "status": 200
+        },
+        "GET pages/overview": {
+          "body": "c3eb09a1f6b2622eb8c28c8af134481e2bc6202ddcb7c2464b7ddfd1e53bc676",
+          "headers": {
+            "Cache-Control": "no-store",
+            "Content-Type": "text/html",
+            "Retry-After": "120"
+          },
+          "status": 503
+        },
+        "GET pages/status/index.html": {
+          "body": "6c59cca2f3d05122efb4e7bf8f137df44bca49e94b5fa044ea23fd47551da1ae",
+          "headers": {
+            "Content-Type": "text/html"
+          },
+          "status": 200
+        },
+        "HEAD pages/overview": {
+          "body": "",
+          "headers": {
+            "Cache-Control": "no-store",
+            "Content-Type": "text/html",
+            "Retry-After": "120"
+          },
+          "status": 503
+        }
+      },
+      "startup": "Preview at <origin>/manual/"
+    }
+  },
+  "mcp": {
+    "activate_session": [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "tools": {}
+          },
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "uipro-local-site",
+            "version": "1.0.0"
+          }
+        }
+      },
+      {
+        "id": 8,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"version\":\"<mcp-review>\",\"revision\":\"<mcp-active-revision>\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-review>/site/index.html\",\"previous_versions\":1}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-review>/site/index.html",
+            "previous_versions": 1,
+            "revision": "<mcp-active-revision>",
+            "version": "<mcp-review>"
+          }
+        }
+      },
+      {
+        "id": 9,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "This review is stale. Create a fresh review against the active site.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    ],
+    "init": {
+      "index_path": "<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html",
+      "previous_versions": 0,
+      "revision": "<mcp-revision>",
+      "version": "<mcp-original>"
+    },
+    "preview_session": [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "tools": {}
+          },
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "uipro-local-site",
+            "version": "1.0.0"
+          }
+        }
+      },
+      {
+        "error": {
+          "code": -32700,
+          "message": "Invalid UTF-8 JSON message."
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "tools": [
+            {
+              "description": "Return the active local version, revision, and HTML path.",
+              "inputSchema": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object"
+              },
+              "name": "site_status"
+            },
+            {
+              "description": "Read a sparse page of editable fields in the active version.",
+              "inputSchema": {
+                "additionalProperties": false,
+                "properties": {
+                  "document": {
+                    "enum": [
+                      "config",
+                      "content"
+                    ],
+                    "type": "string"
+                  },
+                  "limit": {
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "path": {
+                    "description": "Exact JSON object keys and zero-based array indices.",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "maxItems": 32,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "document"
+                ],
+                "type": "object"
+              },
+              "name": "site_fields"
+            },
+            {
+              "description": "Render typed field changes and return a review without activating it.",
+              "inputSchema": {
+                "additionalProperties": false,
+                "properties": {
+                  "changes": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "document": {
+                          "enum": [
+                            "config",
+                            "content"
+                          ],
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "Exact JSON object keys and zero-based array indices.",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "maxItems": 32,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "value": {
+                          "description": "Replacement of the same scalar type, with text up to 16384 UTF-8 bytes.",
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "path",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "revision": {
+                    "pattern": "^[a-f0-9]{32}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "changes"
+                ],
+                "type": "object"
+              },
+              "name": "site_preview"
+            },
+            {
+              "description": "Select a reviewed candidate as the active local version.",
+              "inputSchema": {
+                "additionalProperties": false,
+                "properties": {
+                  "review_id": {
+                    "pattern": "^[a-f0-9]{32}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "review_id"
+                ],
+                "type": "object"
+              },
+              "name": "site_activate"
+            },
+            {
+              "description": "Restore the previous local version from the specified active revision.",
+              "inputSchema": {
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "pattern": "^[a-f0-9]{32}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision"
+                ],
+                "type": "object"
+              },
+              "name": "site_rollback"
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"version\":\"<mcp-original>\",\"revision\":\"<mcp-revision>\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html\",\"previous_versions\":0}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html",
+            "previous_versions": 0,
+            "revision": "<mcp-revision>",
+            "version": "<mcp-original>"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"document\":\"content\",\"path\":[\"pages\",\"home\"],\"fields\":[{\"path\":[\"pages\",\"home\",\"action\"],\"value\":\"Read more\"},{\"path\":[\"pages\",\"home\",\"description\"],\"value\":\"A local delivery ledger.\"}],\"next_offset\":2,\"revision\":\"<mcp-revision>\",\"version\":\"<mcp-original>\"}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "document": "content",
+            "fields": [
+              {
+                "path": [
+                  "pages",
+                  "home",
+                  "action"
+                ],
+                "value": "Read more"
+              },
+              {
+                "path": [
+                  "pages",
+                  "home",
+                  "description"
+                ],
+                "value": "A local delivery ledger."
+              }
+            ],
+            "next_offset": 2,
+            "path": [
+              "pages",
+              "home"
+            ],
+            "revision": "<mcp-revision>",
+            "version": "<mcp-original>"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"review_id\":\"<mcp-review>\",\"review_path\":\"<workspace>/mcp-workflow/reviews/<mcp-review>/index.html\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-review>/site/index.html\",\"base_revision\":\"<mcp-revision>\",\"changed_pages\":[\"home\"],\"changed_files\":{\"index.html\":\"Changed\",\"pages/home/index.html\":\"Changed\"}}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "base_revision": "<mcp-revision>",
+            "changed_files": {
+              "index.html": "Changed",
+              "pages/home/index.html": "Changed"
+            },
+            "changed_pages": [
+              "home"
+            ],
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-review>/site/index.html",
+            "review_id": "<mcp-review>",
+            "review_path": "<workspace>/mcp-workflow/reviews/<mcp-review>/index.html"
+          }
+        }
+      },
+      {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"version\":\"<mcp-original>\",\"revision\":\"<mcp-revision>\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html\",\"previous_versions\":0}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html",
+            "previous_versions": 0,
+            "revision": "<mcp-revision>",
+            "version": "<mcp-original>"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "site_fields.limit must be at least 1.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    ],
+    "rollback_session": [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "tools": {}
+          },
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "uipro-local-site",
+            "version": "1.0.0"
+          }
+        }
+      },
+      {
+        "id": 10,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"version\":\"<mcp-original>\",\"revision\":\"<mcp-restored-revision>\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html\",\"previous_versions\":0}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html",
+            "previous_versions": 0,
+            "revision": "<mcp-restored-revision>",
+            "version": "<mcp-original>"
+          }
+        }
+      },
+      {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"version\":\"<mcp-original>\",\"revision\":\"<mcp-restored-revision>\",\"index_path\":\"<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html\",\"previous_versions\":0}",
+              "type": "text"
+            }
+          ],
+          "structuredContent": {
+            "index_path": "<workspace>/mcp-workflow/versions/<mcp-original>/site/index.html",
+            "previous_versions": 0,
+            "revision": "<mcp-restored-revision>",
+            "version": "<mcp-original>"
+          }
+        }
+      }
+    ]
+  },
+  "palette": {
+    "analysis": {
+      "candidates": [
+        {
+          "category": "Operations Dashboard",
+          "changes": [],
+          "colors": {
+            "accent": "#0F766E",
+            "background": "#F8FAFC",
+            "border": "#E2E8F0",
+            "card": "#FFFFFF",
+            "card_foreground": "#14161D",
+            "destructive": "#B91C1C",
+            "foreground": "#14161D",
+            "muted": "#E9EFF8",
+            "muted_foreground": "#475569",
+            "on_accent": "#FFFFFF",
+            "on_destructive": "#FFFFFF",
+            "on_primary": "#FFFFFF",
+            "on_secondary": "#FFFFFF",
+            "primary": "#2563EB",
+            "ring": "#2563EB",
+            "secondary": "#1D4ED8"
+          },
+          "contrast": [
+            {
+              "background": "#F8FAFC",
+              "background_role": "background",
+              "foreground": "#14161D",
+              "foreground_role": "foreground",
+              "passed": true,
+              "ratio": 17.2692543287,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#14161D",
+              "foreground_role": "card_foreground",
+              "passed": true,
+              "ratio": 18.0684029609,
+              "threshold": 4.5
+            },
+            {
+              "background": "#E9EFF8",
+              "background_role": "muted",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 6.5553254413,
+              "threshold": 4.5
+            },
+            {
+              "background": "#2563EB",
+              "background_role": "primary",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_primary",
+              "passed": true,
+              "ratio": 5.16855556,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1D4ED8",
+              "background_role": "secondary",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_secondary",
+              "passed": true,
+              "ratio": 6.7016184014,
+              "threshold": 4.5
+            },
+            {
+              "background": "#0F766E",
+              "background_role": "accent",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_accent",
+              "passed": true,
+              "ratio": 5.4732500812,
+              "threshold": 4.5
+            },
+            {
+              "background": "#B91C1C",
+              "background_role": "destructive",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_destructive",
+              "passed": true,
+              "ratio": 6.4700447145,
+              "threshold": 4.5
+            },
+            {
+              "background": "#F8FAFC",
+              "background_role": "background",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 7.2425109355,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 7.5776639535,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#2563EB",
+              "foreground_role": "primary",
+              "passed": true,
+              "ratio": 5.16855556,
+              "threshold": 4.5
+            }
+          ],
+          "distance": 0.0179786018,
+          "eligible": true,
+          "id": "readable",
+          "kind": "catalog",
+          "matches": [
+            {
+              "distance": 0.0359572036,
+              "normalized": "#006FFB",
+              "origin": "manual",
+              "original": "#006ffb",
+              "role": "primary",
+              "value": "#2563EB"
+            },
+            {
+              "distance": 0.0,
+              "normalized": "#0F766E",
+              "origin": "image",
+              "original": "#0f766e",
+              "role": "accent",
+              "value": "#0F766E"
+            }
+          ],
+          "reason": "Ranked by mean OKLab distance on matching roles, after text-contrast checks.",
+          "source": {
+            "number": "readable"
+          }
+        }
+      ],
+      "category": "Operations Dashboard",
+      "locked": {},
+      "message": "One palette passes; there is no second distinct palette to compare.",
+      "mode": "light",
+      "rejected": [
+        {
+          "category": "Operations Dashboard",
+          "changes": [],
+          "colors": {
+            "accent": "#0F766E",
+            "background": "#F8FAFC",
+            "border": "#E2E8F0",
+            "card": "#FFFFFF",
+            "card_foreground": "#14161D",
+            "destructive": "#B91C1C",
+            "foreground": "#14161D",
+            "muted": "#E9EFF8",
+            "muted_foreground": "#475569",
+            "on_accent": "#FFFFFF",
+            "on_destructive": "#FFFFFF",
+            "on_primary": "#FFFFFF",
+            "on_secondary": "#FFFFFF",
+            "primary": "#006FFB",
+            "ring": "#2563EB",
+            "secondary": "#1D4ED8"
+          },
+          "contrast": [
+            {
+              "background": "#F8FAFC",
+              "background_role": "background",
+              "foreground": "#14161D",
+              "foreground_role": "foreground",
+              "passed": true,
+              "ratio": 17.2692543287,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#14161D",
+              "foreground_role": "card_foreground",
+              "passed": true,
+              "ratio": 18.0684029609,
+              "threshold": 4.5
+            },
+            {
+              "background": "#E9EFF8",
+              "background_role": "muted",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 6.5553254413,
+              "threshold": 4.5
+            },
+            {
+              "background": "#006FFB",
+              "background_role": "primary",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_primary",
+              "passed": false,
+              "ratio": 4.4998880878,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1D4ED8",
+              "background_role": "secondary",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_secondary",
+              "passed": true,
+              "ratio": 6.7016184014,
+              "threshold": 4.5
+            },
+            {
+              "background": "#0F766E",
+              "background_role": "accent",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_accent",
+              "passed": true,
+              "ratio": 5.4732500812,
+              "threshold": 4.5
+            },
+            {
+              "background": "#B91C1C",
+              "background_role": "destructive",
+              "foreground": "#FFFFFF",
+              "foreground_role": "on_destructive",
+              "passed": true,
+              "ratio": 6.4700447145,
+              "threshold": 4.5
+            },
+            {
+              "background": "#F8FAFC",
+              "background_role": "background",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 7.2425109355,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#475569",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 7.5776639535,
+              "threshold": 4.5
+            },
+            {
+              "background": "#FFFFFF",
+              "background_role": "card",
+              "foreground": "#14161D",
+              "foreground_role": "foreground",
+              "passed": true,
+              "ratio": 18.0684029609,
+              "threshold": 4.5
+            }
+          ],
+          "distance": 0.0,
+          "eligible": false,
+          "id": "below-contrast-gate",
+          "kind": "catalog",
+          "matches": [
+            {
+              "distance": 0.0,
+              "normalized": "#006FFB",
+              "origin": "manual",
+              "original": "#006ffb",
+              "role": "primary",
+              "value": "#006FFB"
+            },
+            {
+              "distance": 0.0,
+              "normalized": "#0F766E",
+              "origin": "image",
+              "original": "#0f766e",
+              "role": "accent",
+              "value": "#0F766E"
+            }
+          ],
+          "reason": "Missing, invalid or insufficient text contrast for on_primary on primary.",
+          "source": {
+            "number": "below-contrast-gate"
+          }
+        }
+      ],
+      "seeds": [
+        {
+          "normalized": "#006FFB",
+          "origin": "manual",
+          "original": "#006ffb",
+          "role": "primary"
+        },
+        {
+          "normalized": "#0F766E",
+          "origin": "image",
+          "original": "#0f766e",
+          "role": "accent"
+        }
+      ]
+    },
+    "incompatible_locks": {
+      "candidates": [],
+      "category": "Operations Dashboard",
+      "locked": {
+        "background": "#000000",
+        "foreground": "#000000"
+      },
+      "message": "No generated palette passes. Review the failed role pairs or relax a locked color.",
+      "mode": "dark",
+      "rejected": [
+        {
+          "category": "Operations Dashboard",
+          "changes": [
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "foreground",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "background",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "card_foreground",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "card",
+              "to": "#111827"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "muted_foreground",
+              "to": "#CBD5E1"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "muted",
+              "to": "#1E293B"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_primary",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_secondary",
+              "to": "#14161D"
+            },
+            {
+              "from": null,
+              "reason": "Keeps the seed colors and uses closely related supporting hues.",
+              "role": "secondary",
+              "to": "#00E7FB"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_accent",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_destructive",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "destructive",
+              "to": "#B91C1C"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "border",
+              "to": "#334155"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "ring",
+              "to": "#006FFB"
+            }
+          ],
+          "colors": {
+            "accent": "#0F766E",
+            "background": "#000000",
+            "border": "#334155",
+            "card": "#111827",
+            "card_foreground": "#F8FAFC",
+            "destructive": "#B91C1C",
+            "foreground": "#000000",
+            "muted": "#1E293B",
+            "muted_foreground": "#CBD5E1",
+            "on_accent": "#F8FAFC",
+            "on_destructive": "#F8FAFC",
+            "on_primary": "#000000",
+            "on_secondary": "#14161D",
+            "primary": "#006FFB",
+            "ring": "#006FFB",
+            "secondary": "#00E7FB"
+          },
+          "contrast": [
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#000000",
+              "foreground_role": "foreground",
+              "passed": false,
+              "ratio": 1.0,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#F8FAFC",
+              "foreground_role": "card_foreground",
+              "passed": true,
+              "ratio": 16.9551058456,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1E293B",
+              "background_role": "muted",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 9.8529644149,
+              "threshold": 4.5
+            },
+            {
+              "background": "#006FFB",
+              "background_role": "primary",
+              "foreground": "#000000",
+              "foreground_role": "on_primary",
+              "passed": true,
+              "ratio": 4.6667827267,
+              "threshold": 4.5
+            },
+            {
+              "background": "#00E7FB",
+              "background_role": "secondary",
+              "foreground": "#14161D",
+              "foreground_role": "on_secondary",
+              "passed": true,
+              "ratio": 11.8936316536,
+              "threshold": 4.5
+            },
+            {
+              "background": "#0F766E",
+              "background_role": "accent",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_accent",
+              "passed": true,
+              "ratio": 5.2311733285,
+              "threshold": 4.5
+            },
+            {
+              "background": "#B91C1C",
+              "background_role": "destructive",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_destructive",
+              "passed": true,
+              "ratio": 6.1838806637,
+              "threshold": 4.5
+            },
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 14.1442504798,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 11.9483333689,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#006FFB",
+              "foreground_role": "primary",
+              "passed": false,
+              "ratio": 3.9422573757,
+              "threshold": 4.5
+            }
+          ],
+          "distance": 0.0,
+          "eligible": false,
+          "id": "generated-brand",
+          "kind": "generated",
+          "matches": [
+            {
+              "distance": 0.0,
+              "normalized": "#006FFB",
+              "origin": "manual",
+              "original": "#006ffb",
+              "role": "primary",
+              "value": "#006FFB"
+            },
+            {
+              "distance": 0.0,
+              "normalized": "#0F766E",
+              "origin": "image",
+              "original": "#0f766e",
+              "role": "accent",
+              "value": "#0F766E"
+            }
+          ],
+          "reason": "Missing, invalid or insufficient text contrast for foreground on background, primary on card.",
+          "source": {
+            "base_id": null,
+            "kind": "generated",
+            "strategy": "Keeps the seed colors and uses closely related supporting hues"
+          }
+        },
+        {
+          "category": "Operations Dashboard",
+          "changes": [
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "foreground",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "background",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "card_foreground",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "card",
+              "to": "#111827"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "muted_foreground",
+              "to": "#CBD5E1"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "muted",
+              "to": "#1E293B"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_primary",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": "#006FFB",
+              "reason": "Uses deeper brand tones with a distinct supporting accent.",
+              "role": "primary",
+              "to": "#0057C4"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_secondary",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Uses deeper brand tones with a distinct supporting accent.",
+              "role": "secondary",
+              "to": "#1F00C4"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_accent",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": "#0F766E",
+              "reason": "Uses deeper brand tones with a distinct supporting accent.",
+              "role": "accent",
+              "to": "#0C5C56"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_destructive",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "destructive",
+              "to": "#B91C1C"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "border",
+              "to": "#334155"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "ring",
+              "to": "#0057C4"
+            }
+          ],
+          "colors": {
+            "accent": "#0C5C56",
+            "background": "#000000",
+            "border": "#334155",
+            "card": "#111827",
+            "card_foreground": "#F8FAFC",
+            "destructive": "#B91C1C",
+            "foreground": "#000000",
+            "muted": "#1E293B",
+            "muted_foreground": "#CBD5E1",
+            "on_accent": "#F8FAFC",
+            "on_destructive": "#F8FAFC",
+            "on_primary": "#F8FAFC",
+            "on_secondary": "#F8FAFC",
+            "primary": "#0057C4",
+            "ring": "#0057C4",
+            "secondary": "#1F00C4"
+          },
+          "contrast": [
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#000000",
+              "foreground_role": "foreground",
+              "passed": false,
+              "ratio": 1.0,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#F8FAFC",
+              "foreground_role": "card_foreground",
+              "passed": true,
+              "ratio": 16.9551058456,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1E293B",
+              "background_role": "muted",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 9.8529644149,
+              "threshold": 4.5
+            },
+            {
+              "background": "#0057C4",
+              "background_role": "primary",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_primary",
+              "passed": true,
+              "ratio": 6.3508735966,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1F00C4",
+              "background_role": "secondary",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_secondary",
+              "passed": true,
+              "ratio": 10.8179154845,
+              "threshold": 4.5
+            },
+            {
+              "background": "#0C5C56",
+              "background_role": "accent",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_accent",
+              "passed": true,
+              "ratio": 7.4868246737,
+              "threshold": 4.5
+            },
+            {
+              "background": "#B91C1C",
+              "background_role": "destructive",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_destructive",
+              "passed": true,
+              "ratio": 6.1838806637,
+              "threshold": 4.5
+            },
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 14.1442504798,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 11.9483333689,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#000000",
+              "foreground_role": "foreground",
+              "passed": false,
+              "ratio": 1.1837843859,
+              "threshold": 4.5
+            }
+          ],
+          "distance": 0.0927019761,
+          "eligible": false,
+          "id": "generated-deeper",
+          "kind": "generated",
+          "matches": [
+            {
+              "distance": 0.1024209215,
+              "normalized": "#006FFB",
+              "origin": "manual",
+              "original": "#006ffb",
+              "role": "primary",
+              "value": "#0057C4"
+            },
+            {
+              "distance": 0.0829830306,
+              "normalized": "#0F766E",
+              "origin": "image",
+              "original": "#0f766e",
+              "role": "accent",
+              "value": "#0C5C56"
+            }
+          ],
+          "reason": "Missing, invalid or insufficient text contrast for foreground on background, foreground on card.",
+          "source": {
+            "base_id": null,
+            "kind": "generated",
+            "strategy": "Uses deeper brand tones with a distinct supporting accent"
+          }
+        },
+        {
+          "category": "Operations Dashboard",
+          "changes": [
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "foreground",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Used the explicit locked value.",
+              "role": "background",
+              "to": "#000000"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "card_foreground",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "card",
+              "to": "#111827"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "muted_foreground",
+              "to": "#CBD5E1"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "muted",
+              "to": "#1E293B"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_primary",
+              "to": "#14161D"
+            },
+            {
+              "from": "#006FFB",
+              "reason": "Uses lighter brand tones with a shifted supporting accent.",
+              "role": "primary",
+              "to": "#338DFF"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_secondary",
+              "to": "#14161D"
+            },
+            {
+              "from": null,
+              "reason": "Uses lighter brand tones with a shifted supporting accent.",
+              "role": "secondary",
+              "to": "#33FF95"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_accent",
+              "to": "#14161D"
+            },
+            {
+              "from": "#0F766E",
+              "reason": "Uses lighter brand tones with a shifted supporting accent.",
+              "role": "accent",
+              "to": "#129086"
+            },
+            {
+              "from": null,
+              "reason": "Selected text for the resolved surface contrast.",
+              "role": "on_destructive",
+              "to": "#F8FAFC"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "destructive",
+              "to": "#B91C1C"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "border",
+              "to": "#334155"
+            },
+            {
+              "from": null,
+              "reason": "Filled the semantic role for this color mode.",
+              "role": "ring",
+              "to": "#338DFF"
+            }
+          ],
+          "colors": {
+            "accent": "#129086",
+            "background": "#000000",
+            "border": "#334155",
+            "card": "#111827",
+            "card_foreground": "#F8FAFC",
+            "destructive": "#B91C1C",
+            "foreground": "#000000",
+            "muted": "#1E293B",
+            "muted_foreground": "#CBD5E1",
+            "on_accent": "#14161D",
+            "on_destructive": "#F8FAFC",
+            "on_primary": "#14161D",
+            "on_secondary": "#14161D",
+            "primary": "#338DFF",
+            "ring": "#338DFF",
+            "secondary": "#33FF95"
+          },
+          "contrast": [
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#000000",
+              "foreground_role": "foreground",
+              "passed": false,
+              "ratio": 1.0,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#F8FAFC",
+              "foreground_role": "card_foreground",
+              "passed": true,
+              "ratio": 16.9551058456,
+              "threshold": 4.5
+            },
+            {
+              "background": "#1E293B",
+              "background_role": "muted",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 9.8529644149,
+              "threshold": 4.5
+            },
+            {
+              "background": "#338DFF",
+              "background_role": "primary",
+              "foreground": "#14161D",
+              "foreground_role": "on_primary",
+              "passed": true,
+              "ratio": 5.5020111396,
+              "threshold": 4.5
+            },
+            {
+              "background": "#33FF95",
+              "background_role": "secondary",
+              "foreground": "#14161D",
+              "foreground_role": "on_secondary",
+              "passed": true,
+              "ratio": 13.6620759052,
+              "threshold": 4.5
+            },
+            {
+              "background": "#129086",
+              "background_role": "accent",
+              "foreground": "#14161D",
+              "foreground_role": "on_accent",
+              "passed": true,
+              "ratio": 4.6111160436,
+              "threshold": 4.5
+            },
+            {
+              "background": "#B91C1C",
+              "background_role": "destructive",
+              "foreground": "#F8FAFC",
+              "foreground_role": "on_destructive",
+              "passed": true,
+              "ratio": 6.1838806637,
+              "threshold": 4.5
+            },
+            {
+              "background": "#000000",
+              "background_role": "background",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 14.1442504798,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#CBD5E1",
+              "foreground_role": "muted_foreground",
+              "passed": true,
+              "ratio": 11.9483333689,
+              "threshold": 4.5
+            },
+            {
+              "background": "#111827",
+              "background_role": "card",
+              "foreground": "#338DFF",
+              "foreground_role": "primary",
+              "passed": true,
+              "ratio": 5.401922947,
+              "threshold": 4.5
+            }
+          ],
+          "distance": 0.0806796816,
+          "eligible": false,
+          "id": "generated-lighter",
+          "kind": "generated",
+          "matches": [
+            {
+              "distance": 0.0815579846,
+              "normalized": "#006FFB",
+              "origin": "manual",
+              "original": "#006ffb",
+              "role": "primary",
+              "value": "#338DFF"
+            },
+            {
+              "distance": 0.0798013786,
+              "normalized": "#0F766E",
+              "origin": "image",
+              "original": "#0f766e",
+              "role": "accent",
+              "value": "#129086"
+            }
+          ],
+          "reason": "Missing, invalid or insufficient text contrast for foreground on background.",
+          "source": {
+            "base_id": null,
+            "kind": "generated",
+            "strategy": "Uses lighter brand tones with a shifted supporting accent"
+          }
+        }
+      ],
+      "seeds": [
+        {
+          "normalized": "#006FFB",
+          "origin": "manual",
+          "original": "#006ffb",
+          "role": "primary"
+        },
+        {
+          "normalized": "#0F766E",
+          "origin": "image",
+          "original": "#0f766e",
+          "role": "accent"
+        }
+      ]
+    },
+    "invalid_seed": "Invalid primary color '#GG63EB'; expected six-digit sRGB HEX (#RRGGBB)."
+  },
+  "rendering": {
+    "page_cli": {
+      "errors": [
+        [
+          2,
+          "render_page.py: error: --json requires --list"
+        ],
+        [
+          2,
+          "render_page.py: error: <workspace>/standalone.html already exists. Use --force to replace it."
+        ]
+      ],
+      "example": "519d4be8b60dd1daa641ecda9d76ee37e49cfc95118fb56b3525bf775f42931c",
+      "html": "1226d6c54121bcc24abf7de9a6baba390bf40881a02ab934b3da9b30b3b2352e",
+      "locale_and_escaping": [
+        true,
+        true
+      ],
+      "path": "<workspace>/standalone.html",
+      "template_list": {
+        "count": 201,
+        "sha256": "722063b26aec9d422cf34881a6db2b50394621e05651165f5789d708823facf3"
+      }
+    },
+    "site_cli": {
+      "artifacts": {
+        "404.css": "9d9a87a83e2c60322b64eb064b2931b11969ada557ce4b62258816b5e5b12a99",
+        "404.html": "fb863184d7f6b9068c4011fc8a8d37491c0d728673fcadf80430aff6af430d91",
+        "assets/base.css": "f552beeb9d7ede9623d687b4b95fedd27c0d8c129f113f1cb37799f05d9c4bc4",
+        "assets/brand.svg": "7bc4cd6dfbe4f33544064555da2b2851f38f2d2187f680ce9bcbb2cfe6d4911a",
+        "assets/interaction.css": "a8870989567134b3cea41d95202c01c23c1640a0bdca2459c1ba649adf882940",
+        "assets/theme-switch.js": "4fee1e0051589d84c20184e7510ded22b9066e051ad2c38aa1cca24346948d70",
+        "assets/theme.css": "0d6fd931a3d03c26b7082c330f5c3f316b8325284611eddceb1bf0e4a7c20dd7",
+        "index.css": "71d1442e65cb73a5c8c9e534a8dea1d5a7bbfbd892175838eebc24797cb440d0",
+        "index.html": "b2d5b577095bc0587755177afe784bdcbdc8e93ca0ae708c16e0c1aece5864cb",
+        "index.js": "3c3f28436e81a678d46e746256eb606c7c3e8302f239bf41c04df0842d8ec556",
+        "maintenance-preview.html": "4003312e79c591da2e2aca849a7849a51b717c606fc007d7785ac37822da0286",
+        "maintenance.css": "c80544aabca97ecee9bc9f29d55e241e71cd9fa5e630f3a7d4dcdb984e31aa31",
+        "maintenance.html": "c3eb09a1f6b2622eb8c28c8af134481e2bc6202ddcb7c2464b7ddfd1e53bc676",
+        "pages/overview/index.html": "2a9444c4462f539f8703b162c6fa47dc15b1d8704272abfe4cab98a128984ece",
+        "pages/overview/page.css": "63cf02c1370bf148038212f40110e8ac54e6a13ef042739d68e4d2b41a0c74c1",
+        "pages/overview/page.js": "240f176e12688ae1e6c8c3900f4da7d7714d96597081d9f911068575171d1a46",
+        "pages/status/index.html": "6c59cca2f3d05122efb4e7bf8f137df44bca49e94b5fa044ea23fd47551da1ae",
+        "pages/status/page.css": "d1d7bc2744bdc97a74e6e7dd272f295f6ecc71bf95f7fc4a3ee470277773f007",
+        "pages/status/page.js": "240f176e12688ae1e6c8c3900f4da7d7714d96597081d9f911068575171d1a46"
+      },
+      "changes_after_theme": {
+        "assets/theme.css": "e396d434069f98774262db6bed3d0a7da0ea54e688cbb03b6f4f974e43945ffd"
+      },
+      "duplicate": [
+        2,
+        "render_site.py: error: Duplicate page slug 'landing'."
+      ],
+      "duplicate_created_output": false,
+      "index": "<workspace>/site/index.html",
+      "input_untouched": true,
+      "removed_after_theme": [],
+      "theme_path": "<workspace>/site/assets/theme.css"
+    }
+  },
+  "workflow": {
+    "current": "<workspace>/render-workflow/versions/<render-original>/site",
+    "initial": "<workspace>/render-workflow/versions/<render-original>/site",
+    "no_history": [
+      2,
+      "site_workflow.py: error: There is no previous site version to restore."
+    ],
+    "published": "<workspace>/render-workflow/versions/<render-review>/site",
+    "restored": "<workspace>/render-workflow/versions/<render-original>/site",
+    "review": "<workspace>/render-workflow/reviews/<render-review>/index.html",
+    "review_html": "e5dff6ca8cf33f225e3a05a4b2e64a09fe29f4bdb1370c2e8b47f029062ca37c",
+    "stale_review": [
+      2,
+      "site_workflow.py: error: This review is stale. Create a fresh review against the active site."
+    ],
+    "still_active": "<workspace>/render-workflow/versions/<render-original>/site"
+  }
+}

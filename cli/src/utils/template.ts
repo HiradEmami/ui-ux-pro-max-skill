@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile, mkdir, writeFile, cp, access, readdir, lstat, rm } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
+import { basename, join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -226,8 +226,16 @@ async function ensureCleanDir(path: string): Promise<void> {
 }
 
 /**
- * Copy data and scripts to target directory
+ * Keep developer tests out of installs that use assets directly from the repository.
  */
+function copyRuntimeAssets(source: string, target: string): Promise<void> {
+  return cp(source, target, {
+    recursive: true,
+    filter: async path => basename(path) !== 'tests' || !(await lstat(path)).isDirectory(),
+  });
+}
+
+/** Copy data and scripts to the target directory. */
 async function copyDataAndScripts(targetSkillDir: string): Promise<void> {
   const dataSource = join(ASSETS_DIR, 'data');
   const scriptsSource = join(ASSETS_DIR, 'scripts');
@@ -239,14 +247,14 @@ async function copyDataAndScripts(targetSkillDir: string): Promise<void> {
   if (await exists(dataSource)) {
     await ensureCleanDir(dataTarget);
     await mkdir(dataTarget, { recursive: true });
-    await cp(dataSource, dataTarget, { recursive: true });
+    await copyRuntimeAssets(dataSource, dataTarget);
   }
 
   // Copy scripts
   if (await exists(scriptsSource)) {
     await ensureCleanDir(scriptsTarget);
     await mkdir(scriptsTarget, { recursive: true });
-    await cp(scriptsSource, scriptsTarget, { recursive: true });
+    await copyRuntimeAssets(scriptsSource, scriptsTarget);
   }
 }
 
@@ -314,7 +322,7 @@ async function copySubSkills(skillsParentDir: string, force: boolean): Promise<v
   for await (const name of subSkillsToCopy(skillsParentDir, force)) {
     const target = join(skillsParentDir, name);
     await mkdir(target, { recursive: true });
-    await cp(join(skillsSource, name), target, { recursive: true });
+    await copyRuntimeAssets(join(skillsSource, name), target);
   }
 }
 
@@ -378,6 +386,16 @@ export async function generatePlatformFiles(
   force = false
 ): Promise<string[]> {
   const config = await loadPlatformConfig(aiType);
+  return generatePlatformFilesWithConfig(config, targetDir, aiType, isGlobal, force);
+}
+
+async function generatePlatformFilesWithConfig(
+  config: PlatformConfig,
+  targetDir: string,
+  aiType: string,
+  isGlobal: boolean,
+  force: boolean
+): Promise<string[]> {
   const createdFolders: string[] = [];
   const { baseDir, skillDir, skillFilePath, dataDir, skillsParentDir } = resolveInstallPaths(
     config,
@@ -426,6 +444,16 @@ export async function planPlatformInstallActions(
   force = false
 ): Promise<string[]> {
   const config = await loadPlatformConfig(aiType);
+  return planPlatformInstallActionsWithConfig(config, targetDir, aiType, isGlobal, force);
+}
+
+async function planPlatformInstallActionsWithConfig(
+  config: PlatformConfig,
+  targetDir: string,
+  aiType: string,
+  isGlobal: boolean,
+  force: boolean
+): Promise<string[]> {
   const { baseDir, skillFilePath, dataDir, skillsParentDir } = resolveInstallPaths(config, targetDir, isGlobal);
 
   const actions: string[] = [];
@@ -476,7 +504,7 @@ export async function planAllPlatformInstallActions(
       if (generatedSkillFiles.has(skillFile)) continue;
       generatedSkillFiles.add(skillFile);
 
-      planned.set(aiType, await planPlatformInstallActions(targetDir, aiType, isGlobal, force));
+      planned.set(aiType, await planPlatformInstallActionsWithConfig(config, targetDir, aiType, isGlobal, force));
     } catch {
       // Skip if config doesn't exist
     }
@@ -502,7 +530,7 @@ export async function generateAllPlatformFiles(targetDir: string, isGlobal = fal
       );
       if (generatedSkillFiles.has(skillFile)) continue;
 
-      const folders = await generatePlatformFiles(targetDir, aiType, isGlobal, force);
+      const folders = await generatePlatformFilesWithConfig(config, targetDir, aiType, isGlobal, force);
       generatedSkillFiles.add(skillFile);
       folders.forEach(f => allFolders.add(f));
     } catch {

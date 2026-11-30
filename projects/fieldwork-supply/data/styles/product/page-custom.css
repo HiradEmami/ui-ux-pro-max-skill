@@ -1,0 +1,27 @@
+/* Product: an image gallery with a separate, quiet information and action rail. */
+.catalog-redesign-commerce[data-template-key="shop-product"] .commerce-product-stage {
+  gap: clamp(1.25rem, 5vw, 5rem);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .discovery-product-summary h2 {
+  padding-block-start: .85rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .catalog-photo-gallery {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .catalog-photo-gallery figure > img {
+  border-radius: .22rem;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .catalog-photo-gallery figure > figcaption {
+  border-block-end: 1px solid var(--color-border);
+  padding-block-end: .8rem;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-product"] .catalog-photo-gallery h3 {
+  font-size: 1.3rem;
+}

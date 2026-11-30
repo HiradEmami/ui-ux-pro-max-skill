@@ -1,0 +1,91 @@
+/* Store: a brand-led editorial cover, then an even three-offer display. */
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront:has(.commerce-store-products) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront > .commerce-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, .65fr);
+  gap: 1rem clamp(1.5rem, 4vw, 5rem);
+  align-items: end;
+  align-content: center;
+  padding: clamp(1.4rem, 4.2vw, 3.65rem) clamp(1.4rem, 5vw, 4.55rem);
+  border-radius: .35rem;
+  background: linear-gradient(113deg, var(--fieldwork-forest-deep) 0%, var(--fieldwork-forest) 76%, #254a39 100%);
+  color: var(--fieldwork-cream);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront .commerce-heading h1 {
+  grid-row: 1 / span 2;
+  max-inline-size: 13ch;
+  margin: 0;
+  font-size: clamp(2.65rem, 6.65vw, 6.1rem);
+  line-height: .99;
+  hyphens: none;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront .commerce-heading p {
+  align-self: end;
+  margin: 0;
+  max-inline-size: 29ch;
+  font-size: clamp(.96rem, 1.45vw, 1.19rem);
+  color: #f2e7cb;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products,
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products:has(> :nth-child(3 of :not([hidden]))):not(:has(> :nth-child(4 of :not([hidden])))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.2rem);
+  align-items: start;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products:has(> :nth-child(3 of :not([hidden]))):not(:has(> :nth-child(4 of :not([hidden])))) > :nth-child(1 of :not([hidden])) {
+  grid-row: auto;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-extras {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-extras h2 {
+  font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+}
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-extras li {
+  margin-block-end: .55rem;
+}
+
+@media (max-width: 850px) {
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront > .commerce-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront .commerce-heading h1 {
+    grid-row: auto;
+    max-inline-size: 16ch;
+  }
+}
+
+@media (max-width: 550px) {
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products,
+  .catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products:has(> :nth-child(3 of :not([hidden]))):not(:has(> :nth-child(4 of :not([hidden])))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem .7rem;
+  }
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-store-products .catalog-grid--products:has(> :nth-child(3 of :not([hidden]))):not(:has(> :nth-child(4 of :not([hidden])))) > :nth-child(1 of :not([hidden])) {
+    grid-column: 1 / -1;
+  }
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-storefront .commerce-heading h1 {
+    max-inline-size: 13ch;
+    font-size: clamp(2.5rem, 11.3vw, 3.5rem);
+  }
+
+.catalog-redesign-commerce[data-template-key="shop-catalog"] .commerce-extras {
+    grid-template-columns: 1fr;
+  }
+}

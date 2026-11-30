@@ -1,0 +1,199 @@
+/* Dashboard layout for the Fieldwork release workspace. */
+@media screen {
+  .m3-dashboard.dashboard-redesign {
+    --ops-line: var(--color-border);
+    --ops-surface: var(--color-card);
+    --ops-ink: var(--color-card-foreground);
+    --ops-muted: var(--color-muted-foreground);
+    --ops-warning-bg: light-dark(#f8efdd, #36291c);
+    --ops-warning-ink: light-dark(#755012, #f2cf96);
+    --dashboard-gap: clamp(1.1rem, 2.65vw, 2.3rem);
+    --presentation-width: var(--fieldwork-shell);
+    padding-block: clamp(1.7rem, 4vw, 3.4rem) 3.5rem;
+    font-family: var(--fieldwork-ui);
+  }
+  .dashboard-redesign .dashboard-heading {
+    gap: .65rem;
+    padding: 0;
+    background: transparent;
+    color: var(--color-foreground);
+  }
+  .dashboard-redesign .dashboard-heading:dir(ltr) h1 {
+    font-size: clamp(2.25rem, 5.5cqi, 3.7rem);
+    font-weight: 650;
+    letter-spacing: -.062em;
+    line-height: 1.04;
+  }
+  .dashboard-redesign .dashboard-heading p {
+    max-inline-size: 59ch;
+    color: var(--ops-muted);
+    line-height: 1.6;
+  }
+  .dashboard-redesign .dashboard-heading .btn-primary {
+    --color-ring: var(--color-primary);
+    justify-self: start;
+    align-self: center;
+    padding-inline: .9rem;
+    border: 1px solid var(--ops-line);
+    border-radius: .3rem;
+    color: var(--color-primary);
+    background: var(--ops-surface);
+    font-size: .9rem;
+  }
+  .dashboard-redesign .dashboard-heading .btn-primary::after {
+    content: "";
+    inline-size: .43rem;
+    block-size: .43rem;
+    margin-inline-start: .65rem;
+    border-inline-end: 1.5px solid;
+    border-block-end: 1.5px solid;
+    rotate: 45deg;
+  }
+  .dashboard-redesign .dashboard-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border: 0;
+    border-block: 1px solid var(--ops-line);
+    border-radius: 0;
+    background: var(--ops-surface);
+  }
+  .dashboard-redesign .dashboard-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: clamp(.75rem, 2.5cqi, 1.65rem);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ops-ink);
+  }
+  .dashboard-redesign .dashboard-kpi:first-child { background: transparent; }
+  .dashboard-redesign .dashboard-kpi + .dashboard-kpi { border-inline-start: 1px solid var(--ops-line); }
+  .dashboard-redesign .dashboard-kpi dt {
+    color: var(--ops-muted);
+    font-size: clamp(.78rem, 1.6cqi, .94rem);
+    font-weight: 600;
+  }
+  .dashboard-redesign .dashboard-kpi:dir(ltr) dd {
+    order: -1;
+    margin: 0;
+    font-size: clamp(2.05rem, 6cqi, 3.7rem);
+    font-weight: 610;
+    letter-spacing: -.07em;
+    font-variant-numeric: tabular-nums;
+  }
+  .dashboard-redesign :is(.dashboard-attention, .dashboard-reports, .template-preset-chart) h2 {
+    margin-block: 0 .8rem;
+    font-size: clamp(1.2rem, 2.6cqi, 1.5rem);
+    font-weight: 690;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+  }
+  .dashboard-redesign .dashboard-attention {
+    padding: clamp(.85rem, 2.35cqi, 1.45rem);
+    border: 1px solid var(--ops-line);
+    border-radius: .35rem;
+    background: var(--color-muted);
+    color: var(--ops-ink);
+  }
+  .dashboard-redesign .dashboard-attention ul { margin: 0; padding: 0; list-style: none; gap: 0; }
+  .dashboard-redesign .dashboard-attention li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .15rem .55rem;
+    padding-block: .6rem .85rem;
+    border-block-start: 1px solid var(--ops-line);
+  }
+  .dashboard-redesign .dashboard-attention li:last-child { padding-block-end: 0; }
+  .dashboard-redesign .dashboard-attention li > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-primary);
+    font-weight: 680;
+    line-height: 1.25;
+    text-underline-offset: .17em;
+  }
+  .dashboard-redesign .dashboard-attention li > p:last-child {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--ops-muted);
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  .dashboard-redesign .dashboard-attention .dashboard-status {
+    inline-size: fit-content;
+    margin: 0;
+    padding: .2rem .48rem;
+    border-radius: .22rem;
+    background: var(--ops-warning-bg);
+    color: var(--ops-warning-ink);
+    font-size: .72rem;
+    font-weight: 690;
+  }
+  .dashboard-redesign .dashboard-reports {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .dashboard-redesign .dashboard-table-region {
+    border: 0;
+    border-block: 1px solid var(--ops-line);
+    border-radius: 0;
+    background: var(--ops-surface);
+  }
+  .dashboard-redesign .dashboard-table {
+    min-inline-size: 0;
+    color: var(--ops-ink);
+  }
+  .dashboard-redesign .dashboard-table :is(th, td) {
+    padding: .68rem clamp(.45rem, 1.35cqi, .9rem);
+    border-color: var(--ops-line);
+    overflow-wrap: anywhere;
+    font-size: clamp(.78rem, 1.55cqi, .93rem);
+  }
+  .dashboard-redesign .dashboard-table thead {
+    background: var(--color-muted);
+    color: var(--ops-muted);
+  }
+  .dashboard-redesign .dashboard-table tbody tr:nth-child(even) { background: transparent; }
+  .dashboard-redesign .dashboard-table td:last-child { color: var(--ops-muted); }
+  .dashboard-redesign > .template-presets { margin: 0; }
+  .dashboard-redesign .template-preset-chart {
+    --ui-surface-text: var(--ops-ink);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-inline-size: 0;
+  }
+  .dashboard-redesign :is(.dashboard-table-hint, .template-preset-chart .catalog-table-hint) { display: none; }
+  .dashboard-redesign .chart-plot { grid-template-rows: 8.75rem auto; }
+  .dashboard-redesign .chart-labels {
+    min-inline-size: 0;
+    grid-auto-columns: minmax(2rem, 1fr);
+  }
+  .dashboard-redesign .chart-bar { fill: color-mix(in srgb, var(--color-primary) 66%, var(--ops-surface)); }
+  .dashboard-redesign .chart-bar:last-of-type { fill: var(--color-primary); }
+  @container dashboard-content (inline-size >= 42rem) {
+    .dashboard-redesign .dashboard-heading { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+    .dashboard-redesign .dashboard-heading p { grid-column: 1; }
+    .dashboard-redesign .dashboard-heading .btn-primary { grid-area: 1 / 2 / 3 / 3; }
+  }
+  @media (min-width: 56rem) {
+    .dashboard-redesign .dashboard-content:has(.dashboard-attention) {
+      grid-template-columns: minmax(0, .83fr) minmax(0, 1.67fr);
+    }
+    .dashboard-redesign .dashboard-content > :is(.dashboard-heading, .dashboard-kpis) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 73rem) {
+    .dashboard-redesign .template-preset-chart {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      column-gap: clamp(1rem, 3vw, 2.4rem);
+    }
+    .dashboard-redesign .template-preset-chart > :is(h2, .chart-header) { grid-column: 1 / -1; }
+    .dashboard-redesign .template-preset-chart .catalog-table-region { min-inline-size: 0; }
+  }
+}

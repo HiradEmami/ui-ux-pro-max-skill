@@ -8,20 +8,30 @@ on:
       - '.claude/skills/**'
       - 'cli/assets/skills/**'
       - 'cli/assets/templates/**'
+      - 'cli/scripts/**'
       - 'cli/src/**'
       - 'cli/tests/**'
       - 'cli/package.json'
+      - 'cli/package-lock.json'
+      - 'cli/bun.lock'
+      - 'cli/playwright.config.ts'
+      - 'cli/tsconfig.json'
       - 'gallery/**'
+      - 'preview/**'
+      - 'stack/**'
       - 'scripts/evaluate-relevance.py'
       - 'scripts/generate-catalog-summary.py'
       - 'scripts/refresh-google-fonts.py'
       - 'scripts/refresh-icon-catalog.py'
       - 'scripts/relevance_metrics.py'
+      - 'scripts/sync-release-version.mjs'
+      - 'scripts/tests/sync-release-version.test.mjs'
       - 'scripts/validate-agent-guide.py'
       - 'src/ui-ux-pro-max/data/**'
       - 'src/ui-ux-pro-max/scripts/**'
       - 'src/ui-ux-pro-max/templates/**'
       - '.github/workflows/tests.yml'
+      - '.github/workflows/bump-versions.yml'
       - '.github/workflows/refresh-catalogs.yml'
   push:
     branches: [main]
@@ -42,6 +52,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Test release manifest updates
+        run: node --test scripts/tests/sync-release-version.test.mjs
 
       - name: Install pytest
         run: pip install pytest
@@ -71,6 +84,18 @@ jobs:
         run: |
           npm test
           npm run build
+
+      - name: Test gallery and static preview browser behavior
+        env:
+          UIPRO_REFACTOR_GALLERY_ROOT: ${{ github.workspace }}/gallery
+        run: node --test gallery/tests/refactor-browser-baseline.test.mjs
+
+      - name: Test stack setup and design audit behavior
+        env:
+          UIPRO_REFACTOR_STACK_ROOT: ${{ github.workspace }}/stack
+        run: |
+          ln -s ../cli/node_modules stack/node_modules
+          node --test stack/tests/refactor-stack-baseline.test.mjs
 
       - name: Upload Playwright report
         if: always()

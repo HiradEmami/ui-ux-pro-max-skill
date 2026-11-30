@@ -1,0 +1,11 @@
+.catalog-redesign-commerce[data-template-key="shop-checkout"] .commerce-checkout-progress > section {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.catalog-redesign-commerce[data-template-key="shop-checkout"] .commerce-checkout-progress h2 {
+  font: 700 .82rem / 1.2 var(--fieldwork-body);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}

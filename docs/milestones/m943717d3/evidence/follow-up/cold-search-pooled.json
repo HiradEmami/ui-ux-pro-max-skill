@@ -1,0 +1,12 @@
+{
+  "pairs": 160,
+  "original_median_ms": 258.5063,
+  "candidate_median_ms": 259.25705000000005,
+  "paired_median_ms": 1.509650000000022,
+  "slower_pairs": 94,
+  "faster_pairs": 66,
+  "median_block_bootstrap_95_ms": [
+    0.052500000000009095,
+    4.9576999999999884
+  ]
+}

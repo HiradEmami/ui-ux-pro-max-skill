@@ -1,0 +1,173 @@
+
+Running 63 tests using 4 workers
+
+[1/63] [chromium] › tests\e2e\agent-query-contract.spec.ts:18:1 › rendered guides expose the deterministic query contract
+[2/63] [chromium] › tests\e2e\agent-query-contract.spec.ts:7:1 › all platform metadata uses one accurate activation description
+[3/63] [chromium] › tests\e2e\agent-query-contract.spec.ts:42:1 › rendered examples encode mode, retry, and persistence boundaries
+[4/63] [chromium] › tests\e2e\agent-query-contract.spec.ts:53:1 › quick-reference copy matches whether the section is inlined
+[5/63] [chromium] › tests\e2e\banner-design-path-contract.spec.ts:46:3 › .claude/skills/banner-design/SKILL.md is self-contained
+[6/63] [chromium] › tests\e2e\banner-design-path-contract.spec.ts:46:3 › cli/assets/skills/banner-design/SKILL.md is self-contained
+[7/63] [chromium] › tests\e2e\banner-design-path-contract.spec.ts:51:1 › Claude CLI installation preserves the banner path contract
+[8/63] [chromium] › tests\e2e\banner-design-path-contract.spec.ts:61:1 › the bundled banner skill matches the plugin source
+[9/63] [chromium] › tests\e2e\catalog-media-sync.spec.ts:6:1 › catalog JPEGs sync and report byte drift in both mirrors
+[10/63] [chromium] › tests\e2e\copilot-skills.spec.ts:34:1 › copilot SKILL.md has the name and description frontmatter Agent Skills require
+[11/63] [chromium] › tests\e2e\copilot-skills.spec.ts:74:1 › copilot --global plans the personal ~/.copilot/skills folder
+[12/63] [chromium] › tests\e2e\copilot-skills.spec.ts:86:1 › copilot --global installs to and uninstalls from ~/.copilot/skills
+[13/63] [chromium] › tests\e2e\copilot-skills.spec.ts:45:1 › copilot dry-run plans the .github/skills layout and writes nothing
+[14/63] [chromium] › tests\e2e\copilot-skills.spec.ts:116:1 › copilot replaces an earlier .github/prompts install and keeps the user's prompts
+[15/63] [chromium] › tests\e2e\copilot-skills.spec.ts:101:1 › copilot installs the skill, its data and the sub-skills under .github/skills
+[16/63] [chromium] › tests\e2e\copilot-skills.spec.ts:142:1 › a .github folder without Copilot files does not detect copilot
+[17/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/copilot-instructions.md detects copilot
+[18/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/instructions detects copilot
+[19/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/prompts detects copilot
+[20/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/agents detects copilot
+[21/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/skills detects copilot
+[22/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .github/hooks detects copilot
+[23/63] [chromium] › tests\e2e\copilot-skills.spec.ts:159:3 › .copilot/skills detects copilot
+[24/63] [chromium] › tests\e2e\copilot-skills.spec.ts:173:1 › uninstall removes the .github/skills install and an earlier .github/prompts one
+[25/63] [chromium] › tests\e2e\detect.spec.ts:7:1 › a sole .agents directory detects every consumer and still suggests codex
+[chromium] › tests\e2e\copilot-skills.spec.ts:116:1 › copilot replaces an earlier .github/prompts install and keeps the user's prompts
+  Removed legacy install: %TEMP%\uipro-copilot-migrate-IiqOhC\.github\prompts\ui-ux-pro-max.prompt.md
+
+  Removed legacy install: %TEMP%\uipro-copilot-migrate-IiqOhC\.github\prompts\ui-ux-pro-max
+
+  Removed legacy install: %TEMP%\uipro-copilot-migrate-IiqOhC\.github\prompts\design
+
+[26/63] [chromium] › tests\e2e\detect.spec.ts:20:1 › openclaw has a platform description
+[27/63] [chromium] › tests\e2e\detect.spec.ts:34:1 › autoclaw has a platform description
+[28/63] [chromium] › tests\e2e\detect.spec.ts:24:1 › a sole .autoclaw directory detects and suggests autoclaw
+[29/63] [chromium] › tests\e2e\detect.spec.ts:40:1 › an installed skills/ui-ux-pro-max directory detects autoclaw
+[30/63] [chromium] › tests\e2e\dry-run.spec.ts:12:1 › dry-run plan lists the install actions for one platform
+[31/63] [chromium] › tests\e2e\dry-run.spec.ts:35:1 › dry-run skips all install actions for an existing skill unless forced
+[32/63] [chromium] › tests\e2e\dry-run.spec.ts:25:1 › dry-run plan writes nothing to the target directory
+[33/63] [chromium] › tests\e2e\dry-run.spec.ts:59:3 › dry-run matches the sub-skills copied without --force
+[chromium] › tests\e2e\dry-run.spec.ts:35:1 › dry-run skips all install actions for an existing skill unless forced
+  Skipped (already exists): %TEMP%\uipro-dry-run-existing-qoD5Hh\.opencode\skills\ui-ux-pro-max\SKILL.md — use --force to overwrite
+
+[34/63] [chromium] › tests\e2e\dry-run.spec.ts:59:3 › dry-run matches the sub-skills copied with --force
+[35/63] [chromium] › tests\e2e\dry-run.spec.ts:89:1 › dry-run omits the sub-skill copy action when all target directories exist
+[36/63] [chromium] › tests\e2e\dry-run.spec.ts:111:1 › dry-run plan supports the zcode platform layout
+[37/63] [chromium] › tests\e2e\dry-run.spec.ts:124:1 › dry-run plan supports the kimi platform layout
+[38/63] [chromium] › tests\e2e\dry-run.spec.ts:137:1 › dry-run plan supports the minimax platform layout
+[39/63] [chromium] › tests\e2e\dry-run.spec.ts:150:1 › dry-run plan keeps amazonq data and sub-skills out of the rules folder
+[40/63] [chromium] › tests\e2e\dry-run.spec.ts:165:1 › dry-run plan supports the openclaw platform layout
+[41/63] [chromium] › tests\e2e\dry-run.spec.ts:178:1 › dry-run plan for all platforms covers every unique layout
+[42/63] [chromium] › tests\e2e\kimi-skills.spec.ts:31:1 › kimi installs the skill, its data and the sub-skills under .kimi-code/skills
+[43/63] [chromium] › tests\e2e\kimi-skills.spec.ts:22:1 › kimi SKILL.md has the name and description frontmatter Kimi Code requires
+[44/63] [chromium] › tests\e2e\kimi-skills.spec.ts:45:1 › a .kimi-code directory is detected as kimi
+[45/63] [chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after success
+[46/63] [chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after download failure
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after success
+
+UI/UX Pro Max Installer
+
+
+info Installing for: Claude Code (.claude/skills/)
+
+
+- Installing files...
+[47/63] [chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after extraction failure
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after download failure
+
+UI/UX Pro Max Installer
+
+
+info Installing for: Claude Code (.claude/skills/)
+
+
+- Installing files...
+
+⚠ GitHub download failed, using template generation...
+
+✔ Installed from bundled assets!
+
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after extraction failure
+
+UI/UX Pro Max Installer
+
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after download failure
+info Installed folders:
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after extraction failure
+info Installing for: Claude Code (.claude/skills/)
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after download failure
+
+
+success UI/UX Pro Max installed successfully!
+
+
+
+Next steps:
+
+  1. Restart your AI coding assistant
+
+  2. Try: "Build a landing page for a SaaS product"
+
+
+
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after extraction failure
+- Installing files...
+[48/63] [chromium] › tests\e2e\minimax-skills.spec.ts:22:1 › minimax SKILL.md has the name and description frontmatter MiniMax Code requires
+[49/63] [chromium] › tests\e2e\minimax-skills.spec.ts:31:1 › minimax installs the skill, its data and the sub-skills under .minimax/skills
+[50/63] [chromium] › tests\e2e\minimax-skills.spec.ts:45:1 › a .minimax directory is detected as minimax
+[51/63] [chromium] › tests\e2e\preview.spec.ts:18:3 › generated preview pages › xiaomaomi-app.html renders without console errors
+[52/63] [chromium] › tests\e2e\refactor-cli-baseline.spec.ts:10:1 › compiled installer preserves its CLI and filesystem contract
+
+✔ Installed from GitHub release!
+
+
+info Installed folders:
+
+
+
+success UI/UX Pro Max installed successfully!
+
+
+
+Next steps:
+
+  1. Restart your AI coding assistant
+
+  2. Try: "Build a landing page for a SaaS product"
+
+
+
+[53/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › claude renders project-root and global script paths
+[54/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › codex renders project-root and global script paths
+
+[chromium] › tests\e2e\legacy-cleanup.spec.ts:14:3 › legacy install removes temporary downloads after success
+✔ Installed from GitHub release!
+
+
+info Installed folders:
+
+  + .claude
+
+
+
+success UI/UX Pro Max installed successfully!
+
+
+
+Next steps:
+
+  1. Restart your AI coding assistant
+
+  2. Try: "Build a landing page for a SaaS product"
+
+
+
+[55/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › kiro renders project-root and global script paths
+[56/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › droid renders project-root and global script paths
+[57/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › zcode renders project-root and global script paths
+[58/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › kimi renders project-root and global script paths
+[59/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › minimax renders project-root and global script paths
+[60/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › amazonq renders project-root and global script paths
+[61/63] [chromium] › tests\e2e\template-script-paths.spec.ts:22:3 › openclaw renders project-root and global script paths
+[62/63] [chromium] › tests\e2e\template-script-paths.spec.ts:39:1 › autoclaw renders workspace skills locally and ~/.openclaw-autoclaw/skills globally
+[63/63] [chromium] › tests\e2e\template-script-paths.spec.ts:55:1 › copilot renders .github/skills paths locally and ~/.copilot/skills globally
+  63 passed (19.1s)

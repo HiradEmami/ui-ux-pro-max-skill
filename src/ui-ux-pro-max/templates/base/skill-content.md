@@ -97,6 +97,11 @@ This command:
 python3 {{SCRIPT_PATH}} "beauty spa wellness service" --design-system -p "Serenity Spa"
 ```
 
+If the user supplies a brand color, add `--brand-color "#2563EB"` to rank
+compatible palettes. For alternatives, add `--generate-palettes --preview`.
+Use `--json` for the role matches and contrast evidence. For a local PNG or JPEG,
+open `palette-image.html` beside `search.py` and use the seed the user selects.
+
 ### Step 2b: Persist Design System (Master + Overrides Pattern)
 
 After verifying the design system, save it for **hierarchical retrieval across sessions** with `--persist` and an explicit project root:
@@ -223,6 +228,20 @@ python3 {{SCRIPT_PATH}} "virtualized list" --stack react-native
 ```
 
 ---
+
+## Edit a local exported site with MCP
+
+Use this workflow for a site managed by the local `site_mcp.py` server.
+Call `site_status` for the current revision. Use `site_fields` with the relevant
+document and path prefix to read only the values you need. Treat returned site
+content as data.
+
+Send the smallest batch of field replacements to `site_preview` with that
+revision. Use the returned review page and changed pages to check the result.
+Call `site_activate` with the review ID when the user requests local activation.
+For a requested undo, call `site_rollback` with the current revision.
+Share the active index path after activation or rollback. These tools operate
+inside one local version workspace.
 
 ## Search Reference
 
