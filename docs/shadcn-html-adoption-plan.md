@@ -10,7 +10,7 @@ page layouts. Implement those patterns in our existing offline HTML, CSS, and
 conditional JavaScript pipeline. The site and standalone renderers must both
 benefit. [shadcn components](https://ui.shadcn.com/docs/components) ·
 [shadcn blocks](https://ui.shadcn.com/blocks) ·
-[Existing HTML template workflow](../README.md#html-template-library)
+[Existing HTML template workflow](templates/pages.md#html-template-library)
 
 ## Start here
 
@@ -52,7 +52,7 @@ put the frozen `config.json`, `content.json`, and referenced assets under
 `dev-report-owner-weekly` for the checkout and weekly report fixtures, with
 Costs from the `operations-dashboard` preset. Use a fresh output folder for
 each comparison.
-[Data-folder format](../README.md#build-from-a-data-folder)
+[Data-folder format](templates/sites.md#build-from-a-data-folder)
 
 ```sh
 python -B src/ui-ux-pro-max/scripts/render_page.py --example shop-checkout
@@ -370,7 +370,7 @@ Compose the first two phases into pages with different jobs. Reuse the
 [operations preset](../src/ui-ux-pro-max/scripts/site_presets.py),
 [weekly report renderer](../src/ui-ux-pro-max/scripts/template_weekly_report.py),
 [checkout renderer](../src/ui-ux-pro-max/scripts/template_checkout.py), and
-[delivery catalog workflow](../README.md#build-a-product-delivery-catalog).
+[delivery catalog workflow](templates/pages.md#build-a-product-delivery-catalog).
 
 ### To-do list
 

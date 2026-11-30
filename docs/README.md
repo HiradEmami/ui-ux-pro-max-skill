@@ -37,6 +37,7 @@ reference as a pointer to evidence that you may not have.
 
 | File | Notes |
 | --- | --- |
+| [templates/](templates/README.md) | Reference for the HTML page and site renderers and their local tools, moved out of the root `README.md`: [pages](templates/pages.md), [sites](templates/sites.md), [local tools](templates/local-tools.md), [localization and branding](templates/localization-and-branding.md), [palettes](templates/palettes.md). |
 | [INSTALL.md](INSTALL.md) | Installing the skill for AutoClaw. |
 | [ime-composition.md](ime-composition.md) | IME-safe Enter shortcuts. A test in `src/ui-ux-pro-max/scripts/tests/test_ime_composition.py` reads it. |
 | [template-motions.md](template-motions.md) | Motion presets for template pages and sites. |

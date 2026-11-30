@@ -15,7 +15,7 @@ continue from the first unchecked item.
 - [x] Use a scratch project with `config.json` for settings and `content.json`
   for authored text and data. Use the normal renderer and local draft workflow.
   Record the fixture path and command in the phase so the next session can
-  reproduce the result. [Data folders and local workflows](../README.md)
+  reproduce the result. [Data folders and local workflows](templates/README.md)
 - [x] Make canonical changes under `src/ui-ux-pro-max/`. Synchronize the touched
   files to the existing CLI and Claude mirrors. Any newly imported code,
   dependencies (including transitive dependencies), data, and assets must be
