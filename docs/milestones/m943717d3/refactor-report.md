@@ -1,5 +1,26 @@
 # Refactor report
 
+## Status after closure
+
+*Note added 2026-11-30. The original text below is unchanged.*
+
+Milestone m943717d3 closed at `fbbb125` on 2026-11-29. Work continued on
+`feature/hirad-adoption` afterwards, so parts of this record no longer describe
+the repository:
+
+- `61c1772` through `63fb33c` implement proposals P2-C01 to P2-C13 from the Phase 2 audit, one commit each (`61c1772` is C01, `9627880` C02, `f45597a` C03, `ffe058b` C04, `6099e7f` C05, `fec5e0b` C06, `587a63a` C07, `287d328` C08, `cd844b9` C09, `1197db7` C10, `a3f5ada` C11, `45a5d4c` C12, `63fb33c` C13). `2bddf4e` then refreshed the search fingerprint in `relevance-thresholds.json`.
+- `aa172c0` preserves dashboard rejection responses on Windows (a socket fix in `site_dashboard.py`).
+- `c4be48c` (2026-11-30) merged GitHub `main` (`968fb31`) into the platform branch. Upstream changes moved several frozen expectations: the new `pyside6-qss` stack, new `motion.csv` rows, and new `lang` and `direction` keys in design-system output.
+- **No owner approval is recorded for P2-C01 to P2-C13 or for `aa172c0`.** They await ratification (decision D2 in [decisions.md](../../decisions.md)). `phase-2.md` marks C11 "Approval required" and C12 and C13 "Approval hold", and all three were implemented.
+- Frozen fixtures were edited inside behavior commits: `a3f5ada` (C11) changed `cli/tests/fixtures/refactor-cli-baseline.json` and `refactor-cli-probe.mjs`, `aa172c0` changed `refactor-cli-probe.mjs`, and `2bddf4e` refreshed the search fingerprint.
+- Real compatibility changes: C08 (`--domain` combined with `--stack` or `--design-system` now exits 2, and Python `search()` raises `ValueError` for an unknown domain), C11 (installs no longer contain `tests/`) and C04 (the CIP renderer exits 1 on failure). C12 deleted the tracked coverage database and `coverage-ui.json`.
+
+Corrections to this report:
+
+- The header says the refactor implemented "13 of 15 behavior-preserving findings". The sections further down also report the 13 P2-C changes, which are behavior or packaging changes. They were made after the milestone closed, without recorded approval.
+- "The refactor removed zero tracked files ... Package manifests and lockfiles required no changes" (Deadweight removed) is no longer true. C12 (`45a5d4c`) deleted three tracked paths: `.claude/skills/ui-styling/scripts/.coverage`, and `coverage-ui.json` in both `.claude/skills/ui-styling/scripts/tests/` and `cli/assets/skills/ui-styling/scripts/tests/`. C11 (`a3f5ada`) changed `cli/package.json`.
+- The write-sync omission recorded as P2-C01 was fixed in `61c1772`.
+
 **Milestone m943717d3** · 2026-11-29
 
 The whole-repository refactor implemented **13 of 15** behavior-preserving
