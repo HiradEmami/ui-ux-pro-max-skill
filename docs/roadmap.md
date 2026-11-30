@@ -32,11 +32,12 @@ sections 5 and 6 in our own words.
   templates in 33 families, 10 interface languages), a local dashboard with a
   visual editor, an MCP server for local site editing, a palette engine with an
   A/B comparison page, a refactor milestone with frozen behavior tests, and two
-  merges of GitHub `main`. Every Python and Node gate passes (rows G1 to G10 and
-  N1 in [evidence.md](evidence.md)).
-- **Waiting for the owner:** 15 decisions, D1 to D15. None is approved.
+  merges of GitHub `main`. Every Python and Node gate passes, locally and on the
+  hosted Tests workflow of pull request #1 (rows G1 to G10, N1 and N2 in
+  [evidence.md](evidence.md)).
+- **Waiting for the owner:** 13 of the 15 decisions, D1 to D15. D9 and D11 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
-  to 6; a hosted CI run; the follow-up pull requests in section 9.
+  to 6; merging pull request #1; the follow-up pull requests in section 9.
 
 ## 2. Owner decisions
 
@@ -53,7 +54,7 @@ All 15 are pending. Details and recommendations are in
 | D6 | Describe the template system in the installed skill document | Pending decision | Follow-up pull request; changes the generated files for 26 platforms |
 | D7 | Ship the template system in every install | Pending decision | A possible opt-out, which D8 would make easier |
 | D8 | Module restructure | Pending decision; recommended as a follow-up | Section 9 |
-| D9 | Verify the Node side | In progress: local Node gates run and pass since 2026-11-30 (owner approved `npm ci`); the first hosted run on pull request #1 failed in 2 frozen tests that held Windows path separators, fixed in `65033d4`; re-run pending | Row N2 |
+| D9 | Verify the Node side | Done: local Node gates pass since 2026-11-30 (owner approved `npm ci`), and the hosted Tests workflow passes on pull request #1 at `4d7f4a3` after `65033d4` fixed two Windows-only test values | Row N2 |
 | D10 | Documentation drift inherited from upstream | Pending decision | README stack count and wording, SKILL.md stack list |
 | D11 | Pause Codex during the cleanup | Done: decided and applied for the wrap-up on 2026-11-30 | Nothing |
 | D12 | Links into `out/` | Pending decision; applied provisionally as plain text | Nothing |
@@ -180,7 +181,7 @@ operations dashboard, a product landing page and, added later, a content page.
 | Short section on the template system in the installed skill document | Planned, follow-up pull request (D6) | Moves the CLI installer baseline again |
 | Accept IANA-shaped time zone names when neither `tzdata` nor Node is available | Planned (D15) | Behavior change |
 | Send the generic fixes and the doc corrections upstream | Planned (D10, D13) | After D2 |
-| Run the Tests workflow on hosted Ubuntu with Node 20 | In progress (D9) | First run on pull request #1 (CPython 3.15.2) failed in 2 frozen tests; fixed in `65033d4`; re-run pending |
+| Run the Tests workflow on hosted Ubuntu with Node 20 | Done (D9) | Passes on pull request #1 at `4d7f4a3` with CPython 3.15.2 (row N2); the first run failed in 2 frozen tests that `65033d4` fixed |
 | Make the installer baseline independent of `.cjs` line endings | Done | `65033d4`: the probe normalizes `.cjs`; a CRLF and an LF checkout give the same hash (row B5) |
 | Run `test_community_docs.py` in a workflow | Planned | No workflow runs it, and calling the file directly runs nothing (row G10) |
 | Reach the proposed relevance targets for MRR and nDCG at 3 | Planned | 0.876 against 0.88, 0.866 against 0.92 (row R4) |
