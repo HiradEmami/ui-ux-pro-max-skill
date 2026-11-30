@@ -378,10 +378,32 @@ retains the original evidence and acceptance criteria.
   repeats each. Relevance checking, all 12 domain smokes, all 22 stack smokes,
   and asset sync passed separately on the corrected candidate.
 - The full mirrored rerun passed with 660 tests, 9,952 subtests, and one
-  skip. The canonical aggregate command remains subject to the intermittent
-  Windows loopback failure described above.
+  skip. The Windows follow-up below addresses the remaining loopback failure.
 
 [Complete proposal and approval details](phase-2.md#behavior-changing-proposals)
+
+### Windows dashboard loopback follow-up
+
+The dashboard could close a rejected POST while its body was still unread.
+With split header and body writes, Windows could reset the socket before
+the client received the `400` or `403` response. The handler now sends the
+original error, then discards only a well-framed, fixed-length body of at
+most 1 MiB with a 250 ms deadline. Authorization and route validation still
+run before any body parsing or project writes.
+
+On Windows, an accelerated split-write probe produced 1,386 connection
+aborts in 1,800 requests before the fix. The same 1,800 requests returned
+the expected status and JSON after the fix, with zero aborts and no project
+mutations. The archived handler failed both deterministic late-body cases.
+All 11 focused dashboard HTTP tests passed with the fix, including the
+partial-body deadline and the framing cases that skip the discard.
+
+On 2026-11-30, `npm --prefix cli run verify:data` exited 0 on the fixed
+Windows checkout. The run recorded 512 Python passes and one skip, and
+completed the repository validations, all 90 relevance cases, 12 domain
+smokes, 22 stack smokes, and asset sync in one invocation. The frozen offline
+installer test also passed and verified that the installed dashboard script
+matches its bundled input. [Dashboard HTTP regression](../../../src/ui-ux-pro-max/scripts/tests/test_site_dashboard_http.py)
 
 ## Test debt and remaining verification
 

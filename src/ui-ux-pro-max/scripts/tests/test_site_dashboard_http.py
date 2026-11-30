@@ -1,12 +1,13 @@
 """Exercise the management dashboard through its actual loopback boundary."""
 
 from contextlib import closing
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPResponse
 import json
 from pathlib import Path
+from socket import create_connection
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 import unittest
 from unittest.mock import patch
 from urllib.parse import urlencode
@@ -116,6 +117,44 @@ class DashboardHttpTests(unittest.TestCase):
             "Content-Type": "application/json",
         }
 
+    def rejected_post(self, path, headers, *, initial_body=b"", late_body=b""):
+        setup, finish = site_dashboard._Handler.setup, site_dashboard._Handler.finish
+        finished = Event()
+        reads = []
+
+        def track_setup(handler):
+            setup(handler)
+            read = handler.rfile.read1
+
+            def track_read(size):
+                # Record the attempt even if the peer withholds the rest and the read times out.
+                reads.append(b"")
+                reads[-1] = read(size)
+                return reads[-1]
+
+            handler.rfile.read1 = track_read
+
+        def track_finish(handler):
+            try:
+                finish(handler)
+            finally:
+                finished.set()
+
+        head = [f"POST {path} HTTP/1.1", f"Host: {self.server.authority}"]
+        head.extend(f"{name}: {value}" for name, value in headers)
+        with (patch.object(site_dashboard._Handler, "setup", track_setup),
+              patch.object(site_dashboard._Handler, "finish", track_finish),
+              create_connection(self.server.server_address, timeout=4) as connection):
+            connection.sendall(("\r\n".join(head) + "\r\n\r\n").encode("ascii") + initial_body)
+            with HTTPResponse(connection) as response:
+                response.begin()
+                result = response.status, json.loads(response.read())
+            # The client sends the body only after receiving the complete rejection.
+            if late_body:
+                connection.sendall(late_body)
+            self.assertTrue(finished.wait(3), "The rejected request did not finish")
+        return result, reads
+
     def test_reads_catalog_projects_and_paged_fields(self):
         for path, response in (
             ("/api/catalog", {"templates": [{"key": "landing"}],
@@ -188,6 +227,44 @@ class DashboardHttpTests(unittest.TestCase):
                 self.assertEqual(self.request("POST", "/api/projects" + action, body=body, headers=auth)[0], result_code)
         self.assertEqual([call[0] for call in self.projects.writes], ["create", "preview", "activate", "rollback"])
         self.assertEqual(self.projects.writes[0][1]["name"], "فروشگاه")
+
+    def test_early_rejections_discard_a_late_body_after_the_response(self):
+        body = b"deliberately invalid JSON"
+        cases = (
+            ("/api/projects", {"Content-Type": "application/json"}, 403,
+             "Open the local dashboard before making changes."),
+            ("/api/projects?apply=1", self.write_headers(), 400,
+             "Send action settings in the JSON body."),
+        )
+        with patch.object(site_dashboard, "_REJECT_BODY_TIMEOUT", 2, create=True):
+            for path, headers, status, error in cases:
+                with self.subTest(path=path):
+                    framed = [*headers.items(), ("Content-Length", str(len(body)))]
+                    response, reads = self.rejected_post(path, framed, late_body=body)
+                    self.assertEqual(response, (status, {"error": error}))
+                    self.assertEqual(b"".join(reads), body)
+        self.assertEqual(self.projects.writes, [])
+
+    def test_early_rejection_finishes_with_a_partial_body(self):
+        response, reads = self.rejected_post("/api/projects", [("Content-Length", "2")], initial_body=b"{")
+        self.assertEqual(response[0], 403)
+        self.assertEqual(b"".join(reads), b"{")
+        self.assertEqual(self.projects.writes, [])
+
+    def test_early_rejections_skip_unbounded_or_unsent_bodies(self):
+        for framing in (
+            [],
+            [("Content-Length", "invalid")],
+            [("Content-Length", "2"), ("Content-Length", "2")],
+            [("Content-Length", str(site_dashboard._MAX_BODY + 1))],
+            [("Content-Length", "2"), ("Transfer-Encoding", "chunked")],
+            [("Content-Length", "2"), ("Expect", "100-continue")],
+        ):
+            with self.subTest(framing=framing):
+                response, reads = self.rejected_post("/api/projects", framing)
+                self.assertEqual(response[0], 403)
+                self.assertEqual(reads, [])
+        self.assertEqual(self.projects.writes, [])
 
     def test_rejects_invalid_or_oversized_json_before_dispatch(self):
         auth = self.write_headers()

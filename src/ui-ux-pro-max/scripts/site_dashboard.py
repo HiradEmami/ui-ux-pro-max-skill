@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 from secrets import compare_digest, token_urlsafe
+from time import monotonic
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from local_site_fields import _path_parts
@@ -16,6 +17,7 @@ from template_data_bundle import _READ_FLAGS, _checked_stat, _json_object
 
 _BIND_ADDRESS = "127.0.0.1"
 _MAX_BODY = 1024 * 1024
+_REJECT_BODY_TIMEOUT = 0.25
 _MAX_FIELD_PATH_BYTES = 20 * 1024
 _ASSETS = Path(__file__).resolve().with_name("site_dashboard_assets")
 _STATIC = {
@@ -184,20 +186,52 @@ class _Handler(BaseHTTPRequestHandler):
                 or not compare_digest(token[0], self.server.token)):
             raise RequestError(HTTPStatus.FORBIDDEN, "Open the local dashboard before making changes.")
 
+    def _body_length(self):
+        lengths = self.headers.get_all("Content-Length", [])
+        if len(lengths) == 1 and re.fullmatch(r"[0-9]{1,10}", lengths[0]):
+            return int(lengths[0])
+        return None
+
+    def _reject(self, status, message):
+        self.close_connection = True
+        self._json(status, {"error": message})
+        if (self.command != "POST" or self._body_read or self.headers.get_all("Transfer-Encoding")
+                or self.headers.get_all("Expect")):
+            return
+        remaining = self._body_length()
+        if remaining is None or not 0 < remaining <= _MAX_BODY:
+            return
+
+        # An immediate close with unread bytes can reset the response on Windows.
+        # Discard a well-framed rejected body only after sending the error.
+        deadline = monotonic() + _REJECT_BODY_TIMEOUT
+        try:
+            while remaining:
+                timeout = deadline - monotonic()
+                if timeout <= 0:
+                    break
+                self.connection.settimeout(timeout)
+                chunk = self.rfile.read1(min(remaining, 64 * 1024))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except OSError:
+            pass  # Stop waiting if the peer times out or disconnects.
+
     def _body(self):
         if self.headers.get_all("Transfer-Encoding"):
             raise RequestError(HTTPStatus.BAD_REQUEST, "Send a JSON body with a fixed length.")
         kind = self.headers.get_all("Content-Type", [])
         if len(kind) != 1 or kind[0].split(";", 1)[0].strip().lower() != "application/json":
             raise RequestError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send an application/json body.")
-        lengths = self.headers.get_all("Content-Length", [])
-        if len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,10}", lengths[0]):
+        length = self._body_length()
+        if length is None:
             raise RequestError(HTTPStatus.BAD_REQUEST, "Send a valid content length.")
-        length = int(lengths[0])
         if length > _MAX_BODY:
             raise RequestError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "The edit request is too large.")
         try:
             raw = self.rfile.read(length)
+            self._body_read = True
             if len(raw) != length:
                 raise ValueError("The JSON request body is incomplete.")
             payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_json_object, parse_constant=_reject_constant)
@@ -257,6 +291,7 @@ class _Handler(BaseHTTPRequestHandler):
         raise RequestError(HTTPStatus.NOT_FOUND, "No such dashboard action.")
 
     def _request(self, write=False):
+        self._body_read = False
         try:
             self._require_host()
             url = urlsplit(self.path)
@@ -270,17 +305,17 @@ class _Handler(BaseHTTPRequestHandler):
             else:
                 self._get(path, url.query)
         except RequestError as error:
-            self._json(error.status, {"error": str(error)})
+            self._reject(error.status, str(error))
         except FileNotFoundError:
-            self._json(HTTPStatus.NOT_FOUND, {"error": "No such dashboard project or preview asset."})
+            self._reject(HTTPStatus.NOT_FOUND, "No such dashboard project or preview asset.")
         except FileExistsError:
-            self._json(HTTPStatus.CONFLICT, {"error": "That local project already exists."})
+            self._reject(HTTPStatus.CONFLICT, "That local project already exists.")
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except (ValueError, RecursionError) as error:
-            self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            self._reject(HTTPStatus.BAD_REQUEST, str(error))
         except OSError:
-            self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "The dashboard could not access its local workspace."})
+            self._reject(HTTPStatus.INTERNAL_SERVER_ERROR, "The dashboard could not access its local workspace.")
 
     def do_GET(self):
         self._request()
