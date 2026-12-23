@@ -316,13 +316,14 @@ and it shows where the hash moved:
 in the merge. They do not move this value, because the probe hashes them
 through the fixed digests in its `copiedInputs` list.
 
-**Not run yet.** Because the installer test failed, that hosted run skipped the
-four steps after it: the gallery tests and build, the gallery browser baseline
-and the stack baseline. Upstream changed components and filters under
-`gallery/`, so `gallery/tests/refactor-gallery-browser.json` may move as well.
-The stack baseline's inputs did not change, because the merge keeps the fork's
-`design-audit.mjs`, but it has not run either. Nothing is known about these
-three until a hosted run reaches them.
+**The other Node-only baselines held.** Because the installer test failed, the
+hosted run on `89a60d1` skipped the four steps after it. The next run, on
+`24d8aa9` (Tests run 51453847676), passed every step: CLI Playwright with the
+new installer hash (85 of 85), the gallery tests (22 of 22) and build, the
+gallery browser baseline (2 of 2) and the stack baseline (2 of 2). Neither
+`gallery/tests/refactor-gallery-browser.json` nor
+`stack/tests/refactor-stack-baseline.json` moved, although upstream changed
+components and filters under `gallery/`.
 
 ### Platform-neutral baselines
 

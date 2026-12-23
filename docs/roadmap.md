@@ -39,13 +39,13 @@ sections 5 and 6 in our own words.
   commit `7b1ed4a`. The Tests, Smoke test data and Check asset sync workflows
   passed on that commit (GitHub Actions runs 46530001684, 46530001796 and
   46530001957; checked on 2026-12-23).
-- **Third upstream merge, on a branch:** `04d6516` on
+- **Third upstream merge (pull request #3):** `04d6516` on
   `feat/upstream-merge-96cb393` (2026-12-23) takes GitHub `main` up to
   `96cb393`, 71 commits after the second merge. It is a merge commit like the
   first two and just as provisional (D3). The Python gates pass locally (rows
   U1 to U6 in [evidence.md](evidence.md)). The Node gates were not run
-  locally, because that needs `npm ci`; the hosted Tests workflow of the pull
-  request runs them.
+  locally, because that needs `npm ci`; they pass on the hosted Tests workflow
+  of the pull request at `24d8aa9` (rows U10 to U12).
 - **Waiting for the owner:** 13 of the 15 decisions, D1 to D15. D9 and D11 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
   to 6; the follow-up pull requests in section 9.
