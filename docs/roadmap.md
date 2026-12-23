@@ -28,20 +28,24 @@ sections 5 and 6 in our own words.
 
 ## 1. Where things stand
 
-- **Shipped on this branch:** an offline HTML page and site system (201
+- **Shipped, and on the fork's `main`:** an offline HTML page and site system (201
   templates in 33 families, 10 interface languages), a local dashboard with a
   visual editor, an MCP server for local site editing, a palette engine with an
   A/B comparison page, a refactor milestone with frozen behavior tests, and two
   merges of GitHub `main`. Every Python and Node gate passes, locally and on the
   hosted Tests workflow of pull request #1 (rows G1 to G10, N1 and N2 in
   [evidence.md](evidence.md)).
+- **Merged:** pull request #1 went into the fork's `main` on 2026-11-30 as merge
+  commit `7b1ed4a`. The Tests, Smoke test data and Check asset sync workflows
+  passed on that commit (GitHub Actions runs 46530001684, 46530001796 and
+  46530001957; checked on 2026-12-23).
 - **Waiting for the owner:** 13 of the 15 decisions, D1 to D15. D9 and D11 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
-  to 6; merging pull request #1; the follow-up pull requests in section 9.
+  to 6; the follow-up pull requests in section 9.
 
 ## 2. Owner decisions
 
-All 15 are pending. Details and recommendations are in
+13 of the 15 are pending; D9 and D11 are decided. Details and recommendations are in
 [decisions.md](decisions.md).
 
 | # | Topic | Status | What waits on it |
