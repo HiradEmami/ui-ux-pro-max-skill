@@ -57,6 +57,7 @@ reference as a pointer to evidence that you may not have.
 | --- | --- |
 | [evidence.md](evidence.md) | Start here. Every number the project states, how it was measured, at which revision, where its raw data lives, and whether it was rerun (fresh), recorded earlier (historical) or not verified. |
 | [evidence/wrap-up-2026-11-30/](evidence/wrap-up-2026-11-30/) | Raw data of the fresh rows: gate logs, measurements, the provenance check, and the lists of `out/` files the docs cite. |
+| [evidence/upstream-merge-2026-12-23/](evidence/upstream-merge-2026-12-23/) | Raw data of the rows for the third upstream merge (section 12 of evidence.md): the Python gate logs, and `merge-check.txt` with the per-file merge check and every frozen value that moved. |
 | [template-catalog-fieldwork-ledger.json](template-catalog-fieldwork-ledger.json) | Per-template review ledger for the 201 template keys. |
 | [milestones/m943717d3/evidence/](milestones/m943717d3/evidence/) | Gate logs and cold-search measurements for the milestone follow-up. Start at its `follow-up/README.md`. |
 | [milestones/m943717d3/benchmark.py](milestones/m943717d3/benchmark.py) | Benchmark script for the milestone. Creates its own scratch folders under `.temp/m943717d3`. The CLI and gallery timings need `--cli-dist` and `--gallery-parser` pointing at built clients. |

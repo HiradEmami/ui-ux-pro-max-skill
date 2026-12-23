@@ -39,6 +39,13 @@ sections 5 and 6 in our own words.
   commit `7b1ed4a`. The Tests, Smoke test data and Check asset sync workflows
   passed on that commit (GitHub Actions runs 46530001684, 46530001796 and
   46530001957; checked on 2026-12-23).
+- **Third upstream merge, on a branch:** `04d6516` on
+  `feat/upstream-merge-96cb393` (2026-12-23) takes GitHub `main` up to
+  `96cb393`, 71 commits after the second merge. It is a merge commit like the
+  first two and just as provisional (D3). The Python gates pass locally (rows
+  U1 to U6 in [evidence.md](evidence.md)). The Node gates were not run
+  locally, because that needs `npm ci`; the hosted Tests workflow of the pull
+  request runs them.
 - **Waiting for the owner:** 13 of the 15 decisions, D1 to D15. D9 and D11 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
   to 6; the follow-up pull requests in section 9.
@@ -52,7 +59,7 @@ sections 5 and 6 in our own words.
 | --- | --- | --- | --- |
 | D1 | Own product or superset of upstream | Pending decision | How future upstream changes are taken (D3, D10, D13) |
 | D2 | Ratify the 13 post-closure proposals and `aa172c0` | Pending decision | Whether the compatibility changes C04, C08, C11 and C12 stay |
-| D3 | Merge upstream instead of rebasing | Pending decision; applied provisionally in `c4be48c` and `90ef2b8` | The history of this branch |
+| D3 | Merge upstream instead of rebasing | Pending decision; applied provisionally in `c4be48c`, `90ef2b8` and `04d6516` | The history of this branch |
 | D4 | Licence provenance of the template system | Pending decision | Crediting Gentelella; the claim that the 12 JPEGs are AI-generated |
 | D5 | Version split 2.15.0 and 2.5.0 | Pending decision | Nothing; documented in [architecture.md](architecture.md) |
 | D6 | Describe the template system in the installed skill document | Pending decision | Follow-up pull request; changes the generated files for 26 platforms |

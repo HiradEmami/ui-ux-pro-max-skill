@@ -1,0 +1,32 @@
+{
+  "domain": "style",
+  "query": "dashboard",
+  "file": "styles.csv",
+  "count": 1,
+  "results": [
+    {
+      "Style ID": "bento-box-grid",
+      "Style Category": "Bento Box Grid",
+      "Aliases": "Bento Grids|Masonry Grid",
+      "Status": "active",
+      "Parent Style ID": "",
+      "Preferred Mode": "auto",
+      "Type": "General",
+      "Keywords": "Modular cards, asymmetric grid, varied sizes, Apple-style, dashboard tiles, negative space, clean hierarchy, cards",
+      "Primary Colors": "Neutral base + brand accent, #FFFFFF, #F5F5F5, brand primary",
+      "Effects & Animation": "grid-template with varied spans, rounded-xl (16px), subtle shadows, hover scale (1.02), smooth transitions",
+      "Best For": "Dashboards, product pages, portfolios, Apple-style marketing, feature showcases, SaaS",
+      "Light Mode ✓": "supported",
+      "Dark Mode ✓": "supported",
+      "Performance": "cost:low|drivers:none",
+      "Accessibility": "risk:low|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion",
+      "Framework Compatibility": "tailwind|css-grid",
+      "Complexity": "Low",
+      "AI Prompt Keywords": "Design a Bento Box grid layout. Use: modular cards with varied sizes (1x1, 2x1, 2x2), Apple-style aesthetic, rounded corners (16-24px), soft shadows, clean hierarchy, asymmetric grid, neutral backgrounds (#F5F5F7), hover effects.",
+      "CSS/Technical Keywords": "display: grid, grid-template-columns: repeat(4, 1fr), grid-auto-rows: 200px, gap: 16px, border-radius: 24px, background: #FFFFFF, box-shadow: 0 4px 6px rgba(0,0,0,0.05)",
+      "Implementation Checklist": "☐ Grid responsive (4→2→1 cols), ☐ Card spans varied, ☐ Rounded corners consistent, ☐ Shadows subtle, ☐ Content fits cards, ☐ Hover scale (1.02)",
+      "Design System Variables": "--grid-gap: 16px, --card-radius: 24px, --card-bg: #FFFFFF, --page-bg: #F5F5F7, --shadow: 0 4px 6px rgba(0,0,0,0.05), --hover-scale: 1.02",
+      "rtl_level": "full"
+    }
+  ]
+}

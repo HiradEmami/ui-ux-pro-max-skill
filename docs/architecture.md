@@ -139,13 +139,15 @@ to keep it is decision D5 in [decisions.md](decisions.md).
 | Type check and build | `cli/` | `npm --prefix cli run typecheck`, `npm --prefix cli run build` |
 | Gallery | `gallery/tests/` | `cd gallery && npm test && npm run build`, and `node --test gallery/tests/refactor-browser-baseline.test.mjs` with `UIPRO_REFACTOR_GALLERY_ROOT` set |
 | Stack starter | `stack/tests/` | `node --test stack/tests/refactor-stack-baseline.test.mjs` with `UIPRO_REFACTOR_STACK_ROOT` set |
+| Packed CLI smoke | `cli/scripts/smoke-tarball.mjs` | `npm --prefix cli run smoke:tarball` after the build (needs `npm ci`). It packs `cli/`, installs the tarball into an empty folder, runs `uipro init --ai codex` and one search through the installed script. Upstream added it in the third merge. |
 
 `npm --prefix cli run verify:data` runs the validators, the canonical Python
 suite, relevance, both smoke scripts and the asset check in one call. The Tests
 workflow (`.github/workflows/tests.yml`) runs everything above except the
 community docs test, which no workflow runs (it is outside the `test:python`
-discovery path). The workflow is the reference for the exact invocations,
-including the environment variables.
+discovery path). It runs the packed CLI smoke as its own job, `tarball-smoke`,
+on Ubuntu and on Windows. The workflow is the reference for the exact
+invocations, including the environment variables.
 
 ### Running the suites on Windows
 
@@ -216,6 +218,80 @@ it hashed the seven bundled `.cjs` files as raw bytes; Git stores them with LF,
 but a Windows checkout (`core.autocrlf=true`) has CRLF, so the hash recorded in
 `801581b` held only on Windows. Since `65033d4` `.cjs` is normalized like the
 other text types, and a CRLF and an LF checkout give the same hash.
+
+### Expectations that moved with the third upstream merge
+
+The third merge `04d6516` brought in GitHub `main` at `96cb393` (71 commits
+after `8dcc92c`). All of the changes below come from upstream. Each was traced
+by running the same probe on upstream's own tree at every commit between
+`8dcc92c` and `96cb393` and noting where the value changed. The expectations
+moved in `4defa47`, apart from the relevance fingerprint, which is part of the
+merge commit. One follow-up fix followed on the integration branch: `54c57d4`
+(`template_brand_profile` annotates with `typing.Union`, because upstream's
+`b423bd5` added a test that rejects `str | Path` annotations, which Python 3.9
+cannot evaluate). Upstream added no top-level module under
+`src/ui-ux-pro-max/scripts/`, so the layer table did not change. Decision D3 in
+[decisions.md](decisions.md) covers this merge as well.
+
+- `refactor-search-baseline.json`: 6 of its 135 entries moved.
+  - `design.default`: `49ae512` adds the `ui_direction` key. `b37ebc7` adds
+    the `dial_conflicts` key and `source_derivations.pattern`, and for the
+    query "SaaS operations dashboard" it now selects the app-shell pattern and
+    Flat Design, where it selected Hero + Features + CTA and Glassmorphism.
+  - `design.tokenized`: the same new keys (`49ae512`, `b37ebc7`). The style,
+    pattern and tokens of this query did not change.
+  - `cli.design-cli.stdout`: `b37ebc7`, the app-shell pattern for "operations
+    dashboard".
+  - `cli.persisted-outputs`, file `design-system/phase-one/preview.html`:
+    `49ae512`, which adds `dir="auto"` to the two project headings and a
+    `[dir="auto"]` rule.
+  - `search.stacks.nuxt-ui`: `b8226e2` raises "Applies To" from Nuxt UI 4.12.0
+    to 4.13.3 and refreshes rows of `nuxt-ui.csv`, which shifts scores.
+  - `search.stacks.threejs`: `8b1c526` changes a Docs URL, and `8b5fb8c`
+    rewrites the pointer snippets in `threejs.csv`, which shifts the scores of
+    the same two rows.
+
+  For five of the six, upstream's tree gives the fork's old value at `8dcc92c`
+  and the fork's new value at `96cb393`. The sixth, `preview.html`, differs
+  from upstream's because the fork has its own preview shell; its change holds
+  only the three lines from `49ae512`.
+- `refactor-pipeline-baseline.json`: 5 of its 53 cases moved.
+  - `brand-sync-conflict` and `tokens-css-write`: `10228aa` (dark starter
+    colors for cards and secondary buttons) changes the starter tokens and the
+    CSS written from them.
+  - `brand-sync-forced`: `10228aa`, then `0c17f2c` (a sync keeps the brand
+    name and the coral, purple and mint palettes).
+  - `cip-no-images`: `96cb393`. The message now reads "No PNG, JPEG or WebP
+    images found". The exit status stays 1.
+  - `slide-render-html`: `80fd422` links `design-tokens.css` relative to the
+    folder the deck is saved in. See the note on `<deck-to-repo>` below.
+- `relevance-thresholds.json`: the runtime fingerprint was recomputed
+  (`4ec66e62…`), because upstream changed `core.py`, `design_system.py` and
+  data files. The oracle fingerprint and all 24 floors are unchanged, and the
+  metrics equal those before the merge. No floor was lowered.
+- `refactor-m943717d3-site.json` did not change. Upstream's `49ae512` put its
+  `[dir="auto"] { unicode-bidi: isolate; }` rule into `specimen_base_css`,
+  which the fork's template pages and site exports share with the preview.
+  Taking it there would have moved 3 of the 1,108 site values (`assets/base.css`
+  twice and one page) for pages that have no `dir="auto"` element. The merge
+  writes the rule into the preview document only, so template output stays
+  byte-identical.
+
+**The `<deck-to-repo>` placeholder.** Since `80fd422` the route from the deck
+to `design-tokens.css` depends on where the deck is saved: a relative path
+when the scratch folder and the repository are on one volume, a `file:` URI
+when they are on different Windows drives. `test_refactor_pipeline_baseline.py`
+now replaces that route with `<deck-to-repo>` before hashing and freezes the
+rest of the deck, which is byte-identical to the deck before the merge. The
+case passes with the scratch folder on the repository's volume and on another
+one.
+
+**Node-only baselines.** The CLI installer, gallery and stack baselines need
+`npm ci` and were not run on the machine that made the merge. Upstream changed
+files that the installer copies and the installer's own sources, so the values
+in `cli/tests/fixtures/refactor-cli-baseline.json` are expected to move. They
+are taken from the assertion diff of the hosted Tests workflow, as
+[Re-capturing](#re-capturing) describes, and recorded here when they move.
 
 ### Platform-neutral baselines
 
