@@ -293,7 +293,16 @@ class PipelineBaseline(unittest.TestCase):
             "title": "Baseline deck", "slides": [{"type": "title", "title": "Pipeline", "date": "January 2000"}],
         }))
         html = self.scratch / "deck.html"
-        self.python("slide-render-html", tools / "scripts/generate-slide.py", "--json", slides, "--output", html, files=(html,))
+
+        def portable_tokens_link(content):
+            # The deck links design-tokens.css relative to the folder it is saved in. The route from
+            # the scratch folder differs by machine: a relative path on one volume, a file URI
+            # across Windows drives. Freeze the link target, not the route to it.
+            return re.sub(r'(<link rel="stylesheet" href=")[^"]*(assets/design-tokens\.css">)',
+                          r"\1<deck-to-repo>/\2", content)
+
+        self.python("slide-render-html", tools / "scripts/generate-slide.py", "--json", slides, "--output", html,
+                    files=(html,), artifact_filter=portable_tokens_link)
         self.python("html-token-file-missing", tools / "scripts/html-token-validator.py", "missing.html")
         self.python("slide-token-wrapper-missing", tools / "scripts/slide-token-validator.py", "missing.html")
 
