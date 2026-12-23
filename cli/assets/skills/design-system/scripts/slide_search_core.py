@@ -157,8 +157,13 @@ def detect_domain(query):
                   "visualization", "kpi", "trend", "comparison", "heatmap", "gauge"]
     }
 
-    # Whole-word match (plurals allowed): "pas" must not fire on "passion", nor "bar" on "barrier"
-    query_words = set(re.findall(r"[\w-]+", query_lower))
+    # Whole-word match (plurals allowed): "pas" must not fire on "passion", nor "bar" on "barrier".
+    # A hyphenated token counts as itself and as each of its parts, so "all-hands" still matches
+    # the compound keyword and "bar-chart" matches "bar" and "chart".
+    query_words = set()
+    for token in re.findall(r"[\w-]+", query_lower):
+        query_words.add(token)
+        query_words.update(part for part in token.split("-") if part)
     def hit(kw):
         return bool(query_words & {kw, kw + "s", kw + "es"})
     scores = {domain: sum(1 for kw in keywords if hit(kw)) for domain, keywords in domain_keywords.items()}

@@ -22,6 +22,8 @@ const copiedInputs = new Map([
   ['scripts/search.py', '7a5a163a5eee0e04d4f554cff963c7fca96b5089cd87941b2e7e19fcaae90bae'],
   // P2-C10 made icon discovery independent of the optional provider.
   ['skills/design/scripts/icon/generate.py', 'c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f'],
+  // Hyphenated queries such as "bar-chart" route by their parts again, as before upstream's whole-word matching.
+  ['skills/design-system/scripts/slide_search_core.py', 'ad0d2db746d1f09e90f2f644e6e011ffe13c927c98548f2eba66daffed292670'],
 ]);
 const installedSkills = '.amazonq/skills/';
 const installPrefix = `${installedSkills}ui-ux-pro-max/`;
