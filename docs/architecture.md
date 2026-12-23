@@ -177,7 +177,7 @@ on purpose (see Owner Approval in [../CLAUDE.md](../CLAUDE.md)).
 - **Search baseline.** Run `python -B src/ui-ux-pro-max/scripts/tests/test_refactor_search_baseline.py --capture > <file>`. Compare the output with `tests/fixtures/refactor-search-baseline.json` key by key and justify every key that moved.
 - **Pipeline baseline.** There is no capture mode. Edit the expectation of the failing subtest by hand. Put Node on `PATH` first so the Node cases are not skipped.
 - **Relevance.** `oracleFingerprint` follows the cases file. `runtimeFingerprint` comes from `runtime_fingerprint()` in `scripts/evaluate-relevance.py`. Then `python scripts/evaluate-relevance.py` must pass. Never lower a floor.
-- **Node-only fixtures** (CLI, gallery, stack). The three test files have no capture mode. The actual values come from the Playwright or `node:test` assertion diff, and you edit the expected JSON by hand when the change was decided on purpose. For the CLI baseline the values can also come from `collectCliBaseline(packageDir, projectDir)`, exported by `cli/tests/fixtures/refactor-cli-probe.mjs`, after the `tsc` build that the spec performs. Running any of this needs `npm ci`, which needs owner approval (decision D9 in [decisions.md](decisions.md)). `refactor-cli-baseline.spec.ts` runs inside `cd cli && npx playwright test`, not as its own workflow step. The gallery and stack tests run as separate steps in `.github/workflows/tests.yml`.
+- **Node-only fixtures** (CLI, gallery, stack). The three test files have no capture mode. The actual values come from the Playwright or `node:test` assertion diff, and you edit the expected JSON by hand when the change was decided on purpose. For the CLI baseline the values can also come from `collectCliBaseline(packageDir, projectDir)`, exported by `cli/tests/fixtures/refactor-cli-probe.mjs`, after the `tsc` build that the spec performs. Running any of this needs `npm ci`, which needs owner approval (decision D9 in [decisions.md](decisions.md)). `refactor-cli-baseline.spec.ts` runs inside `cd cli && npx playwright test`, not as its own workflow step. The gallery and stack tests run as separate steps in `.github/workflows/tests.yml`. The `hash` of the installed tree can be cross-checked without a build: `docs/evidence/upstream-merge-2026-12-23/installer_hash.py` models the probe's manifest from Git objects (`python <that file> <rev>`). It matched the frozen and the hosted value at the third merge. It is a model, so it must follow any change to the installer or the probe, and it does not replace the probe.
 
 ### Expectations that moved with the upstream merge
 
@@ -286,12 +286,43 @@ rest of the deck, which is byte-identical to the deck before the merge. The
 case passes with the scratch folder on the repository's volume and on another
 one.
 
-**Node-only baselines.** The CLI installer, gallery and stack baselines need
-`npm ci` and were not run on the machine that made the merge. Upstream changed
-files that the installer copies and the installer's own sources, so the values
-in `cli/tests/fixtures/refactor-cli-baseline.json` are expected to move. They
-are taken from the assertion diff of the hosted Tests workflow, as
-[Re-capturing](#re-capturing) describes, and recorded here when they move.
+**The CLI installer baseline.** `cli/tests/fixtures/refactor-cli-baseline.json`
+moved in one value, held in three places: the `hash` of `installed`, `updated`
+and `cancelledFiles` went from `c1d8a7fa…` to `1aaf2ca3…`. `count` stays 277,
+and no message and no other key changed. The value comes from the assertion
+diff of the hosted Tests workflow on pull request #3 (run 51451167174, head
+`89a60d1`), which failed in this one test with the same diff in all three
+attempts. It was also checked without a build:
+[installer_hash.py](evidence/upstream-merge-2026-12-23/installer_hash.py)
+rebuilds the installed tree from Git objects and hashes it as the probe does.
+It gives the old frozen value at `7b1ed4a` and the hosted value at `89a60d1`,
+and it shows where the hash moved:
+
+- At the merge `04d6516`, 24 of the 277 installed files changed. 22 of them
+  have exactly upstream's content: 15 files of the sub-skills `brand`,
+  `design`, `design-system` and `ui-styling`, and 7 files of the main skill
+  (`catalog-summary.json`, `data-provenance.json`, the stack CSVs
+  `jetpack-compose`, `nuxt-ui`, `swiftui` and `threejs`, and
+  `validate_data.py`). The other two carry both sides: `preview.py`, resolved
+  by hand as described above, and the installed rule file, which is rendered
+  from `skill-content.md` (upstream `b37ebc7`, `a3cceff`, `435d25c`). 35
+  upstream commits touch these 24 files;
+  [installer-hash.txt](evidence/upstream-merge-2026-12-23/installer-hash.txt)
+  names them for each file.
+- At `54c57d4`, one more file changed: `template_brand_profile.py`. This is
+  the fork's own Python 3.9 fix, which upstream's test from `b423bd5` required.
+
+`search.py`, `design_system.py`, `core.py` and `cip/render-html.py` also changed
+in the merge. They do not move this value, because the probe hashes them
+through the fixed digests in its `copiedInputs` list.
+
+**Not run yet.** Because the installer test failed, that hosted run skipped the
+four steps after it: the gallery tests and build, the gallery browser baseline
+and the stack baseline. Upstream changed components and filters under
+`gallery/`, so `gallery/tests/refactor-gallery-browser.json` may move as well.
+The stack baseline's inputs did not change, because the merge keeps the fork's
+`design-audit.mjs`, but it has not run either. Nothing is known about these
+three until a hosted run reaches them.
 
 ### Platform-neutral baselines
 
