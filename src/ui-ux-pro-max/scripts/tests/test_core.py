@@ -62,6 +62,24 @@ class TestTokenizer(unittest.TestCase):
         for expected in ("color", "organization", "behavior", "customization"):
             self.assertIn(expected, tokens)
 
+    def test_synonym_prefilter_accepts_exactly_the_texts_a_rule_matches(self):
+        contexts = ("{}", "a {} b", "({}),", "{0}{0}", "x{}", "{}y", "_{}", "{}9", "\u00e9{}", "\u7535{}", "{}\u7ad9")
+        outcomes = set()
+        for variant in core._SYNONYMS:
+            for form in (variant, variant.upper(), variant[:-1]):
+                for context in contexts:
+                    text = context.format(form)
+                    matches = any(pattern.search(text) for pattern, _ in core._SYNONYM_RULES)
+                    self.assertIs(core._has_synonym(text), matches, text)
+                    outcomes.add(matches)
+        self.assertEqual(outcomes, {True, False})
+
+    def test_word_synonyms_share_one_boundary(self):
+        # With a boundary per variant, indexing google-fonts.csv takes many times longer.
+        pattern = core._WORD_SYNONYM_RE.pattern
+        self.assertEqual(pattern.count(r"(?<!\w)"), 1)
+        self.assertEqual(pattern.count(r"(?!\w)"), 1)
+
 
 class TestBm25CoreBehavior(unittest.TestCase):
     def test_empty_documents_produce_no_scores_or_vocab(self):
