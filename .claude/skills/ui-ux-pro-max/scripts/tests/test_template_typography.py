@@ -315,6 +315,16 @@ class FromDesignTests(unittest.TestCase):
                                     scope=SCOPE)
         self.assertIn('--font-mono: "JetBrains Mono", ', css)
 
+    def test_a_hostile_family_name_cannot_leave_the_comment_or_the_style_element(self):
+        for name in ("Evil */ body{display:none} /*", "A</style><script>alert(1)</script>"):
+            for fonts in ({"heading": name, "body": "Inter"}, {"heading": "Inter", "body": name}):
+                with self.subTest(fonts=fonts):
+                    css = design_typography_css({"typography": fonts})
+                    self.assertNotIn("<", css)
+                    self.assertNotIn("display:none", css)
+                    self.assertEqual(css.count("/*"), css.count("*/"))
+                    self.assertTrue(css.startswith("/* Typography preset: From design: "), css[:80])
+
     def test_from_design_needs_a_design(self):
         with self.assertRaises(ValueError):
             typography_css("from-design")

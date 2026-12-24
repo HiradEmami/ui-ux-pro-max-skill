@@ -251,6 +251,17 @@ class DividerFamilyTest(unittest.TestCase):
                 with self.subTest(item.id):
                     self.assertIn("clips that element's own shadow and outline", item.description)
 
+    def test_the_quote_mark_is_clipped_to_its_own_line(self):
+        # In forced colours the browser paints a solid box behind the glyph. The box is taller than the line,
+        # so without the clip it covers the start of the quote.
+        css = {item.id: item.css for item in ITEMS}["quote-mark"]
+        self.assertRegex(css, r"%SEL%::before \{[^}]*block-size: 2\.75rem;[^}]*overflow: clip;")
+
+    def test_the_polaroid_sheen_lies_on_a_picture_and_never_on_text(self):
+        item = {item.id: item for item in ITEMS}["polaroid"]
+        self.assertEqual(re.findall(r"([^{}]*)::after \{", item.css), ["\n%SEL%:has(> :is(img, picture, video))"])
+        self.assertEqual(item.targets, ("figure",))
+
     def test_every_entry_names_its_targets_and_has_a_description(self):
         for item in ITEMS:
             with self.subTest(item.id):

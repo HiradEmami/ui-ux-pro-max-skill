@@ -22,8 +22,10 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import render_site
+from page_design_cache import setUpModule, tearDownModule  # called by the test runner
 import template_decoration_sets
 import template_decorations
+import template_selectors
 import template_theme_atelier as atelier
 import template_themes as themes
 from design_system import _contrast_ratio
@@ -261,6 +263,55 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(plain, render_page.render_page(BRIEF, "landing", design_theme="boring-default"))
 
 
+def styles_on(page, selector):
+    """The declarations atelier's own screen CSS puts on the first element a selector matches, in source order."""
+    node = page.select(selector)[0]
+    return "\n".join(
+        body for context, prelude, body in rules(atelier.CSS)
+        if context != ("@media print",) and any(page.matches(node, part) for part in themes.split_selectors(prelude))
+    )
+
+
+class PresentationTests(unittest.TestCase):
+    """The width and density an author chooses win over atelier's own page width and rhythm."""
+
+    WIDTH = re.compile(r"(?<![-\w])(?:max-)?inline-size:")
+
+    def page(self, key="dev-report-owner-weekly", **options):
+        return template_selectors.parse_html(render(key, presentation=options or None))
+
+    def test_a_chosen_width_replaces_the_width_of_the_theme(self):
+        self.assertIn("inline-size: min(calc(100% - 2 * var(--atelier-gutter)), var(--atelier-width))",
+                      styles_on(self.page(), "main"))
+        for width in ("reading", "standard", "wide"):
+            with self.subTest(width=width):
+                self.assertNotRegex(styles_on(self.page(width=width), "main"), self.WIDTH)
+
+    def test_a_reading_column_gets_the_smaller_display_size_of_a_narrow_page(self):
+        narrow = "font-size: clamp(2.25rem, 1rem + 3.4vw, 3.6rem);"
+        self.assertIn(narrow, styles_on(self.page("account-sign-in"), "main h1"))
+        self.assertIn(narrow, styles_on(self.page(width="reading"), "main h1"))
+        for options in ({}, {"width": "wide"}, {"density": "compact"}):
+            with self.subTest(options=options):
+                self.assertNotIn(narrow, styles_on(self.page(**options), "main h1"))
+
+    def test_a_chosen_density_sets_the_gaps_and_the_padding(self):
+        # The density rule of the base layer sets the three tokens on main. The theme must not set them there again,
+        # and every padding must read the token first.
+        self.assertIn("--presentation-gap: var(--atelier-flow);", styles_on(self.page(), ":root"))
+        for density in ("compact", "comfortable", "spacious"):
+            page = self.page("dev-dashboard-sprint-health", density=density)
+            main, section = styles_on(page, "main"), styles_on(page, "main section[data-section-kind]")
+            with self.subTest(density=density):
+                self.assertNotRegex(main, r"--presentation-[\w-]+:")
+                self.assertEqual(re.findall(r"--workspace-gutter: ([^;]+);", main)[-1], "var(--presentation-gap)")
+                for css, token in ((main, "page-padding"), (section, "panel-padding")):
+                    paddings = re.findall(r"(?<![-\w])padding-block: ([^;]+);", css)
+                    self.assertTrue(paddings)
+                    self.assertTrue(all(value.startswith(f"var(--presentation-{token}, ") for value in paddings), paddings)
+        self.assertEqual(re.findall(r"--workspace-gutter: ([^;]+);", styles_on(self.page(), "main")), ["var(--atelier-gap)"])
+
+
 class ScopeAndCssTests(unittest.TestCase):
     def test_every_rule_of_the_theme_layer_is_under_the_theme_attribute(self):
         # The decorations wrap a target list in :is(), each part already scoped, and the script-safety
@@ -306,7 +357,7 @@ class ScopeAndCssTests(unittest.TestCase):
         found = rules(atelier.CSS)
         printed = {selector: body for context, selector, body in found if context == ("@media print",)}
         self.assertTrue(printed)
-        root = next(body for selector, body in printed.items() if selector == f":root{SCOPE}")
+        root = next(body for selector, body in printed.items() if selector == f":root{SCOPE}[data-design-theme]")
         for declaration in ("color-scheme: light", "--color-background: Canvas", "--color-foreground: CanvasText"):
             self.assertIn(declaration, root)
         blocks = [body for selector, body in printed.items() if "data-redesign-layout" in selector]
@@ -445,6 +496,23 @@ class DesignDecisionTests(unittest.TestCase):
         self.assertIn("background-color: var(--color-accent); color: var(--color-on-accent);", css)
         self.assertIn("background-color: var(--color-foreground); color: var(--color-background);", css)
         self.assertIn("--deco-accent: currentColor", css)
+
+    def test_a_hovered_button_on_a_primary_block_keeps_a_readable_label_with_a_brand_colour(self):
+        # A brand primary is checked at 4.5:1 only against its own text colour; against the card it may be 3:1.
+        page = template_selectors.parse_html(render("quality-incident-timeline"))
+        button = page.select(".report-masthead a")[0]
+        hover = [body for context, selector, body in rules(atelier.CSS) if not context and any(
+            part.endswith(":hover") and page.matches(button, part) for part in themes.split_selectors(selector))][-1]
+        text, fill = (re.search(rf"(?<![-\w]){name}: var\(--color-([\w-]+)\);", hover) for name in ("color", "background-color"))
+        self.assertTrue(text and fill, hover)
+        for mode in themes.MODES:
+            for seed in ("#2563EB", "#E11D48", "#DB2777"):
+                design = render_page._page_design(BRIEF, "x", palette_mode=mode, brand_colors=[seed])
+                colors = themes.effective_colors("atelier", mode, {mode: themes.brand_roles_from_design(design, [seed])})
+                with self.subTest(mode=mode, seed=seed):
+                    self.assertEqual(colors["primary"], seed)
+                    ratio = _contrast_ratio(colors[text.group(1).replace("-", "_")], colors[fill.group(1).replace("-", "_")])
+                    self.assertGreaterEqual(ratio, themes.TEXT_CONTRAST)
 
     def test_narrow_pages_are_real_templates(self):
         self.assertTrue(set(atelier._NARROW_PAGES) <= set(TEMPLATES))

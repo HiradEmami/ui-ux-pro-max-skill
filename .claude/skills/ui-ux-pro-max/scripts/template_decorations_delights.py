@@ -2556,10 +2556,11 @@ DECORATIONS = (
         family='delights',
         kind='celebration',
         name='Shooting star',
-        description='A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. Reduced motion shows the parked star and its dust.',
+        description='A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. The target clips what leaves its sides, so the flight does not widen the page. Reduced motion shows the parked star and its dust.',
         css=(
             '%SEL% {\n'
             '  position: relative;\n'
+            '  overflow-x: clip;\n'
             '  isolation: isolate;\n'
             '  --dlb-a: %ACCENT%;\n'
             '  --dlb-b: var(--deco-accent-2, color-mix(in srgb, %ACCENT% 58%, currentColor));\n'

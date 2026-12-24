@@ -1,10 +1,13 @@
 """Tests for template_describe: the size budgets, and that the text and JSON list the whole template system."""
 
+import io
 import json
 import re
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -81,6 +84,17 @@ class DescribeContentTests(unittest.TestCase):
             self.assertIn("--motion-profile ID|none", text)
             self.assertIn("--decoration-set ID|none", text)
         self.assertIn("material field", describe.describe_text(site=False))
+
+    def test_the_flags_that_promise_json_accept_it(self):
+        line = next(flag for flag in describe.describe(site=False)["flags"] if "add --json" in flag)
+        promised, _, rest = line.partition(": add --json for JSON")
+        self.assertEqual(rest, "; --example KEY prints JSON content")
+        self.assertEqual(promised.split(", "), ["--list", "--list-themes", "--list-motion-profiles", "--describe"])
+        for arguments in (*([flag, "--json"] for flag in promised.split(", ")), ["--example", "dashboard"]):
+            with self.subTest(arguments=arguments), io.StringIO() as output:
+                with mock.patch.object(sys, "argv", ["render_page.py", *arguments]), redirect_stdout(output):
+                    render_page.main()
+                self.assertTrue(json.loads(output.getvalue()))
 
     def test_each_tool_names_itself_and_its_own_main_flags(self):
         page = describe.describe_text(site=False)

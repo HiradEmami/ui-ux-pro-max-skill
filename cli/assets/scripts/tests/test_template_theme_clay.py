@@ -21,6 +21,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import render_site
+from page_design_cache import setUpModule, tearDownModule  # called by the test runner
 import template_decorations
 import template_materials
 import template_theme_clay as module  # registers the theme
@@ -162,6 +163,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("--color-background: #E6E2F3;", light)
         self.assertIn("--color-background: #1B1829;", dark)
         self.assertNotIn("--color-background: #1B1829;", light)
+
+    def test_a_brand_colour_leaves_a_focus_ring_that_shows_on_the_canvas(self):
+        # The catalogue ring for this product is an amber at 2.5:1 on clay's canvas, so clay keeps its own.
+        html = render_page.render_page("Habit Tracker", "landing", design_theme=ID, brand_colors=["#0F6B56"])
+        layer = html.split(f"@layer {THEME_LAYER} {{")[1]
+        self.assertIn("--color-primary: #0F6B56;", layer)
+        self.assertIn(f"--color-ring: {PALETTE_OF['light']['--color-ring']};", layer)
 
     def test_persian_right_to_left_renders_with_the_theme(self):
         for key in ("landing", "dev-dashboard-sprint-health", "product-pricing", "account-sign-in"):

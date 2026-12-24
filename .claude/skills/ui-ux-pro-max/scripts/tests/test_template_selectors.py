@@ -193,6 +193,44 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(self.select("p:empty"), ["p"])
         self.assertEqual(self.select("p:not(:empty)"), ["p", "p"])
         self.assertEqual(self.select("main > :nth-child(2 of section)"), ["section"])
+        self.assertEqual(self.select("li:nth-last-child(2 of li)"), ["li"])
+        self.assertEqual(self.select("p:nth-child(1 of section)"), [], "an element outside the list has no place in it")
+
+    def test_places_among_siblings_agree_with_a_count_by_hand(self):
+        document = ts.parse_html("<ul>" + "".join(
+            f'<{tag} class="{name}">x</{tag}>' for tag, name in
+            (("li", "a"), ("p", "b"), ("li", "b"), ("li", "a"), ("p", "a"), ("li", "b"), ("b", "a"))
+        ) + "</ul><p>alone</p>")
+        items = document.by_tag["ul"][0].children
+        of_a = [node for node in items if "a" in node.classes]
+        for index, node in enumerate(of_a, start=1):
+            self.assertEqual(document.select(f"ul > :nth-child({index} of .a)"), [node])
+            self.assertEqual(document.select(f"ul > :nth-last-child({len(of_a) - index + 1} of .a)"), [node])
+        for tag in ("li", "p", "b"):
+            same = [node for node in items if node.tag == tag]
+            for index, node in enumerate(same, start=1):
+                self.assertEqual(document.select(f"ul > {tag}:nth-of-type({index})"), [node])
+                self.assertEqual(document.select(f"ul > {tag}:nth-last-of-type({len(same) - index + 1})"), [node])
+            self.assertEqual(document.select(f"ul > {tag}:first-of-type"), same[:1])
+            self.assertEqual(document.select(f"ul > {tag}:last-of-type"), same[-1:])
+        self.assertEqual(document.select("ul > :only-of-type"), [items[-1]])
+
+    def test_a_long_list_of_siblings_is_read_once_not_once_per_element(self):
+        class Counted(list):
+            reads = 0
+
+            def __iter__(self):
+                Counted.reads += 1
+                return super().__iter__()
+
+        rows = "".join(f'<tr class="{"r" if index % 2 else "s"}"><td>{index}</td></tr>' for index in range(300))
+        for selector, expected in (("tr:nth-child(2 of .r)", 1), ("tr:nth-of-type(3n+1)", 100), ("tr:last-of-type", 1)):
+            with self.subTest(selector):
+                document = ts.parse_html(f"<table><tbody>{rows}</tbody></table>")
+                body = document.by_tag["tbody"][0]
+                body.children, Counted.reads = Counted(body.children), 0
+                self.assertEqual(len(document.select(selector)), expected)
+                self.assertLessEqual(Counted.reads, 2)
 
     def test_direction_and_language_follow_the_nearest_ancestor(self):
         self.assertEqual(self.select("h2:dir(rtl)"), ["h2"])
@@ -214,6 +252,27 @@ class MatcherTests(unittest.TestCase):
         for pseudo in (":hover", ":focus-visible", ":focus-within", ":active", ":target", ":something-new"):
             with self.subTest(pseudo):
                 self.assertEqual(self.select(f"nav a{pseudo}"), ["a", "a#second"])
+                self.assertEqual(self.select(f"nav a:not({pseudo})"), ["a", "a#second"], "it can be out of that state")
+
+    def test_a_state_inside_not_never_excludes_an_element(self):
+        self.assertEqual(self.select("h2:not(:hover)"), ["h2", "h2"])
+        self.assertEqual(self.select("nav a:not(.first:hover)"), ["a", "a#second"])
+        self.assertEqual(self.select("nav a:not(nav:hover > a)"), ["a", "a#second"], "a state of an ancestor counts too")
+        self.assertEqual(self.select("nav a:not(:is(:hover, :focus))"), ["a", "a#second"])
+        self.assertEqual(self.select("nav a:not(:not(:hover))"), ["a", "a#second"])
+        self.assertEqual(self.select("nav:not(:has(a:focus-visible))"), ["nav"])
+        self.assertEqual(self.select("nav a:not(:nth-child(1 of :hover))"), ["a", "a#second"])
+        self.assertEqual(self.select("nav a:not(.first, :hover)"), ["a#second"], "the part the markup decides still excludes")
+
+    def test_the_pseudo_classes_the_markup_decides_split_the_page_in_two(self):
+        everything = len(self.document.elements)
+        for name in sorted(ts._DECIDED_PSEUDOS):
+            with self.subTest(name):
+                chosen = {node.uid for node in self.document.select(f":{name}")}
+                rest = {node.uid for node in self.document.select(f":not(:{name})")}
+                self.assertFalse(chosen & rest)
+                self.assertEqual(len(chosen | rest), everything)
+                self.assertLess(len(chosen), everything)
 
     def test_a_pseudo_element_never_changes_what_matches(self):
         self.assertEqual(self.select("main section > h2::before"), ["h2", "h2"])
@@ -329,6 +388,8 @@ class StaticAnalysisTests(unittest.TestCase):
             ("h2 + p", "section > h2 + p"),
             ("h2 ~ p", "h2 + p"),
             ("main :is(a, button)", "main nav > a.x"),
+            ('[class*="card" i]', '[class$="-Card"]'),
+            ('[class*="card" i]', '[class="Info-CARD" i]'),
         )
         for general, specific in proven:
             with self.subTest(general=general, specific=specific):
@@ -354,6 +415,9 @@ class StaticAnalysisTests(unittest.TestCase):
             ("a, b", "a, b, c"),
             ("main :is(a b)", "main a"),
             ("h2", ":is(h2, h3)"),
+            ('[class*="card"]', '[class$="-card" i]'),     # <div class="Info-Card"> matches only the second
+            ('[class^="card"]', '[class="cardx" i]'),
+            ('[class="card"]', '[class="card" i]'),
         )
         for general, specific in unproven:
             with self.subTest(general=general, specific=specific):

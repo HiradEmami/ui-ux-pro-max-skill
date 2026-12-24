@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import render_site
+from page_design_cache import setUpModule, tearDownModule  # called by the test runner
 import template_motion_profiles as motion
 import template_themes as themes
 from preview import MOTION_LAYER, THEME_BASE_LAYER, THEME_LAYER, layer_css, layer_order_css
@@ -83,7 +84,6 @@ class ByteIdentityTests(TempDirTestCase):
                 plain = render_page.render_page(BRIEF, template)
                 for value in ("", "none"):
                     self.assertEqual(plain, render_page.render_page(BRIEF, template, motion_profile=value))
-                self.assertEqual(plain, render_page.render_page(BRIEF, template, motion_profile=None))
                 for trace in NO_MOTION_TRACES:
                     self.assertNotIn(trace, plain)
 

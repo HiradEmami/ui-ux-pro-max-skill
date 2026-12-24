@@ -264,6 +264,30 @@ class PlacementTests(unittest.TestCase):
         self.assertEqual(place(plain_theme(css=f"{scope} :is(main article) {{ margin-block-start: 0; }}"),
                                wish("card", "smiley-sticker")), (("smiley-sticker", "card"),))
 
+    def test_nothing_stands_above_a_target_that_a_decoration_masks(self):
+        for edge in ("wave-edge", "torn-edge", "pinked-edge", "stamp-perforation", "deckled-edge"):
+            with self.subTest(edge=edge):
+                theme = plain_theme(decorations=((edge, "hero"),))
+                self.assertEqual(place(theme, wish("hero", "confetti-sprinkle", "streamer-curls")),
+                                 (("streamer-curls", "hero"),), "the streamers hang inside the hero")
+                self.assertEqual(place(theme, wish("card", "peek-cat")), (("peek-cat", "card"),), "a card is not a hero")
+        theme = plain_theme(decorations=(("confetti-sprinkle", "hero"),))
+        self.assertEqual(place(theme, wish("hero", "wave-edge")), (), "nor does a mask go on a hero with confetti above it")
+        css = '[data-design-theme="trial"] main article { mask-image: linear-gradient(var(--color-card), transparent); }'
+        self.assertEqual(place(plain_theme(css=css), wish("card", "peek-cat", "houseplant-corner")),
+                         (("houseplant-corner", "card"),))
+
+    def test_a_set_judges_a_decoration_by_the_elements_it_paints(self):
+        # wink-dot-nav on the nav paints `nav a::after`.
+        nav = wish("nav", "wink-dot-nav")
+        scope = '[data-design-theme="trial"]'
+        self.assertEqual(place(plain_theme(decorations=(("link-arrow", "link"),)), nav), ())
+        self.assertEqual(place(plain_theme(css=f'{scope} nav a::after {{ content: ""; }}'), nav), ())
+        self.assertEqual(place(plain_theme(css=f'{scope} nav::after {{ content: ""; }}'), nav), (("wink-dot-nav", "nav"),))
+        self.assertEqual(place(plain_theme(decorations=(("wiggle-link", "nav"),)), nav), (("wink-dot-nav", "nav"),))
+        self.assertEqual(place(plain_theme(decorations=(("hop-arrow", "button"),)), nav), (("wink-dot-nav", "nav"),),
+                         "no button stands inside a nav")
+
     def test_two_headroom_decorations_never_share_targets_that_overlap_or_nest(self):
         # hero and page nest; hero and section overlap; hero and card neither; footer and hero neither.
         picks = place(
@@ -388,6 +412,22 @@ class AtelierTests(unittest.TestCase):
 
 class EveryThemeTests(unittest.TestCase):
     """The requirement of the lane: any set on any registered theme is valid and fits."""
+
+    def test_the_picks_of_the_sets_on_the_shipped_themes(self):
+        # docs/templates/decoration-sets.md lists these picks. A change here changes themed pages.
+        picks = {
+            "atelier": {"quiet": (), "editorial": (), "joy": ("streamer-curls",)},
+            "intaglio": {"quiet": (), "editorial": (), "joy": ("confetti-sprinkle", "houseplant-corner")},
+            "clay": {"quiet": ("quote-mark",), "editorial": ("heading-rule", "quote-mark"),
+                     "joy": ("confetti-sprinkle", "star-doodles")},
+            "prism": {"quiet": ("quote-mark",), "editorial": ("heading-rule", "quote-mark"),
+                      "joy": ("star-doodles", "hop-arrow", "houseplant-corner", "wink-dot-nav")},
+        }
+        for theme_id, expected in picks.items():
+            for set_id, names in expected.items():
+                with self.subTest(theme=theme_id, set=set_id):
+                    placed = sets.place_set(set_id, themes.get_theme(theme_id))
+                    self.assertEqual(tuple(name for name, _ in placed), names)
 
     def themed(self, look):
         theme = themes.get_theme(look.theme_id)
@@ -520,6 +560,17 @@ class RealMarkupTests(unittest.TestCase):
         for _, name, document in corpus_documents():
             documents += 1
             matched = {target: {node.uid for node in document.select(parsed[target])} for target in targets}
+
+            def painted(decoration_id, channel, target):
+                """The elements a decoration really paints, which may stand below its target."""
+                found = set()
+                for selector in themes.painted_targets(decoration_id, channel, target):
+                    if selector not in matched:
+                        text = themes.THEME_SLOTS.get(selector, selector)
+                        matched[selector] = {node.uid for node in document.select(text)}
+                    found |= matched[selector]
+                return found
+
             for label, look in looks:
                 theme = themes.get_theme(look.theme_id)
                 pairs = list(look.decorations)
@@ -534,10 +585,12 @@ class RealMarkupTests(unittest.TestCase):
                         name_b, target_b = pairs[other]
                         if index < first_pick:
                             continue    # two decorations of the theme itself: check_theme's job
-                        shared = matched[target_a] & matched[target_b]
                         channels = themes.placement_channels(name_a) & themes.placement_channels(name_b)
-                        if shared and channels:
+                        if matched[target_a] & matched[target_b] and channels:
                             problems.setdefault((label, name_a, name_b), name)
+                        for channel in channels:
+                            if painted(name_a, channel, target_a) & painted(name_b, channel, target_b):
+                                problems.setdefault((label, name_a, name_b, channel), name)
                         if themes.has_headroom(name_a) and themes.has_headroom(name_b):
                             for uid in matched[target_a]:
                                 ancestors = {ancestor.uid for ancestor in document.elements[uid].ancestors()}

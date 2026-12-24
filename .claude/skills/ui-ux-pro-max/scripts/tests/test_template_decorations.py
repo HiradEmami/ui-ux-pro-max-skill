@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -69,6 +70,67 @@ class DecorationRulesTest(unittest.TestCase):
                 problems = check([_item(**changes)])
                 self.assertTrue(any(expected in problem for problem in problems), problems)
 
+    def test_css_that_does_not_close_what_it_opens_is_rejected(self):
+        cases = {
+            "unbalanced parentheses": "%SEL% { inline-size: calc(1px + 2px; }",
+            "unbalanced brackets": "%SEL%[data-x { color: currentColor; }",
+            "unbalanced braces": "} %SEL% { color: currentColor; } {",
+            "unterminated string": "%SEL%::before { content: \"; color: currentColor; }",
+            "unterminated comment": "%SEL% { color: currentColor; } /* the end",
+        }
+        for expected, css in cases.items():
+            with self.subTest(expected):
+                self.assertIn(f"sample-dots: {expected}", check([_item(css=css)]))
+        for css in (
+            "%SEL% { color: currentColor; } /* an open ( and { and \" in a comment */",
+            "%SEL% { --deco-mark: \") } \\\" /*\"; }",
+            "%SEL% > :is(a, [data-x=\"(\"]) { inline-size: calc((1px + 2px) * 2); }",
+        ):
+            with self.subTest(css):
+                self.assertEqual(check([_item(css=css)]), [])
+
+    def test_every_literal_colour_and_image_set_is_rejected(self):
+        for value in ("crimson", "Tomato", "RebeccaPurple", "color(srgb 1 0 0)", "color-mix(in srgb, coral, %ACCENT%)"):
+            with self.subTest(value):
+                problems = check([_item(css=f"%SEL% {{ background-color: {value}; }}")])
+                self.assertTrue(any("literal colour" in problem for problem in problems), problems)
+        for value in ("color(from %ACCENT% srgb g b r)", "var(--deco-gold, %ACCENT%)", "Canvas"):
+            with self.subTest(value):
+                self.assertEqual(check([_item(css=f"%SEL% {{ white-space: nowrap; background-color: {value}; }}")]), [])
+        problems = check([_item(css="%SEL% { background-image: image-set(\"tracker.png\" 1x); }")])
+        self.assertEqual(problems, ["sample-dots: image-set() is not allowed"])
+
+    def test_a_misspelt_placeholder_is_rejected(self):
+        self.assertEqual(
+            check([_item(css="%SEL% { color: %ACCENTT%; }")]), ["sample-dots: unknown placeholder %ACCENTT%"],
+        )
+
+    def test_a_fast_loop_is_found_however_it_is_written(self):
+        still = " @media (prefers-reduced-motion: reduce) { %SEL% { animation: none; } }"
+        for declarations, fast in (
+            ("animation-name: a; animation-duration: .3s; animation-iteration-count: infinite;", True),
+            ("animation: a 4s infinite, b .2s infinite;", True),
+            ("animation: a .2s 1, b 4s cubic-bezier(.1, .2, .3, 1) infinite;", False),
+            ("animation: a 4s infinite; animation-duration: 900ms;", True),
+            ("animation: a 1s infinite; animation-duration: 3s;", False),
+            ("animation-duration: 4s, 1s; animation-iteration-count: infinite;", True),
+            ("animation: a var(--deco-speed, 4s) infinite;", False),
+        ):
+            with self.subTest(declarations):
+                problems = check([_item(css=f"%SEL% {{ {declarations} }}{still}", motion=True)])
+                self.assertEqual(any("at least 2s" in problem for problem in problems), fast, problems)
+                self.assertEqual(len(problems), int(fast), problems)
+
+    def test_the_reduced_motion_rule_must_stop_the_motion(self):
+        for name, moving in (("animation", "animation: a 1s 1"), ("transition", "transition: opacity .2s")):
+            css = f"%SEL% {{ {moving}; }} @media (prefers-reduced-motion: reduce) {{ %SEL% {{ REDUCED; }} }}"
+            with self.subTest(name):
+                self.assertEqual(
+                    check([_item(css=css.replace("REDUCED", "opacity: 1"), motion=True)]),
+                    [f"sample-dots: the prefers-reduced-motion: reduce rule needs {name}: none"],
+                )
+                self.assertEqual(check([_item(css=css.replace("REDUCED", f"{name}: none"), motion=True)]), [])
+
     def test_decorative_content_with_alternative_text_passes(self):
         css = "%SEL%::before { content: \"\\2766\" / \"\"; color: %ACCENT%; }"
         item = _item(id="fleuron", family="dividers", kind="ornament", css=css, uses=("::before",),
@@ -122,6 +184,15 @@ class DecorationRegistryTest(unittest.TestCase):
 
     def test_every_registered_decoration_is_valid(self):
         self.assertEqual(check(list(decorations().values())), [])
+
+    def test_a_duplicate_id_across_the_families_stops_the_registry(self):
+        import template_decorations_accents as accents
+
+        backdrop = list_decorations(family="backdrops")[0]
+        with mock.patch.object(template_decorations, "_REGISTRY", None):
+            with mock.patch.object(accents, "DECORATIONS", (*accents.DECORATIONS, backdrop)):
+                with self.assertRaisesRegex(ValueError, "duplicate id"):
+                    decorations()
 
     def test_each_family_uses_every_one_of_its_kinds(self):
         for family, kinds in template_decorations.KINDS.items():

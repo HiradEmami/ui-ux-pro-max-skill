@@ -5,8 +5,11 @@ from pathlib import Path
 
 from design_system import _write_persisted_file
 from palette import parse_seeds
-from preview import THEME_BASE_LAYER, _preview_rule_colors, layer_css, layer_order_css, specimen_color_css
+from preview import (
+    _PREVIEW_COLOR_VARS, THEME_BASE_LAYER, _preview_rule_colors, layer_css, layer_order_css, specimen_color_css,
+)
 from render_page import _page_design
+from template_themes import brand_roles_from_design, effective_colors
 
 
 _THEME_VERSION = 1
@@ -128,7 +131,7 @@ def _mode_design(brief, mode, options, scope):
         raise ValueError(f"Could not build the {scope} {mode} palette. {error}") from error
 
 
-def _mode_css(design, mode, default):
+def _mode_css(design, mode, default, *, only=None):
     mode_selector = f':root[data-uipro-theme="{mode}"]'
     system_selector = ':root[data-uipro-theme="system"]'
     fallback_selector = ":root:not([data-uipro-theme])"
@@ -137,6 +140,9 @@ def _mode_css(design, mode, default):
     if default == "system":
         system_selector += f", {fallback_selector}"
     palette = specimen_color_css(design).rstrip()
+    if only is not None:
+        palette = "\n".join(line for line in palette.splitlines()
+                            if not line.startswith("  ") or line.strip().partition(":")[0] in only)
     explicit = palette.replace(":root", mode_selector, 1)
     system = palette.replace(":root", system_selector, 1)
     system = "\n".join("  " + line for line in system.splitlines())
@@ -175,8 +181,31 @@ def build_dual_theme(brief, *, themes, brand_colors=None, palette_id=None):
     return _dual_css(settings, rules), context
 
 
-def build_page_theme(brief, themes, context):
-    """Emit only the overridden modes, leaving inherited modes on the shared stylesheet."""
+def _page_seed_css(design, mode, options, context, design_theme):
+    """Emit only the roles a page's brand seeds change on the palette of a design theme.
+
+    The seeds pass the same contrast checks as site seeds. They replace the site's seeds for their roles, so
+    a seed that does not read puts the theme's color back. An empty list does that for every site seed.
+    """
+    seeds, inherited = options["brand_colors"], context[mode]["brand_colors"]
+    roles = brand_roles_from_design(design, seeds or inherited)
+    theme_colors = effective_colors(design_theme, mode)
+    colors = effective_colors(design_theme, mode, {mode: roles} if seeds else None)
+    changed = [role for role in roles if inherited or colors[role] != theme_colors[role]]
+    if not changed:
+        return ""
+    only = {_PREVIEW_COLOR_VARS[role] for role in changed}
+    if "primary" in changed:
+        only.add("--color-outline-text")
+    return _mode_css({"colors": colors, "color_mode": mode}, mode, context["default"], only=only)
+
+
+def build_page_theme(brief, themes, context, design_theme=None):
+    """Emit only the overridden modes, leaving inherited modes on the shared stylesheet.
+
+    On a design theme with a palette, brand seeds change only the roles they set. A palette ID asks for that
+    whole palette, so it replaces the theme's.
+    """
     if themes is None:
         return ""
     themes = _theme_options(themes, scope="Page")
@@ -185,7 +214,10 @@ def build_page_theme(brief, themes, context):
         if themes.get(mode):
             options = _resolved_options(themes[mode], context[mode])
             design = _mode_design(brief, mode, options, "page")
-            rules.append(_mode_css(design, mode, context["default"]))
+            if options["palette_id"] is None and design_theme and effective_colors(design_theme, mode) is not None:
+                rules.append(_page_seed_css(design, mode, options, context, design_theme))
+            else:
+                rules.append(_mode_css(design, mode, context["default"]))
     return "".join(rules)
 
 

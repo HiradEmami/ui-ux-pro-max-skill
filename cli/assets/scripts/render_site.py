@@ -44,6 +44,7 @@ from template_themes import (
 
 
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_SETS_COLOR_TOKEN = re.compile(r"--color-[\w-]+\s*:")
 _RESERVED_SLUGS = {"con", "prn", "aux", "nul"} | {
     f"{prefix}{number}" for prefix in ("com", "lpt") for number in range(1, 10)
 }
@@ -415,8 +416,10 @@ def export_site(brief, output_dir, *, pages=None, navigation=None, layout=None, 
             design, design_theme_stylesheet = apply_theme(design_theme, design, brand_colors=brand_colors, look=look)
         else:
             design_theme_stylesheet = _dual_design_theme_css(look, brief, design, theme_context)
-        # Theme.css stays the managed, recolorable palette, but now sits in the base layer.
-        theme_css = layer_managed_theme(theme_css)
+        # When the theme layer sets colors, theme.css goes in the base layer below it. A look that sets none,
+        # such as a decoration set alone, keeps theme.css as on a plain site, so --apply-theme still works.
+        if _SETS_COLOR_TOKEN.search(design_theme_stylesheet):
+            theme_css = layer_managed_theme(theme_css)
     brand_src = brand_contents = nested_brand_src = None
     if brand is not None:
         if theme_context is None:
@@ -567,7 +570,7 @@ def export_site(brief, output_dir, *, pages=None, navigation=None, layout=None, 
             page_theme_css = ""
             if theme_context is not None:
                 try:
-                    page_theme_css = build_page_theme(brief, page_themes, theme_context)
+                    page_theme_css = build_page_theme(brief, page_themes, theme_context, design_theme)
                 except ValueError as error:
                     raise ValueError(f"Page {slug!r} themes: {error}") from error
                 if design_theme is None:

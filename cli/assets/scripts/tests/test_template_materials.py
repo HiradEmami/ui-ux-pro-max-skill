@@ -351,7 +351,7 @@ class PrintTests(unittest.TestCase):
         for material in SHIPPED:
             printed = {selector: body for context, selector, body in rules(css_of(material)) if context == ("@media print",)}
             with self.subTest(material=material):
-                root = printed[f":root{SCOPE}"]
+                root = printed[f":root{SCOPE}[data-design-theme]"]
                 for declaration in ("color-scheme: light", "--color-background: Canvas", "--color-foreground: CanvasText"):
                     self.assertIn(declaration, root)
                 ink = [body for body in printed.values() if "background-color: transparent" in body]

@@ -546,16 +546,32 @@ _SYNONYM_RULES = [
     for pattern_str, replacement in [_synonym_rule(variant, canonical)]
 ]
 
-_SYNONYM_CANDIDATE_RE = re.compile(
-    "(?:" + "|".join(_synonym_rule(variant, canonical)[0] for variant, canonical in _SORTED_SYNONYMS) + ")",
+# Pre-filters that skip the per-variant rules for text without any synonym. The
+# word variants share one boundary: repeating it for each variant makes the regex
+# engine try all of them at every position, which dominated the time to index a CSV.
+_WORD_SYNONYM_RE = re.compile(
+    r"(?<!\w)(?:"
+    + "|".join(re.escape(variant) for variant, _ in _SORTED_SYNONYMS if not _CJK_CHAR_RE.search(variant))
+    + r")(?!\w)",
     re.IGNORECASE,
 )
+_CJK_SYNONYM_RE = re.compile(
+    "|".join(_synonym_rule(variant, canonical)[0] for variant, canonical in _SORTED_SYNONYMS
+             if _CJK_CHAR_RE.search(variant)),
+    re.IGNORECASE,
+)
+
+
+def _has_synonym(text):
+    """Whether at least one synonym rule matches the text."""
+    return bool(_WORD_SYNONYM_RE.search(text)
+                or (_CJK_CHAR_RE.search(text) and _CJK_SYNONYM_RE.search(text)))
 
 
 def _normalize(text):
     """Apply Arabic diacritic stripping and longest-first synonym substitution at token boundaries."""
     normalized = _ARABIC_DIACRITICS_RE.sub("", str(text))
-    if not _SYNONYM_CANDIDATE_RE.search(normalized):
+    if not _has_synonym(normalized):
         return normalized
     for pattern, canonical in _SYNONYM_RULES:
         normalized = pattern.sub(canonical, normalized)

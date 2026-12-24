@@ -330,6 +330,7 @@ QUOTE_MARK = Decoration(
         '  content: "“" / "";\n'
         "  display: block;\n"
         "  block-size: 2.75rem;\n"
+        "  overflow: clip;\n"
         '  font-family: Georgia, "Times New Roman", serif;\n'
         "  font-size: 5rem;\n"
         "  font-weight: 700;\n"
@@ -1779,8 +1780,8 @@ POLAROID = Decoration(
     description=(
         "A figure as an instant photograph: a paper border in the surface colour that is thin on three "
         "sides and deep at the block-end, where the caption sits, a hairline edge, a soft shadow, a "
-        "faint glossy sheen across the picture and a tilt of 1.2 degrees. Sets the target's padding, "
-        "background colour and rotation."
+        "faint glossy sheen across a picture and a tilt of 1.2 degrees. A figure that holds text instead of a "
+        "picture gets no sheen. Sets the target's padding, background colour and rotation."
     ),
     css=(
         "%SEL% {\n"
@@ -1797,7 +1798,7 @@ POLAROID = Decoration(
         "  padding-block: 0.75rem 0.5rem;\n"
         "  text-align: center;\n"
         "}\n"
-        "%SEL%::after {\n"
+        "%SEL%:has(> :is(img, picture, video))::after {\n"
         '  content: "";\n'
         "  position: absolute;\n"
         "  inset: 0.75rem;\n"
@@ -1807,7 +1808,7 @@ POLAROID = Decoration(
         "}"
     ),
     uses=("border", "box-shadow", "background", "::after"),
-    targets=("figure", "card"),
+    targets=("figure",),
 )
 
 # --- manicule-bullets: a pointing hand in line art, cuff on the outside, finger toward the text --------

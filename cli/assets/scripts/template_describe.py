@@ -40,7 +40,7 @@ _FLAGS = {
         "--content FILE, --language TAG, --rtl or --ltr, --brand-color HEX or ROLE=HEX, --brand-profile FILE",
         "--palette-mode light|dark, --palette-id ID, --force (replace an existing output)",
         "--design-theme ID, --decoration-set ID|none, --motion-profile ID|none: the look (see above)",
-        "--list, --list-themes, --list-motion-profiles, --example KEY, --describe; add --json for JSON",
+        "--list, --list-themes, --list-motion-profiles, --describe: add --json for JSON; --example KEY prints JSON content",
     ),
     True: (
         "--output-dir DIR: the new site folder; with --layout KEY (repeatable), --pages FILE, --data-dir DIR or --preset ID",

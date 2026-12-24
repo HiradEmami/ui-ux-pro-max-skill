@@ -13,11 +13,12 @@ Rules every decoration follows (``check`` enforces the mechanical ones):
   The template must use ``%SEL%`` and may hold several rules, for example
   ``%SEL%`` and ``%SEL%::before``.
 - Colour comes only from placeholders, ``currentColor``, ``transparent``,
-  ``var(...)`` and ``color-mix(...)``. Literal colours are allowed only inside
+  ``var(...)``, ``color-mix(...)`` and the relative form ``color(from ...)`` of
+  one of these. Literal colours are allowed only inside
   ``url("data:image/svg+xml,...")``, and there only as a neutral shape whose
   colour does not matter: use it as a ``mask-image`` painted with a
   placeholder colour, or as a colourless texture at low opacity.
-- Offline: no ``@import``, and ``url(...)`` only for a quoted
+- Offline: no ``@import``, no ``image-set(...)``, and ``url(...)`` only for a quoted
   ``url("data:image/svg+xml,...")`` (double quotes outside, single quotes
   inside the SVG, ``#`` written as ``%23``).
 - Decorative for assistive technology: a non-empty ``content`` must use the
@@ -26,7 +27,8 @@ Rules every decoration follows (``check`` enforces the mechanical ones):
   no ``float`` or ``text-align`` with ``left`` or ``right``. Use logical
   properties (``inset-inline-start``, ``margin-inline``, ``border-block-end``).
 - Motion is optional, subtle, and switched off under
-  ``prefers-reduced-motion: reduce`` inside the same template.
+  ``prefers-reduced-motion: reduce`` inside the same template, with
+  ``animation: none`` or ``transition: none``.
 - Pseudo-elements draw behind content (``z-index: -1`` with ``isolation:
   isolate`` on the target, or placed outside the text box) and set
   ``pointer-events: none``.
@@ -88,11 +90,35 @@ _DATA_URL = re.compile(
     r"url\(\s*\"data:image/svg\+xml[^\"]*\"\s*\)|url\(\s*'data:image/svg\+xml[^']*'\s*\)", re.I | re.S
 )
 _ANY_URL = re.compile(r"url\(", re.I)
+_IMAGE_SET = re.compile(r"\bimage-set\(", re.I)
+_COLOUR_NAMES = frozenset("""
+aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown
+burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod
+darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue
+firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew
+hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
+lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid
+mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream
+mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
+paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen
+steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen
+""".split())
+# A colour word inside a name (white-space, --deco-gold) is not a colour, so a word stands alone.
+_WORD = re.compile(r"(?<![-\w])[a-z]+(?![-\w(])", re.I)
+# color(from ...) derives its colour from another one, so it is not literal.
 _LITERAL_COLOUR = re.compile(
-    r"#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|"
-    r"\b(?:black|white|gray|grey|silver|red|green|blue|yellow|orange|purple|pink|brown|navy|teal)\b",
-    re.I,
+    r"#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\bcolor\((?!\s*from\b)", re.I
 )
+_LEFTOVER = re.compile(r"%[A-Z]+%")
+# The parts of a stylesheet that matter for nesting. A quote or /* on its own has no end.
+_NESTING = re.compile(
+    r"""\\.|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|/\*|["'{}()\[\]]""", re.S
+)
+_CLOSING = {"{": "}", "(": ")", "[": "]"}
+_BRACKET_NAMES = {"{": "braces", "}": "braces", "(": "parentheses", ")": "parentheses", "[": "brackets", "]": "brackets"}
 _PHYSICAL = re.compile(
     r"\b(?:margin|padding|border)-(?:left|right)\b|\bfloat\s*:\s*(?:left|right)\b|"
     r"\btext-align\s*:\s*(?:left|right)\b",
@@ -111,25 +137,68 @@ def _spoken_content(value):
     texts = [first or second for first, second in _STRING.findall(value)]
     return any(texts) or "counter(" in value or "counters(" in value or "attr(" in value
 _MOTION = re.compile(r"\banimation\b|@keyframes|\btransition\b", re.I)
-_ANIMATION = re.compile(r"animation(?:-duration)?\s*:\s*([^;}]*)", re.I)
+_ANIMATION = re.compile(r"animation(-duration|-iteration-count)?\s*:\s*([^;}]*)", re.I)
+_REDUCED = re.compile(r"prefers-reduced-motion\s*:\s*reduce", re.I)
+# How each kind of motion starts, and how the reduced-motion rule stops it.
+_MOVES = {
+    name: (re.compile(rf"\b{name}(?:-{part})?\s*:(?!\s*none\b)", re.I),
+           re.compile(rf"\b{name}(?:-{part})?\s*:\s*none\b", re.I))
+    for name, part in (("animation", "name"), ("transition", "property"))
+}
 _TIME = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b", re.I)
 _FOCUS = re.compile(r":focus-visible|:focus-within|:focus\b")
 
 
+def _syntax_problem(css):
+    """Say what is left open or closed twice in a stylesheet; None when it nests correctly."""
+    opened = []
+    for match in _NESTING.finditer(css):
+        token = match.group()
+        if token == "/*":
+            return "unterminated comment"
+        if token in ("\"", "'"):
+            return "unterminated string"
+        if token in _CLOSING:
+            opened.append(token)
+        elif token in _CLOSING.values():
+            if not opened or _CLOSING[opened[-1]] != token:
+                return f"unbalanced {_BRACKET_NAMES[opened[-1] if opened else token]}"
+            opened.pop()
+    return f"unbalanced {_BRACKET_NAMES[opened[-1]]}" if opened else None
+
+
+def _split_list(value):
+    """Split a CSS value at its top-level commas."""
+    parts, depth = [""], 0
+    for char in value:
+        depth += (char == "(") - (char == ")")
+        if char == "," and depth == 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    return parts
+
+
 def _fast_loops(css):
-    """Return the looping animation values whose first time is under 2 seconds."""
+    """Return the looping animations of each rule whose first time is missing or under 2 seconds."""
     fast = []
-    for match in _ANIMATION.finditer(css):
-        value = match.group(1)
-        if "infinite" not in value:
-            continue
-        times = _TIME.findall(value)
-        seconds = None
-        if times:
-            number, unit = times[0]
-            seconds = float(number) / (1000 if unit.lower() == "ms" else 1)
-        if seconds is None or seconds < 2:
-            fast.append(value.strip())
+    for body in re.split(r"[{}]", css):
+        cycles, counts = [], []
+        for name, value in _ANIMATION.findall(body):
+            parts = [part.strip() for part in _split_list(value)]
+            if name.lower() != "-iteration-count":
+                cycles = parts
+            if name.lower() != "-duration":
+                counts = parts
+        for index in range(max(len(cycles), len(counts)) if counts else 0):
+            count = counts[index % len(counts)]
+            if "infinite" not in count:
+                continue
+            cycle = cycles[index % len(cycles)] if cycles else ""
+            times = _TIME.findall(cycle)
+            seconds = float(times[0][0]) / (1000 if times[0][1].lower() == "ms" else 1) if times else 0
+            if seconds < 2:
+                fast.append(cycle or count)
     return fast
 
 
@@ -191,16 +260,21 @@ def _problems(item):
     css = expand(item.css, ".x")
     if len(css.encode("utf-8")) > MAX_BYTES:
         problems.append(f"{label}: css is larger than {MAX_BYTES} bytes")
-    if css.count("{") != css.count("}"):
-        problems.append(f"{label}: unbalanced braces")
+    syntax = _syntax_problem(css)
+    if syntax:
+        problems.append(f"{label}: {syntax}")
     if "@import" in css.lower() or "<script" in css.lower() or "expression(" in css.lower():
         problems.append(f"{label}: @import, script and expression() are not allowed")
     outside = _DATA_URL.sub("", css)
     if _ANY_URL.search(outside):
         problems.append(f"{label}: url() is allowed only for data:image/svg+xml")
+    if _IMAGE_SET.search(outside):
+        problems.append(f"{label}: image-set() is not allowed")
+    for placeholder in sorted(set(_LEFTOVER.findall(outside))):
+        problems.append(f"{label}: unknown placeholder {placeholder}")
     if re.search(r"https?:|//[a-z0-9]", outside, re.I):
         problems.append(f"{label}: no network references")
-    if _LITERAL_COLOUR.search(outside):
+    if _LITERAL_COLOUR.search(outside) or any(word.lower() in _COLOUR_NAMES for word in _WORD.findall(outside)):
         problems.append(f"{label}: literal colour outside a data URL; use placeholders or var()")
     if _PHYSICAL.search(css):
         problems.append(f"{label}: physical left/right property; use logical properties")
@@ -210,6 +284,10 @@ def _problems(item):
     has_motion = bool(_MOTION.search(css))
     if has_motion and "prefers-reduced-motion" not in css:
         problems.append(f"{label}: motion needs a prefers-reduced-motion: reduce rule")
+    normal, *reduced = _REDUCED.split(css)
+    for name, (starts, stops) in _MOVES.items():
+        if reduced and starts.search(normal) and not any(stops.search(part) for part in reduced):
+            problems.append(f"{label}: the prefers-reduced-motion: reduce rule needs {name}: none")
     if has_motion != item.motion:
         problems.append(f"{label}: motion flag does not match the css")
     if ":hover" in css and not _FOCUS.search(css):
@@ -250,10 +328,11 @@ def decorations():
             + template_decorations_accents.DECORATIONS
             + template_decorations_delights.DECORATIONS
         )
-        problems = check(items)
-        if problems:
-            raise ValueError("Invalid decorations: " + "; ".join(problems))
-        _REGISTRY = {item.id: item for item in items}
+        registry = {item.id: item for item in items}
+        # check() reads all the CSS, which is slow for every start. The tests run it on every entry instead.
+        if len(registry) != len(items):
+            raise ValueError("Invalid decorations: duplicate id")
+        _REGISTRY = registry
     return _REGISTRY
 
 

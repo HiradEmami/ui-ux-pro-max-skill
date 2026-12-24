@@ -282,6 +282,8 @@ _TOKENS = {"engraved": _ENGRAVED_TOKENS, "soft-3d": _SOFT_TOKENS, "glass": _GLAS
 # ---------------------------------------------------------------------------
 # Rules that read the tokens (every material)
 
+# In print, ROOT repeats the theme attribute: the palettes of a switchable site are one attribute deeper
+# than ROOT (see ``template_themes._palette_css``), so a plain ROOT would lose and print a dark page dark.
 _COMMON = """
 @media not print {
 ROOT {
@@ -399,7 +401,7 @@ __EXTRA__
 
 /* Print: the material adds nothing. Ink on paper, whatever the mode */
 @media print {
-  ROOT {
+  ROOT[data-design-theme] {
     color-scheme: light;
     --color-background: Canvas; --color-card: Canvas; --color-muted: Canvas;
     --color-foreground: CanvasText; --color-card-foreground: CanvasText; --color-muted-foreground: CanvasText;

@@ -236,7 +236,8 @@ PROFILES = {
     profile.id: profile
     for profile in (
         MotionProfile(
-            "still", "Still", "Nothing moves: every duration is zero and no animation is added.",
+            "still", "Still",
+            "Adds no motion and turns off the motion presets, except short cues in the commerce, chart and dashboard ones.",
             "0ms", "0ms", "0ms", "standard", "standard", "standard", "0rem",
             False, "0ms", False, False, False, False,
         ),
@@ -273,7 +274,11 @@ PROFILE_ATTRIBUTE = "data-motion-profile"
 JS_CLASS = "uipro-mp-js"
 START_OPACITY = ".2"           # reveals never start below .15
 LAZY_SIZE = "36rem"
+LAZY_CLIP_MARGIN = "1rem"      # room for focus rings and soft shadows at the edge of a lazy section
 LAZY_BLOCKERS = frozenset({"section", "card", "heading"})
+# Existing cues with a fixed duration, which the zero duration tokens of "still" cannot reach.
+FIXED_CUES = ('.breadcrumb-items [aria-current="page"], main :is(section, article)[id]:target > :is(h2, h3), '
+              "[data-motion-emphasis]")
 
 
 def get_profile(profile_id):
@@ -305,8 +310,11 @@ def normalize_profile_id(value, *, field="motion_profile"):
 
 # Reveal targets as templates: @C@ card, @S@ stat, @H@ hero. A target never sits inside another
 # target, so opacity never compounds. The runtime builds the same selectors from the same templates.
+# A section that holds a floating link stays out: travel would make the section, not the viewport,
+# the containing block of that fixed link.
+_FLOATING = "[data-motion-back-top]"
 _TARGETS = (
-    "main section:not(:has(@C@, @S@, section)):not(@C@ *, @H@ *, @H@)",
+    f"main section:not(:has(@C@, @S@, section, {_FLOATING})):not(@C@ *, @H@ *, @H@)",
     "main @C@:not(@C@ *, @H@ *, @H@)",
     "main @S@:not(@C@ *, @S@ *, @H@ *, @H@):not(:has(@C@))",
 )
@@ -472,7 +480,7 @@ def profile_css(profile_id, *, site=False, decorated_slots=frozenset()):
     scope = f'[{PROFILE_ATTRIBUTE}="{profile.id}"]'
     css = _RESERVED_NOTE.format(id=profile.id) + _tokens(profile)
     if profile.id == "still":
-        return css
+        return css + f"{scope} :is({FIXED_CUES}) {{ animation: none; }}\n"
     sel = _selectors()
     motion = [_hero_css(profile, sel)]
     if profile.reveal:
@@ -487,8 +495,11 @@ def profile_css(profile_id, *, site=False, decorated_slots=frozenset()):
         motion.append(_transitions_css(profile))
     css += "@media (prefers-reduced-motion: no-preference) {\n" + "\n".join(motion) + "\n}\n"
     if profile.lazy_sections and not (frozenset(decorated_slots) & LAZY_BLOCKERS):
-        css += (f"{scope} main section:nth-of-type(n + 3) {{\n  content-visibility: auto;\n"
-                f"  contain-intrinsic-block-size: auto {LAZY_SIZE};\n}}\n")
+        # A browser that cannot widen the paint clip renders these sections normally.
+        css += (f"@supports (overflow-clip-margin: {LAZY_CLIP_MARGIN}) {{\n"
+                f"{scope} main section:nth-of-type(n + 3):not(:has({_FLOATING})) {{\n  content-visibility: auto;\n"
+                f"  contain-intrinsic-block-size: auto {LAZY_SIZE};\n"
+                f"  overflow-clip-margin: {LAZY_CLIP_MARGIN};\n}}\n}}\n")
     if profile.reveal or profile.parallax:
         targets = [sel["section"], sel["card"], sel["stat"], sel["hero_child"], sel["hero_action"]]
         if profile.parallax:
@@ -525,7 +536,7 @@ t.dataset.mp="in";
 t.addEventListener("transitionend",v=>{if(v.target===t&&v.propertyName==="opacity")done()});
 setTimeout(done,d+__SLOW__+250);
 }
-},{threshold:.1,rootMargin:"0px 0px -6% 0px"});
+},{threshold:0,rootMargin:"0px 0px -6% 0px"});
 const C=__C__,S=__S__,H=__H__;
 for(const t of Q(__REVEAL__)){t.dataset.mp="wait";o.observe(t)}
 }
@@ -536,14 +547,14 @@ _JS_COUNT = r"""
 const NUM=/^([\p{Sc}+\-\u2212~<>\u2248]{0,2}\s?)(\d+(?:[,. \u202f\u00a0]\d{3})*(?:[.,]\d+)?)(\s?(?:[%+\u00d7]|[kKmMbB]\+?|x|ms|s|min|h|GB|MB|TB)?)$/u;
 const items=new Map();
 const prep=el=>{
-if(el.childElementCount||el.isContentEditable||el.closest("form,input,textarea,select,a,button,[contenteditable],[aria-live]"))return;
+if(el.childElementCount||el.isContentEditable||el.closest("form,input,textarea,select,a,button,[contenteditable],[aria-live],output,[role=status],[role=alert],[role=log],[role=timer],[class*='-facts']"))return;
 const text=el.textContent,m=NUM.exec(text.trim());
 if(!m)return;
-const f=/^(\d+(?:[,. \u202f\u00a0]\d{3})*)(?:([.,])(\d+))?$/.exec(m[2]);
+const f=/^(\d{1,3}([,. \u202f\u00a0])\d{3}(?:\2\d{3})*|\d+)(?:([.,])(\d+))?$/.exec(m[2]);
 if(!f)return;
-const ip=f[1],g=(/\D/.exec(ip)||[""])[0],ds=f[2]||"",dc=(f[3]||"").length;
+const ip=f[1],g=f[2]||"",ds=f[3]||"",dc=(f[4]||"").length;
 if(g&&/^0\D/.test(ip))return;
-const v=parseFloat(ip.replace(/\D/g,"")+(dc?"."+f[3]:""));
+const v=parseFloat(ip.replace(/\D/g,"")+(dc?"."+f[4]:""));
 if(!(v>0)||v>1e12)return;
 if(!m[1]&&!m[3]&&!g&&!dc&&ip.length===4&&v>=1900&&v<=2100)return;
 const lead=text.slice(0,text.indexOf(m[0])),
@@ -555,9 +566,11 @@ const run=(el,c)=>{
 const w=el.getBoundingClientRect().width,css=el.getAttribute("style"),t0=performance.now();
 if(!w||el.contains(document.activeElement))return;
 if(getComputedStyle(el).display==="inline")el.style.display="inline-block";
-el.style.inlineSize=w+"px";el.style.boxSizing="border-box";el.style.fontVariantNumeric="tabular-nums";
+const n=getComputedStyle(el).fontVariantNumeric;
+if(!n.includes("tabular-nums"))el.style.fontVariantNumeric=(n==="normal"?"":n+" ")+"tabular-nums";
+el.style.inlineSize=w+"px";el.style.boxSizing="border-box";
 const step=now=>{
-const p=Math.min(1,(now-t0)/__COUNTMS__);
+const p=Math.max(0,Math.min(1,(now-t0)/__COUNTMS__));
 if(p<1&&!el.contains(document.activeElement)){el.textContent=c.fmt(c.v*(1-Math.pow(1-p,4)));requestAnimationFrame(step)}
 else{el.textContent=c.text;css===null?el.removeAttribute("style"):el.setAttribute("style",css)}
 };

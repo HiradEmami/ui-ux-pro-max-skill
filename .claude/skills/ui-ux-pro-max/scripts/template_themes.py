@@ -26,16 +26,18 @@ and ``register_theme`` from here, which is safe in either import order because
 both names exist before the bottom block runs.
 
 Decoration conflicts are checked per element, not per selector string. Two
-decorations that share a channel (``::after``, ``background``, ...) conflict when some
-element is a target of both. Registration (``check_theme``) rejects only the overlaps it
-can prove (``targets_overlap_proven``: the same selector or slot, two slots measured to
-share elements, or one target that covers the other). Targets that may overlap but are
-not proven to (``uncertain_pairs``) are settled on the rendered page: ``render_page`` and
-``export_site`` call ``check_rendered_look``, which parses the page and fails only when
-one real element matches both. The decoration sets (``template_decoration_sets``) use the
-cautious answer instead (``targets_may_overlap``: when in doubt, yes), plus ``theme_claims``
-(the channels the theme's own CSS styles) and ``layer_bytes`` (the budget), to place
-themselves on a theme, so a set never leaves an uncertain pair.
+decorations that share a channel (``::after``, ``background``, ...) conflict when both
+paint some element through it. That is mostly the target; ``wink-dot-nav`` and the list
+markers paint an element below it (``painted_targets``). Registration (``check_theme``)
+rejects only the overlaps it can prove (``targets_overlap_proven``: the same selector or
+slot, two slots measured to share elements, or one target that covers the other). Targets
+that may overlap but are not proven to (``uncertain_pairs``) are settled on the rendered
+page: ``render_page`` and ``export_site`` call ``check_rendered_look``, which parses the
+page and fails only when both paint one real element. The decoration sets
+(``template_decoration_sets``) use the cautious answer instead (``targets_may_overlap``:
+when in doubt, yes), plus ``theme_claims`` (the channels the theme's own CSS styles) and
+``layer_bytes`` (the budget), to place themselves on a theme, so a set never leaves an
+uncertain pair.
 
 This module is layer L3. It may import L1, L2 and sibling ``template_*``
 modules, never a site or local-tool module.
@@ -65,13 +67,15 @@ LAYER_BUDGET = 64_000   # bytes of the whole theme layer for one mode
 # templates; ``docs/templates/themes.md`` lists how many of the 201 templates
 # each slot reaches. A decoration or a theme rule may use a slot name instead
 # of repeating the selector. Slots that match nothing (footer in the page
-# templates) match the site layout footer or later templates.
+# templates) match the site layout footer or later templates. ``hero`` takes a masthead
+# only when it is a <header>: the ``book-masthead`` <div> of the delivery catalog is a
+# sticky toolbar, and a hero decoration would make it scroll away or show the text behind it.
 THEME_SLOTS = {
     "page": "body",
     "content": "main",
     "hero": (
         'main > header, main :is(header[class$="-heading"], header[class$="-header"], '
-        'header[class$="-masthead"], [class$="-hero"], [class$="-masthead"])'
+        'header[class$="-masthead"], [class$="-hero"])'
     ),
     "section": "main section",
     "card": 'main :is([class*="-card"], article)',
@@ -105,7 +109,7 @@ THEME_SLOTS = {
 SLOT_TAGS = {
     "page": frozenset({"body"}),
     "content": frozenset({"main"}),
-    "hero": frozenset({"div", "header", "section"}),
+    "hero": frozenset({"header", "section"}),
     "section": frozenset({"section"}),
     "card": frozenset({"article"}),
     "heading": frozenset({"h1", "h2", "h3", "h4"}),
@@ -137,7 +141,7 @@ SLOT_NESTS = frozenset(frozenset(pair) for pair in (
     ("footer", "page"),
     ("heading", "hero"), ("heading", "link"), ("heading", "list"), ("heading", "page"),
     ("heading", "section"), ("heading", "stat"),
-    ("hero", "link"), ("hero", "page"),
+    ("hero", "page"),
     ("link", "list"), ("link", "nav"), ("link", "page"), ("link", "section"),
     ("list", "nav"), ("list", "page"), ("list", "section"),
     ("nav", "page"), ("nav", "section"),
@@ -272,6 +276,11 @@ def target_selector(target, theme_id):
         raise ValueError("A decoration target must be a slot name or a CSS selector.")
     inner = selector.strip() if len(split_selectors(selector)) == 1 else f":is({selector.strip()})"
     return scope_selector(inner, theme_id)
+
+
+def _as_one(selector):
+    """A selector list as one compound, so that more can be appended to it. A single selector stays as it is."""
+    return selector if len(split_selectors(selector)) == 1 else f":is({selector})"
 
 
 # ---------------------------------------------------------------------------
@@ -491,7 +500,9 @@ _BACKGROUND_PARTS = frozenset({
 })
 _MARGIN_START = frozenset({"margin", "margin-block", "margin-block-start", "margin-top"})
 _MARGIN_END = frozenset({"margin", "margin-block", "margin-block-end", "margin-bottom"})
+_CLIPPING = frozenset({"clip-path", "mask", "mask-image", "mask-border"})
 _VENDOR_PREFIX = re.compile(r"^-(?:webkit|moz|ms|o)-")
+_PSEUDO_ELEMENT = re.compile(r"::[\w-]+$")
 _HEADROOM_VAR = re.compile(r"var\(\s*--deco-headroom")
 _HEADROOM_SIDE = re.compile(r"margin-block-(start|end)\s*:\s*var\(\s*--deco-headroom")
 _KEEP_VISIBLE = frozenset({"visible", "initial", "unset", "revert", "revert-layer", "inherit"})
@@ -504,7 +515,8 @@ def property_channels(name, value=""):
     background channel (``background-color`` is not, a decoration never paints it). ``border`` and
     every ``border-*`` except the radii are the border channel; ``box-shadow``, ``outline*``,
     ``text-decoration*`` and ``mask*`` are their own. ``margin`` parts give the margin pseudo-channels,
-    and ``overflow`` other than visible, or a ``clip-path``, gives the clip pseudo-channel.
+    and ``overflow`` other than visible, a ``clip-path`` or a mask image gives the clip pseudo-channel:
+    each of them hides what stands outside the box.
     """
     name = _VENDOR_PREFIX.sub("", name.strip().lower())
     found = set()
@@ -527,7 +539,7 @@ def property_channels(name, value=""):
     words = set(value.lower().split())
     if name.startswith("overflow") and words and not words <= _KEEP_VISIBLE:
         found.add(CHANNEL_CLIP)
-    if name == "clip-path" and words and words != {"none"}:
+    if name in _CLIPPING and words and words != {"none"}:
         found.add(CHANNEL_CLIP)
     return found
 
@@ -632,6 +644,76 @@ def has_headroom(decoration_id):
     return CHANNEL_CLIP in placement_channels(decoration_id)
 
 
+@lru_cache(maxsize=None)
+def _painted_below(decoration_id):
+    """{channel: selectors} for the channels a decoration paints on elements below its target.
+
+    It reads the decoration's own CSS, with ``TARGET`` for the target. A channel that touches only the target
+    is left out; a state or a direction of the target (``TARGET:hover``) is still the target.
+    """
+    found = {}
+    for part, channels in css_claims(template_decorations.decoration_css(decoration_id, "TARGET")):
+        selector = _PSEUDO_ELEMENT.sub("", part)
+        if len(template_selectors.parse(selector)[0].parts) == 1:
+            selector = "TARGET"
+        for channel in channels:
+            kept = found.setdefault(channel, [])
+            if not any(template_selectors.covers(other, selector) for other in kept):
+                kept.append(selector)
+    return {channel: tuple(kept) for channel, kept in found.items() if kept != ["TARGET"]}
+
+
+@lru_cache(maxsize=None)
+def clips_target(decoration_id):
+    """True when a decoration masks or clips its target, which hides whatever stands outside the target's box."""
+    return any(
+        CHANNEL_CLIP in channels and len(template_selectors.parse(part)[0].parts) == 1
+        for part, channels in css_claims(template_decorations.decoration_css(decoration_id, "TARGET"))
+    )
+
+
+def painted_targets(decoration_id, channel, target):
+    """The targets a placed decoration really paints through a channel: mostly just its own target.
+
+    ``wink-dot-nav`` on ``nav`` gives ``nav a`` for ``::after``. A channel that names a table part
+    (``background@header``) keeps the table: the part already says which cells it paints.
+    An id of None stands for a plain CSS rule, which paints what its selector selects.
+    """
+    below = None if decoration_id is None else _painted_below(decoration_id).get(channel)
+    if below is None or _parsed_target(target) is None:
+        return (target,)
+    selector = _as_one(THEME_SLOTS.get(target, target))
+    return tuple(target if part == "TARGET" else part.replace("TARGET", selector, 1) for part in below)
+
+
+def channel_overlap(channel, first, second):
+    """Where two ``(decoration_id, target)`` pairs can paint one element through a channel, or None.
+
+    Returns ``(proven, first painted target, second painted target)``. When one side paints below its target,
+    a shared element puts one target inside the other, so targets that never nest cannot meet there.
+    """
+    possible = None
+    for one in painted_targets(first[0], channel, first[1]):
+        for two in painted_targets(second[0], channel, second[1]):
+            if (one, two) != (first[1], second[1]) and not targets_may_nest(first[1], second[1]):
+                continue
+            if targets_overlap_proven(one, two):
+                return True, one, two
+            if possible is None and targets_may_overlap(one, two):
+                possible = (False, one, two)
+    return possible
+
+
+def _overlaps(first, second):
+    """{channel: ``channel_overlap``} for the channels two placed decorations can share on one element."""
+    known = template_decorations.decorations()
+    found = {
+        channel: channel_overlap(channel, first, second)
+        for channel in known[second[0]].uses if channel in known[first[0]].uses
+    }
+    return {channel: overlap for channel, overlap in found.items() if overlap}
+
+
 # ---------------------------------------------------------------------------
 # Palette
 
@@ -713,11 +795,21 @@ def _brand_group_fits(group, brand, roles):
     return True
 
 
+def _brand_ring_fits(brand, roles):
+    """A primary seed brings the ring of the product category, not of the brand, so the ring is checked on its own."""
+    return all(
+        (_contrast_ratio(brand["ring"], roles[surface]) or 0) >= UI_CONTRAST for surface in ("background", "card")
+    )
+
+
 def _palette_roles(theme, mode, brand=None):
     roles = {_ROLE_BY_VAR[var]: value for var, value in theme.palette[mode].items() if var in _ROLE_BY_VAR}
     for group in _BRAND_GROUPS:
         if brand and _brand_group_fits(group, brand, roles):
-            roles.update({role: brand[role] for role in group if brand.get(role)})
+            roles.update({
+                role: brand[role] for role in group
+                if brand.get(role) and (role != "ring" or _brand_ring_fits(brand, roles))
+            })
     return roles
 
 
@@ -966,15 +1058,22 @@ def _channel_phrase(channels):
 
 def _taken_channels(pairs, skip, target, known):
     """The channels the decorations of a theme already use on elements a target can select."""
-    taken = set()
-    for index, (decoration_id, other) in enumerate(pairs):
-        if index != skip and targets_may_overlap(target, other):
-            taken.update(known[decoration_id].uses)
-    return taken
+    return {
+        channel for index, pair in enumerate(pairs) if index != skip
+        for channel in known[pair[0]].uses if channel_overlap(channel, pair, (None, target))
+    }
 
 
-def _alternative_decorations(replaced, target, taken, known, limit=3):
-    """Up to ``limit`` decorations that suit a target and use none of the channels already taken there."""
+def _is_free(pairs, skip, decoration_id, target):
+    """True when a decoration on a target would share no channel with the other decorations of a theme."""
+    return not any(
+        _overlaps(pair, (decoration_id, target)) for index, pair in enumerate(pairs) if index != skip
+    )
+
+
+def _alternative_decorations(pairs, skip, taken, known, limit=3):
+    """Up to ``limit`` decorations that suit the target of a pair and use none of the channels already taken there."""
+    replaced, target = pairs[skip]
     suited = [name for name in THEME_SLOTS if targets_may_overlap(name, target)]
     suited.sort(key=lambda name: (name != target_slot(target), len(SLOT_TAGS[name])))
     original = known[replaced]
@@ -983,19 +1082,19 @@ def _alternative_decorations(replaced, target, taken, known, limit=3):
         if item.id == replaced or set(item.uses) & taken:
             continue
         slots = [name for name in suited if name in item.targets]
-        if slots:
+        if slots and _is_free(pairs, skip, item.id, target):
             ranked.append((item.family != original.family, item.targets.index(slots[0]), len(item.css), item.id))
     return [entry[-1] for entry in sorted(ranked)[:limit]]
 
 
-def _free_slots(decoration_id, pairs, skip, known, avoid, limit=3):
-    """Up to ``limit`` of the slots a decoration suits where none of its channels is used yet."""
-    uses = set(known[decoration_id].uses)
+def _free_slots(pairs, skip, known, avoid, limit=3):
+    """Up to ``limit`` of the slots the decoration of a pair suits where none of its channels is used yet."""
+    decoration_id = pairs[skip][0]
     free = []
     for slot in known[decoration_id].targets:
         if slot not in THEME_SLOTS or targets_may_overlap(slot, avoid):
             continue
-        if not (_taken_channels(pairs, skip, slot, known) & uses):
+        if _is_free(pairs, skip, decoration_id, slot):
             free.append(slot)
     return free[:limit]
 
@@ -1003,26 +1102,27 @@ def _free_slots(decoration_id, pairs, skip, known, avoid, limit=3):
 def _conflict_message(pairs, first, second, shared, known):
     """Explain a channel conflict between two decorations of a theme and what to do instead.
 
-    ``first`` and ``second`` are indexes into ``pairs``; the later one is the one to move.
+    ``first`` and ``second`` are indexes into ``pairs``; the later one is the one to move. ``shared`` maps
+    each channel they share to its ``channel_overlap``.
     """
     (first_id, first_target), (second_id, second_target) = pairs[first], pairs[second]
-    channels = _channel_phrase(shared)
-    kind = element_kind(first_target, second_target)
+    channels = _channel_phrase(list(shared))
+    kind = element_kind(*next(iter(shared.values()))[1:])
     if first_target == second_target:
         head = (f"decorations {first_id!r} and {second_id!r} both use {channels} on {first_target!r} "
                 f"({kind})")
     else:
         head = (f"decorations {first_id!r} (on {first_target!r}) and {second_id!r} (on {second_target!r}) "
                 f"both use {channels} on {kind}")
-    taken = _taken_channels(pairs, second, second_target, known)
+    taken = _taken_channels(pairs, second, second_target, known) | set(shared)
     options = []
-    alternatives = _alternative_decorations(second_id, second_target, taken, known)
+    alternatives = _alternative_decorations(pairs, second, taken, known)
     if alternatives:
         options.append(
             f"replace {second_id!r} with a decoration that uses none of {_channel_phrase(sorted(taken))} there "
             f"({_quoted_list(alternatives)})"
         )
-    slots = _free_slots(second_id, pairs, second, known, first_target)
+    slots = _free_slots(pairs, second, known, first_target)
     if slots:
         options.append(f"move {second_id!r} to another slot where its channels are free ({_quoted_list(slots)})")
     options.append("remove one of the two")
@@ -1050,12 +1150,20 @@ def _decoration_problems(theme):
         if not selector.strip() or "{" in selector or "}" in selector:
             problems.append(f"decoration {decoration_id!r}: {target!r} is neither a slot nor a plain selector")
             continue
+        if template_selectors.split_list(selector) is None:
+            # An unclosed bracket would make the browser drop the rest of the layer without a word.
+            problems.append(
+                f"decoration {decoration_id!r}: the target {target!r} does not parse as a selector. Check its "
+                "brackets, quotes and commas; comments and namespaces are not supported"
+            )
+            continue
         valid.append(pair)
-    for later, (decoration_id, target) in enumerate(valid):
+    for later, pair in enumerate(valid):
         for earlier in range(later):
-            other_id, other_target = valid[earlier]
-            shared = [channel for channel in known[decoration_id].uses if channel in known[other_id].uses]
-            if shared and targets_overlap_proven(target, other_target):
+            shared = {
+                channel: overlap for channel, overlap in _overlaps(valid[earlier], pair).items() if overlap[0]
+            }
+            if shared:
                 problems.append(_conflict_message(valid, earlier, later, shared, known))
     return problems
 
@@ -1075,21 +1183,20 @@ def _valid_pairs(decorations):
 
 @lru_cache(maxsize=256)
 def uncertain_pairs(decorations):
-    """The pairs of decorations that share a channel on targets that may overlap but are not proven to.
+    """The pairs of decorations that share a channel on elements that may overlap but are not proven to.
 
     Returns ``((earlier_index, later_index, channels), ...)`` over a tuple of ``(decoration_id, target)``
     pairs. Registration rejects only the proven overlaps. These are the rest, and a page settles them:
-    ``rendered_conflicts`` parses the rendered page and fails when one real element matches both targets.
+    ``rendered_conflicts`` parses the rendered page and fails when both paint one real element.
     A decoration set never leaves one, because it treats every possible overlap as a conflict.
     """
-    known = template_decorations.decorations()
     items = _valid_pairs(decorations)
     found = []
-    for position, (later, later_id, later_target) in enumerate(items):
-        for earlier, earlier_id, earlier_target in items[:position]:
-            shared = tuple(channel for channel in known[later_id].uses if channel in known[earlier_id].uses)
-            if (shared and targets_may_overlap(later_target, earlier_target)
-                    and not targets_overlap_proven(later_target, earlier_target)):
+    for position, (later, *second) in enumerate(items):
+        for earlier, *first in items[:position]:
+            overlaps = _overlaps(tuple(first), tuple(second))
+            shared = tuple(channel for channel, overlap in overlaps.items() if not overlap[0])
+            if shared:
                 found.append((earlier, later, shared))
     return tuple(found)
 
@@ -1100,9 +1207,7 @@ def _narrowed(target, other):
     other = THEME_SLOTS.get(other, other).strip()
     if len(selector) + len(other) > 120:
         return None
-    if len(split_selectors(selector)) > 1:
-        selector = f":is({selector})"
-    return f"{selector}:not({other})"
+    return f"{_as_one(selector)}:not({other})"
 
 
 def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document):
@@ -1115,12 +1220,19 @@ def _rendered_message(decorations, earlier, later, shared, count, node, label, k
     )
     valid = [(item_id, target) for _, item_id, target in _valid_pairs(decorations)]
     skip = next(index for index, pair in enumerate(valid) if pair == (second_id, second_target))
-    taken = _taken_channels(valid, skip, second_target, known)
+    taken = _taken_channels(valid, skip, second_target, known) | set(shared)
     options = []
-    narrowed = _narrowed(second_target, first_target)
-    if narrowed is None:
+    first_paints, second_paints = (
+        {painted for channel in shared for painted in painted_targets(item_id, channel, target)}
+        for item_id, target in (decorations[earlier], decorations[later])
+    )
+    narrowed = _narrowed(second_target, ", ".join(sorted(THEME_SLOTS.get(item, item) for item in first_paints)))
+    if second_paints != {second_target}:
+        pass    # it paints below its target: a :not() on the target cannot spare one of those elements
+    elif narrowed is None:
+        spared = "the first target" if first_paints == {first_target} else f"what {first_id!r} paints"
         options.append(
-            f"narrow {second_id!r} to the elements {first_id!r} does not decorate: add :not(<the first target>) "
+            f"narrow {second_id!r} to the elements {first_id!r} does not decorate: add :not(<{spared}>) "
             f"to its target"
         )
     else:
@@ -1130,13 +1242,13 @@ def _rendered_message(decorations, earlier, later, shared, count, node, label, k
             options.append(
                 f"narrow {second_id!r} to the elements {first_id!r} does not decorate: write {narrowed!r} for it"
             )
-    alternatives = _alternative_decorations(second_id, second_target, taken, known)
+    alternatives = _alternative_decorations(valid, skip, taken, known)
     if alternatives:
         options.append(
             f"replace {second_id!r} with a decoration that uses none of {_channel_phrase(sorted(taken))} there "
             f"({_quoted_list(alternatives)})"
         )
-    slots = _free_slots(second_id, valid, skip, known, first_target)
+    slots = _free_slots(valid, skip, known, first_target)
     if slots:
         options.append(f"move {second_id!r} to another slot where its channels are free ({_quoted_list(slots)})")
     options.append("remove one of the two")
@@ -1151,7 +1263,7 @@ def rendered_conflicts(decorations, html, label="the page"):
 
     It parses the page only when the tuple has uncertain pairs (``uncertain_pairs``), so no theme, a theme
     with provably separate targets and every decoration set cost nothing. A clash is one real element that
-    matches both targets of a pair. ``label`` names the page in the message, for example ``template 'landing'``.
+    both decorations of a pair paint. ``label`` names the page in the message, for example ``template 'landing'``.
     A target that ``template_selectors`` cannot parse selects nothing here.
     """
     decorations = tuple(decorations)
@@ -1162,19 +1274,25 @@ def rendered_conflicts(decorations, html, label="the page"):
     known = template_decorations.decorations()
     matched = {}
 
-    def elements(target):
-        if target not in matched:
-            parsed = _parsed_target(target)
-            matched[target] = {} if parsed is None else {node.uid: node for node in document.select(parsed)}
-        return matched[target]
+    def elements(pair, channel):
+        found = set()
+        for target in painted_targets(pair[0], channel, pair[1]):
+            if target not in matched:
+                parsed = _parsed_target(target)
+                matched[target] = set() if parsed is None else {node.uid for node in document.select(parsed)}
+            found |= matched[target]
+        return found
 
     problems = []
     for earlier, later, shared in pairs:
-        common = elements(decorations[earlier][1]).keys() & elements(decorations[later][1]).keys()
-        if common:
-            node = document.elements[min(common)]
+        common = {channel: elements(decorations[earlier], channel) & elements(decorations[later], channel)
+                  for channel in shared}
+        met = tuple(channel for channel in shared if common[channel])
+        if met:
+            uids = set().union(*common.values())
+            node = document.elements[min(uids)]
             problems.append(
-                _rendered_message(decorations, earlier, later, shared, len(common), node, label, known, document)
+                _rendered_message(decorations, earlier, later, met, len(uids), node, label, known, document)
             )
     return problems
 
@@ -1188,9 +1306,13 @@ def check_rendered_look(look, html, label):
         raise ValueError(f"Design theme {look.theme_id!r}: " + "; ".join(problems))
 
 
-def register_theme(theme):
-    """Validate a theme and add it to ``THEMES``. Theme modules call this at import."""
-    problems = check_theme(theme)
+def register_theme(theme, *, check=True):
+    """Validate a theme and add it to ``THEMES``. Theme modules call this at import.
+
+    ``check=False`` skips the validation, which is slow for every start. Only the shipped themes use it,
+    because the tests run ``check_theme`` on each of them.
+    """
+    problems = check_theme(theme) if check else []
     if problems:
         raise ValueError("Invalid design theme: " + "; ".join(problems))
     if theme.id in THEMES:
@@ -1351,7 +1473,7 @@ def _budget_design():
     return {**design, "typography": {**(design.get("typography") or {}), "google_fonts_url": ""}}
 
 
-FROM_DESIGN_RESERVE = 2_000   # bytes kept free when typography follows the design: pairings differ in size
+FROM_DESIGN_RESERVE = 3_000   # bytes kept free when typography follows the design: pairings differ in size
 
 
 def layer_bytes(theme, decorations=None, *, design=None):
