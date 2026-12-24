@@ -394,7 +394,7 @@ class AtelierTests(unittest.TestCase):
         used = themes.layer_bytes(atelier, tuple(atelier.decorations) + picks)
         self.assertGreater(base, 50_000)
         self.assertLessEqual(used, themes.LAYER_BUDGET)
-        # Narrowed to the first hero, the confetti no longer fits the 8 KB atelier has left; the streamers do.
+        # Narrowed to the first hero, the confetti no longer fits the 7.6 KB atelier has left; the streamers do.
         hero = themes.first_of(themes.THEME_SLOTS["hero"])
         confetti = len(template_decorations.decoration_css("confetti-sprinkle", themes.target_selector(hero, "atelier")).encode())
         self.assertGreater(base + confetti, themes.LAYER_BUDGET)
@@ -417,9 +417,9 @@ class EveryThemeTests(unittest.TestCase):
         # docs/templates/decoration-sets.md lists these picks. A change here changes themed pages.
         picks = {
             "atelier": {"quiet": (), "editorial": (), "joy": ("streamer-curls",)},
-            "intaglio": {"quiet": (), "editorial": (), "joy": ("confetti-sprinkle", "houseplant-corner")},
+            "intaglio": {"quiet": (), "editorial": (), "joy": ("confetti-sprinkle", "hop-arrow")},
             "clay": {"quiet": ("quote-mark",), "editorial": ("heading-rule", "quote-mark"),
-                     "joy": ("confetti-sprinkle", "star-doodles")},
+                     "joy": ("confetti-sprinkle", "star-doodles", "houseplant-corner")},
             "prism": {"quiet": ("quote-mark",), "editorial": ("heading-rule", "quote-mark"),
                       "joy": ("star-doodles", "hop-arrow", "houseplant-corner", "wink-dot-nav")},
         }
