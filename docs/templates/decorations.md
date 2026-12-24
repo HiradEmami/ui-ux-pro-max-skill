@@ -53,13 +53,15 @@ Some large backdrops keep their drawing in a private property on their own layer
 
 ## Rules in short
 
-- Colour only from the placeholders, `currentColor`, `transparent`, `var()` and `color-mix()`. An SVG
-  is allowed only as a quoted `data:image/svg+xml` URL used as a mask painted with a placeholder
-  colour, or as a colourless texture at low opacity.
-- No network: no `@import`, no other `url()`.
+- Colour only from the placeholders, `currentColor`, `transparent`, `var()`, `color-mix()` and the
+  relative form `color(from ...)`. No named or other literal colour. An SVG is allowed only as a quoted
+  `data:image/svg+xml` URL used as a mask painted with a placeholder colour, or as a colourless texture
+  at low opacity.
+- No network: no `@import`, no `image-set()`, no other `url()`.
 - Logical properties only, with `:dir(rtl)` overrides where a gradient angle or position is physical.
 - Decorative generated text uses `content: "x" / ""`, so screen readers skip it.
-- Motion is subtle and switched off under `prefers-reduced-motion: reduce`.
+- Motion is subtle and switched off under `prefers-reduced-motion: reduce`, with `animation: none` or
+  `transition: none`.
 - Pseudo-element layers sit behind content and set `pointer-events: none`.
 - A `:hover` effect also answers keyboard focus, and a looping animation lasts at least 2 seconds.
 - Delights are charming at rest, never cover text or controls, and never flash.
@@ -78,7 +80,8 @@ missing shapes. The catalogue grows in two other ways:
 `test_template_decorations.test_catalogue_is_closed_at_200` pins the count and says the same when it
 fails.
 
-Fixing an existing decoration is still welcome. Keep its id, run `check([entry])` and the family test,
+Fixing an existing decoration is still welcome. Keep its id, run `check([entry])` and the family test
+(the renderers do not check the entries when they start, only the tests do),
 and look at it on real templates in light and dark, LTR and RTL. A fix that changes what a decoration
 occupies (its `uses` channels or its headroom) must keep every set placement valid:
 `test_template_decoration_sets.py` checks that for every theme and set.
@@ -192,7 +195,7 @@ occupies (its `uses` channels or its headroom) must keep every set placement val
 | `pinked-edge` | divider | Pinked edge | card, hero, footer | mask, background | no | The block-end edge of a filled element is cut in a fine zigzag, like fabric trimmed with pinking shears, with a row of running stitches just above the cut. Masks the target, so it clips that element's own shadow and outline; it needs a background fill to be seen. The teeth are spaced to fit the width exactly. |
 | `stamp-perforation` | frame | Stamp perforation | card, figure, hero | mask, outline | no | A postage-stamp edge: evenly spaced semicircular bites run around all four sides, spaced to fit the edge exactly, with an intact corner at each end and a hairline keyline inside. Masks the target, so it clips that element's own shadow and outline; the keyline is an outline drawn inside the bites, so keep the target's own outline off. It needs a background fill or a picture to be seen; keep at least 1rem of padding. |
 | `deckled-edge` | frame | Deckled edge | card, hero, figure | mask | no | All four edges of a filled element become the soft, uneven edge of handmade paper: ragged bites with a feathered fringe, a different profile on each side, and a nearly square corner. Masks the target, so it clips that element's own shadow and outline; it needs a background fill or a picture to be seen. Sets border-radius to 1px. |
-| `polaroid` | frame | Instant photo | figure, card | border, box-shadow, background, ::after | no | A figure as an instant photograph: a paper border in the surface colour that is thin on three sides and deep at the block-end, where the caption sits, a hairline edge, a soft shadow, a faint glossy sheen across the picture and a tilt of 1.2 degrees. Sets the target's padding, background colour and rotation. |
+| `polaroid` | frame | Instant photo | figure | border, box-shadow, background, ::after | no | A figure as an instant photograph: a paper border in the surface colour that is thin on three sides and deep at the block-end, where the caption sits, a hairline edge, a soft shadow, a faint glossy sheen across a picture and a tilt of 1.2 degrees. A figure that holds text instead of a picture gets no sheen. Sets the target's padding, background colour and rotation. |
 | `manicule-bullets` | ornament | Pointing-hand bullets | list | ::before | no | Replaces list bullets with a small pointing hand, a manicule from old printed books, drawn in fine accent line art with a ruffled cuff; the finger points at the item text and the hand turns around for right-to-left. Sets list-style: none on the list and indents its items. |
 | `laurel-sprig` | ornament | Laurel sprigs | heading, section | ::before, ::after | no | A laurel branch on each side of a heading, bent toward the text like an award wreath: darker leaves outside the stem, lighter leaves inside. Built from two inline boxes that scale with the heading's font size, stay within a line of text and mirror for right-to-left. The branches sit at the start of the first line and the end of the last, so it is best on centred or single-line headings of 1.5rem or larger. |
 | `ribbon-banner` | ornament | Ribbon banner | heading | ::before, ::after | no | A ribbon unfurled behind a heading: a soft accent-tinted band with fine accent edges, and two deeper swallowtail tails that peek out from behind each end, set a little lower. The heading shrinks to its text, centres itself and takes some padding; the tails reach up to 2.25rem beyond it on each side (and the heading is held that far inside its container). The tints sit on the --deco-paper surface, so the heading text keeps its normal contrast. Best on section headings. |
@@ -296,7 +299,7 @@ occupies (its `uses` channels or its headroom) must keep every set placement val
 | `bunting-flags` | celebration | Bunting flags | footer, section, hero | ::before, ::after | yes | A string of rounded pennants in three related hues, swagged just above the top edge of a footer or section. When the pointer enters or focus moves inside, the flags flutter once, hinged at the string. Reserves 1.9rem of headroom above the block (the --deco-headroom token sets it); the block must not clip its overflow. |
 | `cake-candles` | celebration | Cake and candles | card | ::before, ::after | yes | A little two-tier cake with three candles stands on the top edge of a card, for birthdays and anniversaries. The flames sway and flicker very slowly. Reserves 3.3rem of headroom above the card (the --deco-headroom token sets it); the card must not clip its overflow. |
 | `gift-bow` | celebration | Gift bow | card, figure | ::before, ::after | yes | A ribbon bow with two tails sits on the top edge of a card, as if the card were a present. On hover or focus it tips and settles with a springy wobble. Reserves 2.2rem of headroom above the card (the --deco-headroom token sets it); the card must not clip its overflow. |
-| `shooting-star` | celebration | Shooting star | hero, section | ::before, ::after | yes | A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. Reduced motion shows the parked star and its dust. |
+| `shooting-star` | celebration | Shooting star | hero, section | ::before, ::after | yes | A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. The target clips what leaves its sides, so the flight does not widen the page. Reduced motion shows the parked star and its dust. |
 | `jelly-press` | interaction | Jelly press | button | ::before, box-shadow | yes | A button that looks like a gummy sweet, with a glossy highlight along its top and a soft coloured shadow underneath. It wobbles once when the pointer arrives and squashes flat under a press, then springs back past its size and settles. The scale change is small and does not move the layout. |
 | `hop-arrow` | interaction | Hop arrow | button, link | ::after | yes | A hand-drawn arrow after the label of a call to action, in the label's own colour. On hover or keyboard focus it hops forward in one small bounce, squashes as it lands and stays nudged. It points the way text runs, so it mirrors for right-to-left. |
 | `wiggle-link` | interaction | Wiggle link | link, nav | ::after, text-decoration | yes | A wavy accent underline under a short link. When the pointer arrives or the link takes keyboard focus the wave ripples along the link twice, like a friendly wave hello, and then rests. For links that stay on one line. |

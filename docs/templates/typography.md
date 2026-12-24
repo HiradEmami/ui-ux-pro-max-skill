@@ -68,7 +68,7 @@ stack_for_font("Playfair Display")
 # '"Playfair Display", "Bodoni 72", "Bodoni MT", "Modern No. 20", "Didot", "Sitka Display", ..., serif'
 ```
 
-A reader who has the Google font installed gets it. Everyone else gets a font of the same character. About 380 family names are classified, including all 91 in `typography.csv`; an unknown family is classified from its name (`Mono`, `Slab`, `Condensed`, `Script`...) and otherwise gets the neutral sans stack. Family names are stripped to word characters, spaces, dots, plus and hyphen, so a hostile name cannot leave the stack.
+A reader who has the Google font installed gets it. Everyone else gets a font of the same character. About 380 family names are classified, including all 91 in `typography.csv`; an unknown family is classified from its name (`Mono`, `Slab`, `Condensed`, `Script`...) and otherwise gets the neutral sans stack. Family names are stripped to word characters, spaces, dots, plus and hyphen, so a hostile name cannot leave the stack or the comment that names the preset.
 
 ```python
 from design_system import generate_design_system

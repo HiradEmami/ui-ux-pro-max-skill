@@ -145,9 +145,6 @@ _CLASSES = {
         "Mangal")),
 }
 
-CLASS_GENERIC = {name: generic for name, (generic, _) in _CLASSES.items()}
-
-
 def _class_stack(name, *first):
     generic, fonts = _CLASSES[name]
     return _stack(tuple(first) + tuple(fonts), generic)
@@ -324,7 +321,6 @@ _MONO_UI = _class_stack("mono")
 _MONO_TYPEWRITER = _font_stack(
     ("Courier New", "Courier", "Nimbus Mono PS", "Liberation Mono", "Cousine"), "monospace")
 
-_TRANSITIONAL = _class_stack("transitional")
 _PALATINO = _font_stack(
     ("Palatino Linotype", "Palatino", "Book Antiqua", "P052", "URW Palladio L", "Iowan Old Style",
      "Sitka Text", "Georgia", "Noto Serif", "DejaVu Serif"), "serif")
@@ -447,7 +443,6 @@ TYPE_PRESETS = {preset.id: preset for preset in _PRESET_LIST}
 
 _STEPS = tuple(range(-2, 7))
 _VIEWPORT_MIN, _VIEWPORT_MAX = 320, 1240
-_PROSE_CONTAINERS = ("article", ".prose", "[data-prose]")
 
 
 def _num(value):
@@ -835,10 +830,11 @@ def design_preset(design):
     else:
         eyebrow = "uppercase"
     body_weight = 400
+    # The name goes into a CSS comment, so it gets the same cleaning as the stacks.
+    names = _clean_family(heading_font), _clean_family(body_font)
     return TypePreset(
-        id="from-design", name="From design: %s / %s" % (heading_font, body_font),
-        summary="Installed-font stacks matching the design's %s heading and %s body fonts." % (
-            heading_font, body_font),
+        id="from-design", name="From design: %s / %s" % names,
+        summary="Installed-font stacks matching the design's %s heading and %s body fonts." % names,
         heading=heading_stack, body=body_stack, mono=mono, display=heading_stack,
         base=base, scale=ratio, heading_weight=weight, body_weight=body_weight,
         heading_tracking=tracking, heading_leading=leading, body_leading=body_leading,

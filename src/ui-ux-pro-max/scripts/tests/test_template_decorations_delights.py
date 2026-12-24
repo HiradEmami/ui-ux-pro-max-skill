@@ -500,7 +500,9 @@ class CelebrationTest(unittest.TestCase):
     """Celebrations may claim a little inline space on a heading, and must say so."""
 
     def test_the_target_may_reserve_inline_room_but_nothing_else_that_moves_the_layout(self):
-        allowed = lambda prop: bool(_NEUTRAL.fullmatch(prop) or _HEADROOM.fullmatch(prop) or _RESERVES_INLINE.fullmatch(prop))
+        # Clipping the inline axis hides what leaves the target. It moves nothing.
+        allowed = lambda prop: bool(_NEUTRAL.fullmatch(prop) or _HEADROOM.fullmatch(prop)
+                                    or _RESERVES_INLINE.fullmatch(prop) or prop == "overflow-x")
         for item_id in CELEBRATIONS:
             with self.subTest(item_id):
                 item = BY_ID[item_id]
@@ -513,6 +515,13 @@ class CelebrationTest(unittest.TestCase):
                         reserved = reserved or bool(_RESERVES_INLINE.fullmatch(prop))
                 if reserved:
                     self.assertRegex(item.description, r"\b(?:room|space|padding)\b")
+
+    def test_a_flight_from_outside_the_target_is_clipped_so_the_page_does_not_scroll_sideways(self):
+        item = BY_ID["shooting-star"]
+        self.assertRegex(item.css, r"@keyframes deco-star-streak \{\s*from \{ translate: calc\(var\(--dlb-flip, 1\) \* 15rem\)")
+        target = " ".join(body for selector, body in _rules(item.css) if selector == "%SEL%")
+        self.assertEqual(_declared(target, "overflow-x"), "clip")
+        self.assertIn("clips what leaves its sides", item.description)
 
     def test_celebrations_that_pop_in_on_load_play_once(self):
         for item_id in ("confetti-sprinkle", "award-rosette", "shooting-star"):
