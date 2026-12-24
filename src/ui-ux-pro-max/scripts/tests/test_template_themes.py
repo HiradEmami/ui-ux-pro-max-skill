@@ -1312,6 +1312,24 @@ class PaintedTargetTests(unittest.TestCase):
                 self.assertNotIn(":not(nav)", found[0], "a link is never a nav, so that would change nothing")
                 self.assertEqual(themes.rendered_conflicts(pairs, self.PAGE.replace("<nav><a href='/in'>Inside</a></nav>", "")), [])
 
+    def test_a_button_that_a_script_enables_can_hold_two_rings(self):
+        # The markup shows the submit button of every catalog form as disabled, and the page script enables it.
+        html = render_page.render_page("Habit Tracker", "account-recovery")
+        page = template_selectors.parse_html(html)
+        self.assertTrue(page.select(".catalog-form button[disabled]"))
+        for button in ("button", "main button:not(:disabled)", "main button:enabled"):
+            with self.subTest(button):
+                (message,) = themes.rendered_conflicts((("two-tone-focus", "section"), ("tactile-press", button)), html)
+                self.assertIn("catalog-button", message)
+
+    def test_a_long_narrowing_is_offered_only_when_it_leaves_something(self):
+        html = render_page.render_page("Habit Tracker", "account-recovery")
+        page = template_selectors.parse_html(html)
+        hero = themes.THEME_SLOTS["hero"]
+        self.assertFalse(page.select(f"main header:not({hero})"))
+        (message,) = themes.rendered_conflicts((("double-frame", "hero"), ("plate-label", "main header")), html)
+        self.assertNotIn("narrow 'plate-label'", message)
+
     def test_narrowing_spares_the_elements_the_other_decoration_paints(self):
         pairs = (self.WINK, ("hop-arrow", "a[href]"))
         message = themes.rendered_conflicts(pairs, self.PAGE + "<p><a href='/out'>Out</a></p>")[0]

@@ -385,7 +385,8 @@ class ScopeAndCssTests(unittest.TestCase):
                 with self.subTest(template=key, mode=mode):
                     self.assertGreaterEqual(themes._contrast_ratio(colors[ink], colors[block]), 3)
         self.assertEqual(atelier.CSS.count("--ui-focus:"), 3, "one per kind of solid block")
-        self.assertIn(":focus-visible { outline: 2px solid var(--ui-focus, var(--color-ring));", atelier.CSS)
+        rings = re.findall(r":focus-visible \{ outline: ([^;]*);", atelier.CSS)
+        self.assertEqual(rings, ["2px solid var(--ui-focus, var(--color-ring))"] * 2, "links and buttons, and fields")
         # A solid section that takes the focus itself has its ring on the paper around it.
         page = template_selectors.parse_html(render("dev-report-owner-weekly"))
         ring = [css for css in styles_on(page, "main .report-primary section[tabindex]").splitlines() if "outline" in css]
@@ -405,10 +406,13 @@ class ScopeAndCssTests(unittest.TestCase):
         self.assertNotRegex(css, r"\brgba?\(")
 
     def test_focus_is_a_visible_ring_of_at_least_two_pixels(self):
-        focus = [body for _, selector, body in rules(atelier.CSS) if ":focus-visible" in selector]
+        focus = [body.strip() for _, selector, body in rules(atelier.CSS) if ":focus-visible" in selector]
+        recolored = "outline-color: var(--color-ring);"    # a focused solid section keeps the width of its ring
+        self.assertEqual(focus.count(recolored), 1)
+        focus.remove(recolored)
         self.assertGreaterEqual(len(focus), 2)
         for body in focus:
-            match = re.search(r"outline:\s*(\d+)px solid var\(--color-ring\)", body)
+            match = re.search(r"outline:\s*(\d+)px solid var\((?:--ui-focus, var\()?--color-ring\)", body)
             self.assertIsNotNone(match, body)
             self.assertGreaterEqual(int(match.group(1)), 2)
 

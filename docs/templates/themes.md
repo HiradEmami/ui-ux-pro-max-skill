@@ -648,7 +648,7 @@ The preset is `editorial-serif`: a transitional serif for headings and an old-st
 
 ### Layout
 
-- **Width and gutter.** `inline-size: min(100% - 2 * gutter, 76rem)` on every `main`, gutter `clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem)`, and generous block padding. The templates ranged from 1100px to 1232px; atelier makes them one width. A page that sets `presentation.width` keeps the width it asks for, and at `reading` (736px) its `h1` takes the smaller size of the narrow pages, so a word breaks only when it is longer than about 15 letters.
+- **Width and gutter.** `inline-size: min(100% - 2 * gutter, 76rem)` on every `main`, gutter `clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem)`, and generous block padding. The templates ranged from 1100px to 1232px; atelier makes them one width. A page that sets `presentation.width` keeps the width it asks for, and at `reading` (736px) its `h1` takes the smaller size of the narrow pages, so in a heading that spans the column a word breaks only when it is longer than about 15 letters. On the few templates whose heading sits in a half-width column, a word can break from about 10 letters.
 - **Narrow pages keep their column.** Seven templates narrow their `main` on purpose (a sign-in panel, reading columns). `_NARROW_PAGES` lists them, and the theme leaves their width alone and falls back to a stacked masthead there. A test checks every name is a real template.
 - **Asymmetric masthead.** From 62rem, the three masthead blocks that share an `h1`, `p`, `a` structure (`.report-design > .report-masthead`, `.editorial-layout > .editorial-header`, `main > .commerce-heading`) become a two-column grid: the display heading on the left spanning two rows, the deck and the call to action on the right. It reaches 112 templates. The selector is the direct-child form on purpose: 150 templates have one of the three blocks, but some sit inside a half-width column. The first version matched every masthead and set the heading at 5rem in that column, which broke words mid-letter in 18 templates.
 - **Sections are ruled, not boxed.** `main > section` and `section[data-section-kind]` lose background, border and radius. The `heading-rule` decoration on their `h2` is the rule.
@@ -664,7 +664,7 @@ The preset is `editorial-serif`: a transitional serif for headings and an old-st
 | Links | Ink, with a hairline underline that thickens on hover. Colour is `inherit`, so a link inside a colour block stays readable. |
 | Navigation | Small caps in the sans. The `grow-underline` decoration draws the underline. The current page is bold, not filled. |
 | Tables | The `table-header-rule` decoration draws a 2px terracotta rule under the header and hairlines between rows. The theme clears the template zebra and header fill and sets tabular numerals. |
-| Forms | 1px ink-tinted fields on ivory, 46px high, a 2px terracotta focus ring with a 2px offset on every control (`--color-ring`). On a solid colour block the ring of a link or button takes the block's text colour (`--ui-focus`). Checkboxes and radios take `accent-color`. |
+| Forms | 1px ink-tinted fields on ivory, 46px high, a 2px terracotta focus ring with a 2px offset on every control (`--color-ring`). On a solid colour block the ring of a link, button or field takes the block's text colour (`--ui-focus`). Checkboxes and radios take `accent-color`. |
 | Stats | A strong hairline above, a large light figure, a small-caps caption. The template's grid-gap background trick is cleared. |
 | Badges | Outlined small caps. No default template renders a badge, but the book status uses the same rule. |
 
@@ -794,8 +794,8 @@ Notes:
   names the theme's character and a later change to the material or the set keeps them aligned.
 - `section-sign` was tried as the heading ornament and rejected: its number comes from a CSS counter that restarts in every
   panel, so every section read "1". `laurel-sprig` has no counter.
-- Size: material 12.0 KB, `Theme.css` 3.5 KB, whole layer 44.4 KB for one mode (palette 0.6 KB, typography 25.9 KB,
-  its own decorations), 46.6 KB for a switchable site.
+- Size: material 12.2 KB, `Theme.css` 3.5 KB, whole layer 44.7 KB for one mode (palette 0.6 KB, typography 25.9 KB,
+  its own decorations), 46.8 KB for a switchable site.
 
 ### clay: soft and pressable
 
@@ -826,7 +826,7 @@ Notes:
   fine. Blanking the box made the inset look like a misaligned heading.
 - **A decoration on a list was removed** (`bounce-bullet`): it draws on the list's `::before` and replaced the timeline's
   own markers.
-- Size: material 12.9 KB, `Theme.css` 3.2 KB, whole layer 61.8 KB (typography 26.7 KB; the joy set places `confetti-sprinkle`
+- Size: material 13.1 KB, `Theme.css` 3.0 KB, whole layer 61.8 KB (typography 26.7 KB; the joy set places `confetti-sprinkle`
   on the first hero, `star-doodles` on the first section title and `houseplant-corner` on the first card, each once per
   page), 64.0 KB for a switchable site. This is the
   tightest of the three.
@@ -860,8 +860,8 @@ Notes:
   `backdrop-filter` is put on a section, so an open section never shows a blurred patch.
 - **Opaque way out.** `@supports not (backdrop-filter: blur(1px))` and `prefers-reduced-transparency: reduce` make every
   surface the card colour.
-- Size: material 13.0 KB, `Theme.css` 3.2 KB, whole layer 44.1 KB (typography 24.1 KB, its own decorations and the quiet
-  set's `quote-mark`), 46.2 KB for a switchable site.
+- Size: material 13.3 KB, `Theme.css` 3.2 KB, whole layer 44.3 KB (typography 24.1 KB, its own decorations and the quiet
+  set's `quote-mark`), 46.5 KB for a switchable site.
 
 ### What the review found (all three)
 

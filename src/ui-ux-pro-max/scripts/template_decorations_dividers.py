@@ -199,10 +199,11 @@ HEADING_RULE = Decoration(
         "  margin-inline: clamp(0.5rem, 0.5em, 0.75rem) -100%;\n"
         "  background: " + RULE + ";\n"
         "}\n"
-        # Built-in English sample text keeps its own reading order on a right-to-left page (template_library), so
-        # the hairline would run back through the words. The tick stays, with its gap on the side of the text.
-        "%SEL%:is([dir=rtl][lang=en] *)::before { direction: ltr; }\n"
-        "%SEL%:is([dir=rtl][lang=en] *)::after { content: none; }"
+        # Built-in English sample text keeps its own reading order on a right-to-left catalog page (the plaintext
+        # rule of template_library), so the hairline would run back through the words. The tick stays, with its
+        # gap on the side of the text.
+        "%SEL%:is(.catalog-page[lang=en] :is(h1, h2, h3)):lang(en):dir(rtl)::before { direction: ltr; }\n"
+        "%SEL%:is(.catalog-page[lang=en] :is(h1, h2, h3)):lang(en):dir(rtl)::after { content: none; }"
     ),
     uses=("::before", "::after"),
     targets=("heading", "section"),

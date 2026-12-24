@@ -218,20 +218,20 @@ Layer size is the widest case (a switchable site). The budget is 64,000 bytes.
 
 | Theme | Without a set | `quiet` | `editorial` | `joy` |
 | --- | --- | --- | --- | --- |
-| none (`boring-default`) | 35 B | 6 decorations, 4.4 KB | 5 decorations, 3.7 KB | 5 delights, 24.3 KB |
+| none (`boring-default`) | 35 B | 6 decorations, 4.4 KB | 5 decorations, 4.0 KB | 5 delights, 24.3 KB |
 | `atelier` | 56.9 KB | nothing | nothing | `streamer-curls` on the first hero, 64.0 KB |
 | `clay` | 46.9 KB | `quote-mark` | `heading-rule`, `quote-mark` | `confetti-sprinkle`, `star-doodles`, `houseplant-corner`, 64.0 KB |
-| `intaglio` | 46.6 KB | nothing | nothing | `confetti-sprinkle`, `hop-arrow`, 63.5 KB |
-| `prism` | 45.8 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 57.9 KB |
+| `intaglio` | 46.8 KB | nothing | nothing | `confetti-sprinkle`, `hop-arrow`, 63.8 KB |
+| `prism` | 46.1 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 58.2 KB |
 
 - **Atelier already carries the editorial wishes by hand.** It places a heading rule, a table rule, a quote mark,
   a figure mat and a hero rule itself, so `editorial` finds those slots taken, and `quiet` finds the page, the
   sections and the links taken. That is why `editorial` is its default: it is the set that describes atelier, and
   it can never fight the theme's restraint. Its effect on atelier is nil, and the default is there so a later
   change to either one stays consistent.
-- **Joy runs out of budget on every shipped theme.** Each theme alone is 46 to 56 KB, and a delight on the first
+- **Joy runs out of budget on every shipped theme.** Each theme alone is 46 to 57 KB, and a delight on the first
   match costs 2 to 12 KB. Placement takes what fits, in wish order: on atelier the confetti (11.9 KB) no longer fits
-  the 7.6 KB left, so the streamers do (7.1 KB), and nothing else.
+  the 7.1 KB left, so the streamers do (7.1 KB), and nothing else.
 - **A site footer on atelier.** `footer-ticks` is skipped: atelier's CSS has class-only selectors that set a
   background, and a class-only selector may reach a footer. `ornament-rule` would fit, but it straddles the end
   edge of the page and is cut off there, so no set uses it on a footer.

@@ -210,7 +210,7 @@ ATL %content% {
   background: transparent;
 }
 
-/* Display type */
+/* Type */
 ATL main h1 {
   font-size: var(--atelier-display);
   font-weight: 400;
@@ -236,7 +236,7 @@ ATL main p { max-inline-size: 68ch; }
 ATL main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--ui-focus, var(--color-ring)); outline-offset: 3px; }
 ATL section[tabindex]:focus-visible { outline-color: var(--color-ring); }
 
-/* Heroes: open, with air */
+/* Heroes */
 ATL %hero% {
   background-color: transparent;
   border: 0;
@@ -273,7 +273,7 @@ ATL main :is(h1 + p, p[class$="-intro"], .workspace-intro > p) + :is(a, button) 
 ATL main details { border: 0; border-block-end: 1px solid var(--atelier-rule); border-radius: 0; padding-inline: 0; }
 ATL main summary { min-block-size: 44px; font-weight: 600; }
 
-/* Links and navigation */
+/* Links */
 ATL %link% {
   color: inherit;
   text-decoration-line: underline;
@@ -307,7 +307,7 @@ ATL %cta% {
 ATL %cta% { background-color: var(--color-primary); color: var(--color-on-primary); }
 ATL %cta%:hover { background-color: var(--color-foreground); border-color: var(--color-foreground); color: var(--color-background); transform: none; }
 
-/* Cards: ruled panels */
+/* Cards */
 ATL %card% {
   border: 1px solid var(--atelier-hair);
   border-block-start: 0;
@@ -343,7 +343,7 @@ ATL %field% {
   font-family: inherit;
   font-size: 1rem;
 }
-ATL %field%:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; border-color: var(--color-ring); }
+ATL %field%:focus-visible { outline: 2px solid var(--ui-focus, var(--color-ring)); outline-offset: 2px; border-color: var(--color-ring); }
 ATL main :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-primary); }
 ATL main ::placeholder { color: var(--color-muted-foreground); opacity: 1; }
 ATL main :is(.badge, [class$="-badge"], .book-status) { border: 1px solid currentColor; border-radius: 2px; background-color: transparent; padding: 0.1em 0.65em; font-family: __UI__; font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
@@ -357,7 +357,7 @@ ATL main :is(.catalog-grid, [class$="-grid"], [class$="-features"]) { gap: var(-
 ATL main figure { --deco-paper: var(--color-card); }
 ATL main li::marker { color: var(--color-primary); }
 
-/* Colour blocks */
+/* Blocks */
 ATL %slabP% { background-color: var(--color-primary); color: var(--color-on-primary); --ui-focus: var(--color-on-primary); }
 ATL %slabA% { background-color: var(--color-accent); color: var(--color-on-accent); --ui-focus: var(--color-on-accent); }
 ATL %slabI% { background-color: var(--color-foreground); color: var(--color-background); --ui-focus: var(--color-background); }
@@ -369,7 +369,7 @@ ATL %slabI% %button% { background-color: var(--color-background); border-color: 
 ATL %slabP% %button%:hover { background-color: var(--color-primary); border-color: var(--color-on-primary); color: var(--color-on-primary); }
 ATL %slabI% %button%:hover { background-color: color-mix(in srgb, currentColor 8%, var(--color-card)); }
 
-/* Print: ink on paper */
+/* Print */
 @media print {
   ROOT[data-design-theme] { color-scheme: light; --color-background: Canvas; --color-card: Canvas; --color-muted: Canvas; --color-foreground: CanvasText; --color-card-foreground: CanvasText; --color-muted-foreground: CanvasText; --color-border: GrayText; }
   ATL body { border-block-start: 0; }

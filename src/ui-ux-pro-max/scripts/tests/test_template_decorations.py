@@ -148,6 +148,16 @@ class DecorationRulesTest(unittest.TestCase):
             (nested % (still.replace("animation: none", "opacity: 1"), moving),
              ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
             (f"@media (prefers-reduced-motion: no-preference) {{ {moving} }}", []),
+            (f"@media (prefers-reduced-motion: no-preference) and (min-width: 40rem) {{ {moving} }}", []),
+            (f"{still} @media (prefers-reduced-motion: no-preference) {{ {moving} }}", []),
+            (f"{still} @media not (prefers-reduced-motion: reduce) {{ {moving} }}", []),
+            (still.replace("none", "none !important") + moving, []),
+            (f"@media (prefers-reduced-motion: no-preference), print {{ {moving} }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
+            (f"@media not (prefers-reduced-motion: no-preference) {{ {moving} }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
+            (f"@media not (prefers-reduced-motion: reduce) {{ {moving} }} %SEL% {{ transition: opacity .2s; }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs transition: none"]),
         ):
             with self.subTest(css):
                 self.assertEqual(check([_item(css=css, motion=True)]), problems)

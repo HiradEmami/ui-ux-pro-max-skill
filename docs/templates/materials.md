@@ -113,7 +113,7 @@ A decoration reads `--deco-ink`, `--deco-accent`, `--deco-soft` and `--deco-pape
 - On a block the template fills with one solid colour, `--deco-paper` becomes that fill, `--deco-accent` becomes
   `currentColor`, and `--ui-focus` becomes the block's text colour. A decoration then fades into the block instead of
   painting a paper-coloured haze over white text, an ornament takes the text colour instead of vanishing, and the keyboard ring
-  stays visible on the block.
+  stays visible on the block. A card, figure or table in the block is light again, so it sets `--ui-focus` back to `--color-ring`.
 
 Decorations and the material share channels. A decoration that draws `box-shadow` on a card replaces the card's raised look;
 one that draws `background` on a hero replaces the panel fill. Compare the table above with the **Channels** column in

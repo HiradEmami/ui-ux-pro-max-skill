@@ -48,10 +48,19 @@ VOID_ELEMENTS = frozenset(
 # The pseudo-classes ``_match_pseudo`` decides from the markup. Any other one is a state the element may be in.
 _DECIDED_PSEUDOS = frozenset(
     "root first-child last-child only-child first-of-type last-of-type only-of-type empty link any-link "
-    "checked disabled enabled required optional read-only read-write".split()
+    "required optional".split()
 )
+# States of a form control, with the tags that can be in them. The markup shows only the first moment: the
+# templates render a submit button as disabled and their script enables it, and a visitor ticks a checkbox.
+_CONTROLS = frozenset({"button", "input", "select", "textarea", "option", "optgroup", "fieldset"})
+_CONTROL_STATES = {
+    "checked": frozenset({"input", "option"}), "disabled": _CONTROLS, "enabled": _CONTROLS,
+    "read-only": frozenset({"input", "textarea"}), "read-write": frozenset({"input", "textarea"}),
+}
 # Of the states, these need an element that can take the focus, which the markup does show.
 _FOCUS_STATES = frozenset({"focus", "focus-visible", "focus-within"})
+# Elements without a tabindex in the markup that a template script gives one (template_preset_tabs).
+_FOCUSED_BY_SCRIPT = frozenset({"preset-tabs-panel"})
 _LEGACY_PSEUDO_ELEMENTS = frozenset({"before", "after", "first-line", "first-letter"})
 _SELECTOR_LIST_PSEUDOS = frozenset({"is", "where", "matches", "any", "-webkit-any", "-moz-any"})
 _NTH_CHILD = frozenset({"nth-child", "nth-last-child"})
@@ -263,11 +272,15 @@ class _Parser:
         start, open_brackets, quote = self.pos, [")"], ""
         while self.pos < len(self.text):
             char = self.text[self.pos]
-            if quote:
-                if char == "\\":
-                    self.pos += 1
-                elif char == quote:
+            if char == "\\":
+                self.pos += 1
+            elif quote:
+                if char in "\n\r\f":
+                    self.error("Unclosed string")
+                if char == quote:
                     quote = ""
+            elif self.text.startswith("/*", self.pos):
+                self.error("A comment is not allowed here")
             elif char in "\"'":
                 quote = char
             elif char in _CLOSING:
@@ -632,8 +645,9 @@ def _match_simple(node, simple, sure):
     if kind == "has":
         return any(_match_relative(node, item, sure) for item in simple[1])
     if kind == "nth":
-        if sure and simple[4] is not None and any(_depends_on_state(item) for item in simple[4]):
-            return False
+        if simple[4] is not None and any(_depends_on_state(item) for item in simple[4]):
+            # Which siblings count changes with their states, so any place is possible and none is sure.
+            return not sure and matches(node, simple[4])
         return _match_nth(node, simple)
     if kind == "dir":
         return node.direction == simple[1]
@@ -641,6 +655,11 @@ def _match_simple(node, simple, sure):
         return _match_lang(node, simple[1])
     if simple[1] in _DECIDED_PSEUDOS:
         return _match_pseudo(node, simple[1])
+    if simple[1] in _CONTROL_STATES:
+        if node.tag in _CONTROL_STATES[simple[1]]:
+            return not sure
+        editable = node.attrs.get("contenteditable", "false").lower() != "false"
+        return simple[1] == ("read-write" if editable else "read-only")
     # A state, or a pseudo-class this module does not know: never sure, and possible unless the markup rules it out.
     return not sure and (simple[1] not in _FOCUS_STATES or _can_take(node, simple[1]))
 
@@ -652,13 +671,17 @@ def _can_take(node, state):
 
 def _focusable(node):
     attrs = node.attrs
-    if "tabindex" in attrs or attrs.get("contenteditable", "false").lower() != "false":
+    if "tabindex" in attrs or not _FOCUSED_BY_SCRIPT.isdisjoint(node.classes):
+        return True
+    if attrs.get("contenteditable", "false").lower() != "false":
         return True
     if node.tag in ("a", "area"):
         return "href" in attrs
-    if node.tag in ("button", "input", "select", "textarea"):
-        return "disabled" not in attrs and not (node.tag == "input" and attrs.get("type", "").lower() == "hidden")
-    return node.tag in ("summary", "iframe") or node.tag in ("audio", "video") and "controls" in attrs
+    if node.tag == "input":
+        return attrs.get("type", "").lower() != "hidden"    # a disabled control counts: a script may enable it
+    if node.tag in ("audio", "video"):
+        return "controls" in attrs
+    return node.tag in ("button", "select", "textarea", "summary", "iframe", "dialog")
 
 
 def _depends_on_state(item):
@@ -797,18 +820,9 @@ def _match_pseudo(node, name):
         return not node.children and not node.has_text
     if name in ("link", "any-link"):
         return node.tag in ("a", "area") and "href" in node.attrs
-    if name == "checked":
-        return ("checked" in node.attrs and node.tag == "input") or ("selected" in node.attrs and node.tag == "option")
-    if name == "disabled":
-        return "disabled" in node.attrs
-    if name == "enabled":
-        return node.tag in ("input", "button", "select", "textarea", "option") and "disabled" not in node.attrs
     if name == "required":
         return "required" in node.attrs
-    if name == "optional":
-        return node.tag in ("input", "select", "textarea") and "required" not in node.attrs
-    editable = node.tag in ("input", "textarea") and "readonly" not in node.attrs and "disabled" not in node.attrs
-    return editable if name == "read-write" else not editable
+    return node.tag in ("input", "select", "textarea") and "required" not in node.attrs    # optional
 
 
 # ---------------------------------------------------------------------------

@@ -139,10 +139,15 @@ def _spoken_content(value):
 _MOTION = re.compile(r"\banimation\b|@keyframes|\btransition\b", re.I)
 _ANIMATION = re.compile(r"animation(-duration|-iteration-count)?\s*:\s*([^;}]*)", re.I)
 _REDUCED = re.compile(r"@media(?![^{]*\bnot\s*\()[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{", re.I)
+# A block that holds only while motion is welcome, so what moves in it needs no reset. A comma would add another way in.
+_WELCOME = re.compile(
+    r"@media(?![^{]*\bnot\b)[^{,]*prefers-reduced-motion\s*:\s*no-preference[^{,]*\{|"
+    r"@media\s+not\s+(?:all\s+and\s+)?\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{", re.I
+)
 # How each kind of motion starts, and how the reduced-motion rule stops it.
 _MOVES = {
     name: (re.compile(rf"\b{name}(?:-{part})?\s*:(?!\s*none\b)", re.I),
-           re.compile(rf"\b{name}(?:-{part})?\s*:\s*none\b", re.I))
+           re.compile(rf"\b{name}(?:-{part})?\s*:\s*none\b(\s*!\s*important)?", re.I))
     for name, part in (("animation", "name"), ("transition", "property"))
 }
 _TIME = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b", re.I)
@@ -237,10 +242,10 @@ def expand(template, selector):
     return css
 
 
-def _reduced_blocks(css):
-    """The (start, end) of every ``prefers-reduced-motion: reduce`` block of a stylesheet."""
+def _media_blocks(query, css):
+    """The (start, end) of every block of a stylesheet that opens with the pattern ``query``."""
     blocks = []
-    for match in _REDUCED.finditer(css):
+    for match in query.finditer(css):
         depth, end = 1, len(css)
         for token in _NESTING.finditer(css, match.end()):
             depth += {"{": 1, "}": -1}.get(token.group(), 0)
@@ -252,17 +257,20 @@ def _reduced_blocks(css):
 
 
 def _motion_left_on(css):
-    """Say which motion the reduced-motion rule does not stop. The rule must also come last to win."""
-    blocks = _reduced_blocks(css)
+    """Say which motion the reduced-motion rule does not stop. To win, the rule comes last or is ``!important``."""
+    if "prefers-reduced-motion" not in css:
+        return    # reported as a missing rule
+    blocks = _media_blocks(_REDUCED, css)
+    exempt = blocks + _media_blocks(_WELCOME, css)
     for name, (starts, stops) in _MOVES.items():
         moving = [match.start() for match in starts.finditer(css)
-                  if not any(start <= match.start() < end for start, end in blocks)]
-        if not blocks or not moving:
+                  if not any(start <= match.start() < end for start, end in exempt)]
+        if not moving:
             continue
-        stopping = [start for start, end in blocks if stops.search(css, start, end)]
+        stopping = [match for start, end in blocks for match in stops.finditer(css, start, end)]
         if not stopping:
             yield f"the prefers-reduced-motion: reduce rule needs {name}: none"
-        elif stopping[-1] < moving[-1]:
+        elif stopping[-1].start() < moving[-1] and not any(match.group(1) for match in stopping):
             yield f"the prefers-reduced-motion: reduce rule must come after the last rule that sets {name}"
 
 

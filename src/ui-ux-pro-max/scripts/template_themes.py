@@ -1221,12 +1221,10 @@ def _never_together(first, second):
 
 
 def _narrowed(target, other):
-    """The target written so that it stops matching what ``other`` matches, or None when that is too long to show."""
+    """The target written so that it stops matching what ``other`` matches, and whether that is short enough to show."""
     selector = THEME_SLOTS.get(target, target).strip()
     other = THEME_SLOTS.get(other, other).strip()
-    if len(selector) + len(other) > 120:
-        return None
-    return f"{_as_one(selector)}:not({other})"
+    return f"{_as_one(selector)}:not({other})", len(selector) + len(other) <= 120
 
 
 def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document, meeting):
@@ -1245,24 +1243,16 @@ def _rendered_message(decorations, earlier, later, shared, count, node, label, k
         {painted for channel in shared for painted in painted_targets(item_id, channel, target)}
         for item_id, target in (decorations[earlier], decorations[later])
     )
-    narrowed = _narrowed(second_target, ", ".join(sorted(THEME_SLOTS.get(item, item) for item in first_paints)))
-    if second_paints != {second_target}:
-        pass    # it paints below its target: a :not() on the target cannot spare one of those elements
-    elif narrowed is None:
-        spared = "the first target" if first_paints == {first_target} else f"what {first_id!r} paints"
-        options.append(
-            f"narrow {second_id!r} to the elements {first_id!r} does not decorate: add :not(<{spared}>) "
-            f"to its target"
-        )
-    else:
+    narrowed, showable = _narrowed(second_target, ", ".join(sorted(THEME_SLOTS.get(item, item) for item in first_paints)))
+    if second_paints == {second_target}:    # else it paints below its target, where a :not() on it spares nothing
         # Offer the narrowing only if it keeps something to decorate on this page, and really ends the clash.
         parsed = template_selectors.split_list(narrowed)
         if parsed is not None and document.select(parsed) and not any(
             meeting(decorations[earlier], (second_id, narrowed), channel) for channel in shared
         ):
-            options.append(
-                f"narrow {second_id!r} to the elements {first_id!r} does not decorate: write {narrowed!r} for it"
-            )
+            spared = "the first target" if first_paints == {first_target} else f"what {first_id!r} paints"
+            how = f"write {narrowed!r} for it" if showable else f"add :not(<{spared}>) to its target"
+            options.append(f"narrow {second_id!r} to the elements {first_id!r} does not decorate: {how}")
     alternatives = _alternative_decorations(valid, skip, taken, known)
     if alternatives:
         options.append(

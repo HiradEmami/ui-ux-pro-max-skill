@@ -84,7 +84,7 @@ ROOT {
 }
 ATL ::selection { background: color-mix(in srgb, var(--color-accent) 55%, transparent); }
 
-/* Type: round and large, with room to breathe */
+/* Type */
 ATL main h1 {
   font-weight: 800;
   line-height: 1.1;
@@ -99,7 +99,7 @@ ATL main h3 { font-weight: 700; line-height: 1.25; }
 ATL main :is(h1 + p, p[class$="-intro"], .workspace-intro > p, .report-masthead > p) { max-inline-size: 48ch; line-height: 1.55; text-wrap: pretty; }
 ATL main p { max-inline-size: 66ch; }
 
-/* Links: a soft violet underline that firms up on hover */
+/* Links */
 ATL %link% {
   color: inherit;
   font-weight: 650;
@@ -111,7 +111,7 @@ ATL %link% {
 ATL %link%:hover { text-decoration-color: currentColor; }
 ATL nav a { font-weight: 650; text-decoration: none; padding-inline: 0.9rem; }
 
-/* Controls: pills you can press */
+/* Controls */
 ATL %cta% {
   border-radius: 999px;
   font-size: 1rem;
@@ -125,7 +125,7 @@ ATL %field% { min-block-size: 48px; font-size: 1rem; padding-inline: 1.1rem; }
 ATL main :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-primary); }
 ATL main li::marker { color: var(--color-primary); }
 
-/* Cards and tiles: roomy, because soft shadows need space around them */
+/* Cards and tiles */
 ATL %card% { padding: clamp(1.1rem, 0.8rem + 1vw, 1.6rem); }
 ATL %stat% { padding: clamp(0.9rem, 0.7rem + 0.8vw, 1.3rem); }
 ATL %stat% dd { font-weight: 800; }
