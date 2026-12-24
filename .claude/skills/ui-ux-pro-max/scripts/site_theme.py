@@ -5,7 +5,7 @@ from pathlib import Path
 
 from design_system import _write_persisted_file
 from palette import parse_seeds
-from preview import _preview_rule_colors, specimen_color_css
+from preview import THEME_BASE_LAYER, _preview_rule_colors, layer_css, layer_order_css, specimen_color_css
 from render_page import _page_design
 
 
@@ -67,6 +67,12 @@ def _settings_header(settings):
 
 def _theme_css(design, settings):
     return _settings_header(settings) + specimen_color_css(design).rstrip() + "\n"
+
+
+def layer_managed_theme(css):
+    """Put a managed theme.css in the uipro-base layer, keeping the marker line first."""
+    header, _, rest = css.partition("\n")
+    return f"{header}\n{layer_order_css()}{layer_css(THEME_BASE_LAYER, rest)}"
 
 
 def make_site_theme(design, *, brand_colors=None, palette_mode=None, palette_id=None):
@@ -288,6 +294,11 @@ def apply_site_theme(output_dir, *, brand_colors=None, palette_mode=None, palett
     theme = _managed_theme_path(output_dir)
     previous_css = _read_theme_text(theme)
     previous = _read_theme_settings(previous_css)
+    if previous_css.partition("\n")[2].startswith("@layer "):
+        raise ValueError(
+            "This site was exported with a design theme. Its colors come from the theme layer, so "
+            "--apply-theme cannot recolor it. Export the site again with the brand colors you want."
+        )
     options = {"seeds": seeds, "palette_mode": palette_mode, "palette_id": palette_id}
     if previous["version"] == _DUAL_THEME_VERSION:
         css = _update_dual_theme(previous_css, previous, **options)

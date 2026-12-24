@@ -24,6 +24,16 @@ from design_system import (
 )
 
 _SAFE_HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+_THEME_ID = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+
+# Cascade layers of a page or site that uses a design theme. The base layer
+# holds every stylesheet the templates generate. The theme layer is declared
+# after it, so theme rules win regardless of specificity. Author CSS stays
+# unlayered and wins over both. See docs/templates/themes.md.
+THEME_BASE_LAYER = "uipro-base"
+THEME_LAYER = "uipro-theme"
+# A motion profile adds a third layer after the theme (see docs/templates/motion-profiles.md).
+MOTION_LAYER = "uipro-motion"
 _GOOGLE_FONTS_PREFIXES = (
     "https://fonts.googleapis.com/",
     "https://fonts.gstatic.com/",
@@ -400,16 +410,61 @@ def specimen_base_css(design_system: dict, *, include_colors: bool = True) -> st
 """
 
 
+def layer_order_css(motion: bool = False) -> str:
+    """Declare the theme cascade layers in order: base first, theme after it.
+
+    With ``motion`` the motion layer is declared last, after the theme.
+    """
+    if motion:
+        return f"@layer {THEME_BASE_LAYER}, {THEME_LAYER}, {MOTION_LAYER};\n"
+    return f"@layer {THEME_BASE_LAYER}, {THEME_LAYER};\n"
+
+
+def layer_css(layer: str, css: str) -> str:
+    """Wrap a stylesheet in a named cascade layer. The CSS inside is not changed."""
+    return f"@layer {layer} {{\n{css.rstrip()}\n}}\n"
+
+
 def format_preview_html(design_system: dict, *, specimen_html: str = None,
                         specimen_css: str = "", specimen_language: str = None,
                         specimen_in_frame: bool = True,
                         specimen_stylesheets=None, specimen_scripts=(),
                         specimen_dynamic_colors: bool = False, specimen_head_scripts=(),
                         specimen_direction=None, specimen_title_only: bool = False,
-                        specimen_brand=None, specimen_brand_src=None, specimen_brand_dynamic=False) -> str:
-    """Render a dependency-free preview, optionally linking a specimen's assets."""
+                        specimen_brand=None, specimen_brand_src=None, specimen_brand_dynamic=False,
+                        specimen_design_theme=None, specimen_theme_css: str = "",
+                        specimen_author_css: str = "", specimen_motion_profile=None,
+                        specimen_motion_css: str = "") -> str:
+    """Render a dependency-free preview, optionally linking a specimen's assets.
+
+    ``specimen_design_theme`` marks the page as themed. It sets
+    ``data-design-theme`` on ``<html>``. An inline page then puts the base CSS
+    (``specimen_css`` and the preview defaults) in the ``uipro-base`` layer,
+    ``specimen_theme_css`` in the later ``uipro-theme`` layer, and
+    ``specimen_author_css`` outside any layer. With linked stylesheets the
+    caller layers the files itself. Without a theme the output is unchanged.
+
+    ``specimen_motion_profile`` sets ``data-motion-profile`` on ``<html>``. On an inline themed page,
+    ``specimen_motion_css`` goes in the ``uipro-motion`` layer, declared after ``uipro-theme`` and before the
+    unlayered author CSS. On an inline page without a theme the caller appends the profile CSS to
+    ``specimen_css`` itself, before any author CSS. Without a profile the output is unchanged.
+    """
+    if specimen_motion_profile is None:
+        if specimen_motion_css:
+            raise ValueError("Motion CSS requires specimen_motion_profile.")
+    elif not isinstance(specimen_motion_profile, str) or not _THEME_ID.match(specimen_motion_profile):
+        raise ValueError("specimen_motion_profile must be a kebab-case motion profile id.")
+    elif specimen_motion_css and (specimen_design_theme is None or specimen_stylesheets is not None):
+        raise ValueError("Motion layer CSS requires an inline themed page.")
     if specimen_html is None and (specimen_stylesheets is not None or specimen_scripts or specimen_head_scripts):
         raise ValueError("External assets require specimen HTML.")
+    if specimen_design_theme is None:
+        if specimen_theme_css or specimen_author_css:
+            raise ValueError("Theme and author layers require specimen_design_theme.")
+    elif not isinstance(specimen_design_theme, str) or not _THEME_ID.match(specimen_design_theme):
+        raise ValueError("specimen_design_theme must be a kebab-case theme id.")
+    elif specimen_stylesheets is not None and (specimen_theme_css or specimen_author_css):
+        raise ValueError("Linked stylesheets carry their own theme and author layers.")
 
     project = design_system.get("project_name") or "Design system"
     document_title = project if specimen_title_only else f"{project} design system preview"
@@ -497,7 +552,18 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
     swatches_html = "".join(swatches)
     anti_html = "".join(anti_items)
 
-    if specimen_stylesheets is None:
+    if specimen_stylesheets is None and specimen_design_theme is not None:
+        author = specimen_author_css if not specimen_author_css or specimen_author_css.endswith("\n") \
+            else specimen_author_css + "\n"
+        motion = specimen_motion_profile is not None
+        styles = (
+            "  <style>\n" + layer_order_css(motion)
+            + layer_css(THEME_BASE_LAYER, specimen_base_css(design_system) + specimen_css)
+            + layer_css(THEME_LAYER, specimen_theme_css)
+            + (layer_css(MOTION_LAYER, specimen_motion_css) if specimen_motion_css else "")
+            + author + "  </style>\n"
+        )
+    elif specimen_stylesheets is None:
         styles = f"  <style>\n{specimen_base_css(design_system)}{specimen_css}  </style>\n"
     else:
         styles = "".join(
@@ -523,8 +589,11 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
             dynamic=specimen_brand_dynamic,
         )
 
+    html_theme = "" if specimen_design_theme is None else f' data-design-theme="{specimen_design_theme}"'
+    if specimen_motion_profile is not None:
+        html_theme += f' data-motion-profile="{specimen_motion_profile}"'
     document_head = f"""<!DOCTYPE html>
-<html lang="{html_lang}"{html_dir}>
+<html lang="{html_lang}"{html_dir}{html_theme}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
