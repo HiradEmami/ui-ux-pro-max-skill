@@ -17,7 +17,8 @@ What it understands:
   form-state ones (``:checked``, ``:disabled``, ``:required``, ``:link``);
 - state pseudo-classes such as ``:hover`` and ``:focus-visible`` match every
   element, because a theme asks "can this element be hovered", not "is it
-  hovered now". An unknown pseudo-class matches too;
+  hovered now". An unknown pseudo-class matches too. For the same reason
+  ``:not(:hover)`` matches every element: it can also be out of that state;
 - pseudo-elements (``::before``, ``::marker``, ``:before``) are parsed and
   recorded on the compound, but the subject of a selector is the element they
   hang on, so they never change what matches.
@@ -44,11 +45,10 @@ from functools import lru_cache
 VOID_ELEMENTS = frozenset(
     "area base br col embed hr img input link meta param source track wbr".split()
 )
-_STATE_PSEUDOS = frozenset(
-    "hover focus focus-visible focus-within active visited target target-within current past future "
-    "playing paused seeking buffering stalled muted autofill user-valid user-invalid valid invalid "
-    "in-range out-of-range placeholder-shown default indeterminate fullscreen modal open popover-open "
-    "defined local-link scope host".split()
+# The pseudo-classes ``_match_pseudo`` decides from the markup. Any other one is a state the element may be in.
+_DECIDED_PSEUDOS = frozenset(
+    "root first-child last-child only-child first-of-type last-of-type only-of-type empty link any-link "
+    "checked disabled enabled required optional read-only read-write".split()
 )
 _LEGACY_PSEUDO_ELEMENTS = frozenset({"before", "after", "first-line", "first-letter"})
 _SELECTOR_LIST_PSEUDOS = frozenset({"is", "where", "matches", "any", "-webkit-any", "-moz-any"})
@@ -621,7 +621,7 @@ def _match_simple(node, simple):
     if kind == "is":
         return any(_match_complex(node, item) for item in simple[1])
     if kind == "not":
-        return not any(_match_complex(node, item) for item in simple[1])
+        return not any(_match_complex(node, item) and not _depends_on_state(item) for item in simple[1])
     if kind == "has":
         return any(_match_relative(node, item) for item in simple[1])
     if kind == "nth":
@@ -631,6 +631,18 @@ def _match_simple(node, simple):
     if kind == "lang":
         return _match_lang(node, simple[1])
     return _match_pseudo(node, simple[1])
+
+
+def _depends_on_state(item):
+    """True when a complex selector holds a pseudo-class that the markup does not decide, at any depth."""
+    for _, compound in item.parts:
+        for simple in compound.simples:
+            if simple[0] == "pseudo" and simple[1] not in _DECIDED_PSEUDOS:
+                return True
+            nested = simple[1] if simple[0] in ("is", "not", "has") else simple[4] if simple[0] == "nth" else None
+            if nested and any(_depends_on_state(inner) for inner in nested):
+                return True
+    return False
 
 
 def _match_attribute(node, simple):
@@ -668,18 +680,38 @@ def _match_lang(node, wanted):
     return False
 
 
+def _place_among(node, key, keep):
+    """The 1-based place of an element among the siblings ``keep`` accepts, and how many there are.
+
+    The place is None when the element is not one of them. The parent's memo holds the places under ``key``,
+    so a long list of siblings is filtered once and not once per element.
+    """
+    parent = node.parent
+    if parent.memo is None:
+        parent.memo = {}
+    places = parent.memo.get(key)
+    if places is None:
+        kept = [sibling.position for sibling in parent.children if keep(sibling)]
+        places = parent.memo[key] = {position: index for index, position in enumerate(kept, start=1)}
+    return places.get(node.position), len(places)
+
+
+def _place_of_type(node):
+    return _place_among(node, ("type", node.tag), lambda sibling: sibling.tag == node.tag)
+
+
 def _match_nth(node, simple):
     _, kind, a, b, of_list = simple
-    siblings = node.parent.children
     if kind in _NTH_TYPE:
-        siblings = [sibling for sibling in siblings if sibling.tag == node.tag]
+        index, count = _place_of_type(node)
     elif of_list is not None:
-        if not matches(node, of_list):
+        index, count = _place_among(node, ("of", id(of_list)), lambda sibling: matches(sibling, of_list))
+        if index is None:
             return False
-        siblings = [sibling for sibling in siblings if matches(sibling, of_list)]
-    index = siblings.index(node) + 1
+    else:
+        index, count = node.position + 1, len(node.parent.children)
     if kind.startswith("nth-last"):
-        index = len(siblings) - index + 1
+        index = count - index + 1
     if a == 0:
         return index == b
     steps, remainder = divmod(index - b, a)
@@ -726,12 +758,12 @@ def _match_pseudo(node, name):
     if name == "only-child":
         return len(siblings) == 1
     if name in ("first-of-type", "last-of-type", "only-of-type"):
-        same = [sibling for sibling in siblings if sibling.tag == node.tag]
+        index, count = _place_of_type(node)
         if name == "first-of-type":
-            return same[0] is node
+            return index == 1
         if name == "last-of-type":
-            return same[-1] is node
-        return len(same) == 1
+            return index == count
+        return count == 1
     if name == "empty":
         return not node.children and not node.has_text
     if name in ("link", "any-link"):
@@ -797,12 +829,6 @@ def subject_tags(selector):
     """The tag names the subject of a selector (text or parsed) can have; ``None`` means any tag or unparsed."""
     parsed = parse(selector) if isinstance(selector, str) else selector
     return list_tags(parsed)
-
-
-def subject_compounds(selector):
-    """The subject compound of each complex selector of a list."""
-    parsed = parse(selector) if isinstance(selector, str) else selector
-    return tuple(item.subject for item in parsed)
 
 
 def _positive(compound):
@@ -878,9 +904,11 @@ def _attribute_implied(wanted, simples):
         _, _, have_operator, have_value, have_insensitive = simple
         if not operator:
             return True
+        if have_insensitive and not insensitive:
+            continue    # [x="CARD"] matches [x="card" i] and not [x="card"]
         if (have_operator, have_value) == (operator, value) and have_insensitive == insensitive:
             return True
-        if insensitive or have_insensitive:
+        if insensitive:
             value_here, value_there = value.lower(), have_value.lower()
         else:
             value_here, value_there = value, have_value
