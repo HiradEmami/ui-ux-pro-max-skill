@@ -190,6 +190,20 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(themes.get_theme("trial").name, "Trial")
         self.assertNotIn("trial", themes.THEMES)
 
+    def test_only_the_shipped_themes_skip_the_check(self):
+        # test_every_registered_theme_passes_the_checks_and_the_budget checks the shipped themes instead.
+        with mock.patch.dict(themes.THEMES):
+            themes.register_theme(trial_theme(name=" "), check=False)
+            with self.assertRaisesRegex(ValueError, "Duplicate design theme 'trial'"):
+                themes.register_theme(trial_theme(), check=False)
+        skipping = {path.stem for path in SCRIPTS.glob("*.py")
+                    if re.search(r"^register_theme\(.*check=False", path.read_text(encoding="utf-8"), re.M)}
+        self.assertEqual(
+            skipping, {f"template_theme_{name}" for name in ("atelier", "clay", "intaglio", "prism")},
+        )
+        for module in skipping:
+            self.assertIn(module.removeprefix("template_theme_"), themes.THEMES)
+
     def test_theme_summary_lists_what_a_theme_changes(self):
         summary = themes.theme_summary(trial_theme(decorations=(("a-deco", "hero"),), typography="from-design"))
         self.assertEqual(summary["id"], "trial")
@@ -755,6 +769,44 @@ class ThemedSiteTests(unittest.TestCase):
         self.assertEqual(brace_depth_at(css, ':root[data-uipro-theme="dark"]'), 0)
         self.assertGreater(css.index(':root[data-uipro-theme="dark"]'), css.index("Generated page styles"))
 
+    def page_colors(self, name, page_themes, *, mode="dark", site_themes=None):
+        """The color tokens a page's own ``themes`` option sets for a mode; None when it adds no rule."""
+        site = self.export(
+            name, themes=site_themes or {}, pages=[{"template": "landing", "slug": "page", "themes": page_themes}],
+        )
+        rule = re.search(rf':root\[data-uipro-theme="{mode}"\][^{{]*\{{([^}}]*)\}}', self.text(site, "pages/page/page.css"))
+        return None if rule is None else dict(re.findall(r"(--color-[\w-]+): ([^;]+);", rule.group(1)))
+
+    def test_a_pages_brand_seed_replaces_only_the_roles_it_sets(self):
+        colors = self.page_colors("accent", {"dark": {"brand_colors": ["accent=#FF8800"]}})
+        self.assertEqual(colors["--color-accent"], "#FF8800")
+        self.assertEqual(set(colors), {"--color-accent", "--color-on-accent"})
+        colors = self.page_colors("primary", {"dark": {"brand_colors": ["#38BDF8"]}})
+        self.assertEqual(colors["--color-primary"], "#38BDF8")
+        self.assertEqual(colors["--color-outline-text"], "var(--color-primary)")
+        self.assertLessEqual(
+            set(colors), {"--color-primary", "--color-on-primary", "--color-ring", "--color-outline-text"},
+        )
+
+    def test_a_pages_brand_seed_that_does_not_read_on_the_theme_changes_nothing(self):
+        self.assertIsNone(self.page_colors("unreadable", {"dark": {"brand_colors": ["accent=#1F1A14"]}}))
+
+    def test_a_pages_brand_seeds_replace_the_sites_seeds_for_their_roles(self):
+        site_themes = {"dark": {"brand_colors": ["accent=#FF8800"]}}
+        for name, seeds in (("dropped", []), ("unreadable", ["accent=#1F1A14"])):
+            with self.subTest(seeds=seeds):
+                colors = self.page_colors(name, {"dark": {"brand_colors": seeds}}, site_themes=site_themes)
+                self.assertEqual(
+                    colors, {"--color-accent": DARK["accent"], "--color-on-accent": DARK["on_accent"]},
+                )
+
+    def test_a_pages_palette_id_replaces_the_whole_theme_palette(self):
+        colors = self.page_colors(
+            "palette", {"light": {"brand_colors": ["#2563EB"], "palette_id": "generated-deeper"}}, mode="light",
+        )
+        self.assertEqual(set(colors), {*themes.PALETTE_VARS, "--color-outline-text"})
+        self.assertNotEqual(colors["--color-background"], LIGHT["background"])
+
     def test_brand_icon_takes_its_colors_from_the_theme(self):
         site = self.export(brand={"name": "Acme"})
         self.assertIn("#7A2E1D", self.text(site, "assets/brand.svg").upper())
@@ -771,6 +823,18 @@ class ThemedSiteTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "exported with a design theme"):
                     apply_site_theme(site, brand_colors=["#0F5B8C"])
                 self.assertEqual((site / "assets" / "theme.css").read_bytes(), before)
+
+    def test_apply_theme_recolors_a_site_with_only_a_decoration_set(self):
+        for name, extra in (("single", {}), ("dual", {"themes": {}})):
+            with self.subTest(site=name):
+                site, plain = self.root / name, self.root / f"plain-{name}"
+                for path, options in ((site, {"decoration_set": "quiet"}), (plain, {})):
+                    render_site.export_site(SITE_BRIEF, path, pages=[{"template": "landing"}], **options, **extra)
+                    apply_site_theme(path, brand_colors=["#0F5B8C"])
+                css = self.text(site, "assets/theme.css")
+                self.assertIn("--color-primary: #0F5B8C;", css)
+                self.assertEqual(css, self.text(plain, "assets/theme.css"))
+                self.assertIn(f"@layer {THEME_LAYER} {{", self.text(site, "assets/design-theme.css"))
 
     def test_apply_theme_still_works_on_a_plain_site(self):
         site = self.root / "plain"
@@ -1736,6 +1800,13 @@ class ThemeModuleImportTests(unittest.TestCase):
                         f"assert list(t.THEMES).count({theme.id!r}) == 1, list(t.THEMES)\n"
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_importing_the_renderers_does_not_load_the_decoration_families(self):
+        result = self.run_python(
+            "import sys, render_page, render_site\n"
+            "print([name for name in sys.modules if name.startswith('template_decorations_')])\n"
+        )
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "[]"), result.stderr)
 
     def test_the_self_registering_pattern_works_in_either_import_order(self):
         # Same shape as template_themes and a theme module: the registry imports the theme at the

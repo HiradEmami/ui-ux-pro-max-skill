@@ -146,4 +146,4 @@ THEME = Theme(
     motion_profile="still",
 )
 
-register_theme(THEME)
+register_theme(THEME, check=False)

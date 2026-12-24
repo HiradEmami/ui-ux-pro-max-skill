@@ -106,15 +106,15 @@ decoration pairs); the renderers call it.
 | File | Layer | Notes |
 | --- | --- | --- |
 | `assets/base.css`, `assets/interaction.css`, `index.css`, `pages/<slug>/page.css` | `uipro-base` | The generated CSS, wrapped. |
-| `assets/theme.css` | `uipro-base` | The managed light and dark palette. Its marker line stays first. |
+| `assets/theme.css` | `uipro-base`, or none | The managed light and dark palette. Its marker line stays first. When the theme layer sets no colors (a decoration set without a theme), the file is the same as on a plain site and stays outside the layers. |
 | `assets/design-theme.css` | `uipro-theme` | New. The theme layer. Pages link it after `interaction.css`. |
 | `assets/<name>.css` and page style files from the data folder | none | Author CSS. It wins over both layers. |
-| a page's own `themes` colors | none | Appended to `page.css` outside the layers. A page that sets its own colors opts out of the theme palette for those roles. |
+| a page's own `themes` colors | none | Appended to `page.css` outside the layers. The page's `brand_colors` change only the roles they set, with the same contrast checks as a site seed. For those roles they replace the site's seeds; an empty list removes all of the site's seeds from the page. A page with a `palette_id` leaves the theme palette for that mode and gets the whole palette it names. |
 
 Limits of this round:
 
 - The 404 and maintenance pages keep the default look. They carry no theme attribute.
-- `render_site.py --apply-theme` refuses a themed site, with a message that says to export again. The theme palette sits above the managed `theme.css`, so a recolor would have no effect.
+- `render_site.py --apply-theme` refuses a site whose design theme sets colors, with a message that says to export again. The theme palette sits above the managed `theme.css`, so a recolor would have no effect. A site exported with only a decoration set can be recolored.
 - No dashboard or MCP theme picker yet.
 
 ## How the layers work
@@ -172,7 +172,10 @@ src/ui-ux-pro-max/scripts/
 A theme module imports `Theme` and `register_theme` from `template_themes`,
 builds a `Theme` named `THEME`, and calls `register_theme(THEME)` as its last
 line. `register_theme` runs the checks below and raises a `ValueError` that
-lists every problem, so a bad theme cannot be imported.
+lists every problem, so a bad theme cannot be imported. The four shipped
+themes pass `check=False`, because the checks load and read all 200
+decorations at every start. `test_template_themes.py` runs `check_theme` on
+every registered theme instead. Keep the default for a new theme.
 
 `template_themes.py` imports each theme module explicitly in the block at the
 bottom of the file, one `import template_theme_<id>` line per theme. Do not
@@ -604,7 +607,7 @@ The module has five parts, in this order. Copy the order, not the values.
 2. **Decorations**, a tuple of `(id, target)` pairs.
 3. **Selector helpers.** `Theme.css` is written with short tokens that `_expand()` turns into the full scoped selectors: `ATL` is the theme attribute, `ROOT` the root rule, `%hero%`, `%card%`, `%link%` and the other slot names are the slots (a list becomes one `:is()`), and `%slabP%`, `%narrow%`, `%masthead%`, `%cta%` are selector groups the theme defines itself. This keeps the CSS readable and the size down, because a long selector group is written once. The expanded CSS is what the checks lint.
 4. **`_CSS_SOURCE`**, grouped by concern with a one-line comment per group: tokens, page, display type, heroes, sections, links and navigation, buttons, cards, figures, forms, tables, colour blocks, print, reduced motion.
-5. `THEME = Theme(...)` and `register_theme(THEME)` as the last line. `template_themes.py` gets one `import template_theme_atelier` line.
+5. `THEME = Theme(...)` and the `register_theme` call as the last line. `template_themes.py` gets one `import template_theme_atelier` line.
 
 Sizes: `Theme.css` is 22.9 KB of the 24 KB budget, and the whole theme layer is 54.3 KB of the 64 KB budget for one mode (palette 0.6 KB, typography 24.7 KB, decorations 6.0 KB, the theme's CSS 22.9 KB; 56.4 KB for a switchable site, which carries both palettes). Budget the CSS early. A selector group that is repeated ten times costs ten times, so the colour-block list is applied in one block (see below) instead of as a `:not()` on every rule.
 

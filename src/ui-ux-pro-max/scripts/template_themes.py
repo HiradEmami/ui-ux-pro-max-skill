@@ -1306,9 +1306,13 @@ def check_rendered_look(look, html, label):
         raise ValueError(f"Design theme {look.theme_id!r}: " + "; ".join(problems))
 
 
-def register_theme(theme):
-    """Validate a theme and add it to ``THEMES``. Theme modules call this at import."""
-    problems = check_theme(theme)
+def register_theme(theme, *, check=True):
+    """Validate a theme and add it to ``THEMES``. Theme modules call this at import.
+
+    ``check=False`` skips the validation, which is slow for every start. Only the shipped themes use it,
+    because the tests run ``check_theme`` on each of them.
+    """
+    problems = check_theme(theme) if check else []
     if problems:
         raise ValueError("Invalid design theme: " + "; ".join(problems))
     if theme.id in THEMES:
