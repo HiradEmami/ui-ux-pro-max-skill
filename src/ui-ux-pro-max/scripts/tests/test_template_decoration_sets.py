@@ -394,7 +394,7 @@ class AtelierTests(unittest.TestCase):
         used = themes.layer_bytes(atelier, tuple(atelier.decorations) + picks)
         self.assertGreater(base, 50_000)
         self.assertLessEqual(used, themes.LAYER_BUDGET)
-        # Narrowed to the first hero, the confetti no longer fits the 7.6 KB atelier has left; the streamers do.
+        # Narrowed to the first hero, the confetti no longer fits the 7.1 KB atelier has left; the streamers do.
         hero = themes.first_of(themes.THEME_SLOTS["hero"])
         confetti = len(template_decorations.decoration_css("confetti-sprinkle", themes.target_selector(hero, "atelier")).encode())
         self.assertGreater(base + confetti, themes.LAYER_BUDGET)

@@ -219,10 +219,10 @@ Layer size is the widest case (a switchable site). The budget is 64,000 bytes.
 | Theme | Without a set | `quiet` | `editorial` | `joy` |
 | --- | --- | --- | --- | --- |
 | none (`boring-default`) | 35 B | 6 decorations, 4.4 KB | 5 decorations, 3.7 KB | 5 delights, 24.3 KB |
-| `atelier` | 56.4 KB | nothing | nothing | `streamer-curls` on the first hero, 63.5 KB |
-| `clay` | 46.9 KB | `quote-mark` | `heading-rule`, `quote-mark` | `confetti-sprinkle`, `star-doodles`, `houseplant-corner`, 63.9 KB |
-| `intaglio` | 46.5 KB | nothing | nothing | `confetti-sprinkle`, `hop-arrow`, 63.5 KB |
-| `prism` | 45.7 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 57.9 KB |
+| `atelier` | 56.9 KB | nothing | nothing | `streamer-curls` on the first hero, 64.0 KB |
+| `clay` | 46.9 KB | `quote-mark` | `heading-rule`, `quote-mark` | `confetti-sprinkle`, `star-doodles`, `houseplant-corner`, 64.0 KB |
+| `intaglio` | 46.6 KB | nothing | nothing | `confetti-sprinkle`, `hop-arrow`, 63.5 KB |
+| `prism` | 45.8 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 57.9 KB |
 
 - **Atelier already carries the editorial wishes by hand.** It places a heading rule, a table rule, a quote mark,
   a figure mat and a hero rule itself, so `editorial` finds those slots taken, and `quiet` finds the page, the

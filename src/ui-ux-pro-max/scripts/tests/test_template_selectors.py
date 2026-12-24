@@ -263,6 +263,20 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(self.select("nav:not(:has(a:focus-visible))"), ["nav"])
         self.assertEqual(self.select("nav a:not(:nth-child(1 of :hover))"), ["a", "a#second"])
         self.assertEqual(self.select("nav a:not(.first, :hover)"), ["a#second"], "the part the markup decides still excludes")
+        self.assertEqual(self.select("nav a:not(:is(.first, :hover))"), ["a#second"], "also inside :is()")
+        self.assertEqual(self.select("nav a:not(:not(.first:hover))"), ["a"], "only the first link can be .first:hover")
+
+    def test_a_focus_state_needs_an_element_that_can_take_the_focus(self):
+        page = ts.parse_html(
+            '<main><h2>t</h2><article class="card"><p>x</p></article><article class="card"><p><a href="/a">a</a></p></article>'
+            '<a>no link</a><p tabindex="-1">s</p><button>b</button><button disabled>c</button><input type="hidden"><input>'
+            '<details><summary>d</summary></details><p contenteditable>e</p></main>'
+        )
+        found = [f"{node.tag}{node.text.strip()}" for node in page.select("main :focus-visible")]
+        self.assertEqual(found, ["aa", "ps", "buttonb", "input", "summaryd", "pe"])
+        self.assertEqual([node.text.strip() for node in page.select(".card:focus-within")], ["a"])
+        self.assertEqual(len(page.select(".card:not(:focus-within)")), 2, "at rest neither card holds the focus")
+        self.assertEqual(len(page.select(".card:is(:hover, :focus-within)")), 2)
 
     def test_the_pseudo_classes_the_markup_decides_split_the_page_in_two(self):
         everything = len(self.document.elements)

@@ -1201,6 +1201,25 @@ def uncertain_pairs(decorations):
     return tuple(found)
 
 
+def _never_together(first, second):
+    """True when one target lets go of an element whenever the other holds it, through a ``:not()``.
+
+    ``h2:not(section > h2:hover)`` and ``section > h2:hover`` both select a heading of the markup, but never at
+    the same moment.
+    """
+    one, two = _parsed_target(first), _parsed_target(second)
+    if one is None or two is None:
+        return False
+
+    def excludes(item, other):
+        return any(
+            excluded == other or template_selectors.covers((excluded,), (other,))
+            for simple in item.subject.simples if simple[0] == "not" for excluded in simple[1]
+        )
+
+    return all(excludes(a, b) or excludes(b, a) for a in one for b in two)
+
+
 def _narrowed(target, other):
     """The target written so that it stops matching what ``other`` matches, or None when that is too long to show."""
     selector = THEME_SLOTS.get(target, target).strip()
@@ -1210,7 +1229,7 @@ def _narrowed(target, other):
     return f"{_as_one(selector)}:not({other})"
 
 
-def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document):
+def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document, meeting):
     (first_id, first_target), (second_id, second_target) = decorations[earlier], decorations[later]
     channels = _channel_phrase(shared)
     head = (
@@ -1236,9 +1255,11 @@ def _rendered_message(decorations, earlier, later, shared, count, node, label, k
             f"to its target"
         )
     else:
-        # Offer the narrowing only if it keeps something to decorate on this page.
+        # Offer the narrowing only if it keeps something to decorate on this page, and really ends the clash.
         parsed = template_selectors.split_list(narrowed)
-        if parsed is not None and document.select(parsed):
+        if parsed is not None and document.select(parsed) and not any(
+            meeting(decorations[earlier], (second_id, narrowed), channel) for channel in shared
+        ):
             options.append(
                 f"narrow {second_id!r} to the elements {first_id!r} does not decorate: write {narrowed!r} for it"
             )
@@ -1274,25 +1295,30 @@ def rendered_conflicts(decorations, html, label="the page"):
     known = template_decorations.decorations()
     matched = {}
 
-    def elements(pair, channel):
+    def elements(target):
+        if target not in matched:
+            parsed = _parsed_target(target)
+            matched[target] = set() if parsed is None else {node.uid for node in document.select(parsed)}
+        return matched[target]
+
+    def meeting(first, second, channel):
+        """The elements two placed decorations both paint through a channel."""
         found = set()
-        for target in painted_targets(pair[0], channel, pair[1]):
-            if target not in matched:
-                parsed = _parsed_target(target)
-                matched[target] = set() if parsed is None else {node.uid for node in document.select(parsed)}
-            found |= matched[target]
+        for one in painted_targets(first[0], channel, first[1]):
+            for two in painted_targets(second[0], channel, second[1]):
+                if not _never_together(one, two):
+                    found |= elements(one) & elements(two)
         return found
 
     problems = []
     for earlier, later, shared in pairs:
-        common = {channel: elements(decorations[earlier], channel) & elements(decorations[later], channel)
-                  for channel in shared}
+        common = {channel: meeting(decorations[earlier], decorations[later], channel) for channel in shared}
         met = tuple(channel for channel in shared if common[channel])
         if met:
             uids = set().union(*common.values())
             node = document.elements[min(uids)]
             problems.append(
-                _rendered_message(decorations, earlier, later, met, len(uids), node, label, known, document)
+                _rendered_message(decorations, earlier, later, met, len(uids), node, label, known, document, meeting)
             )
     return problems
 

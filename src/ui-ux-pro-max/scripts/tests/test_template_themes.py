@@ -807,6 +807,19 @@ class ThemedSiteTests(unittest.TestCase):
         self.assertEqual(set(colors), {*themes.PALETTE_VARS, "--color-outline-text"})
         self.assertNotEqual(colors["--color-background"], LIGHT["background"])
 
+    def test_a_pages_palette_id_leaves_print_to_the_theme(self):
+        # Its rules stand outside the layers, where they would beat the theme's print reset: a dark page would print dark.
+        site = self.export("printed", themes={"default": "dark"}, pages=[
+            {"template": "landing", "slug": "page", "themes": {"dark": {"palette_id": "generated-deeper"}}},
+        ])
+        css = self.text(site, "pages/page/page.css")
+        placed = [
+            (prelude, body.count("--color-background:")) for prelude, body in themes._split_blocks(css)
+            if body and "--color-background:" in body
+        ]
+        self.assertEqual(placed, [("@media not print", 2)], "one rule for the mode and one for the system setting")
+        self.assertEqual(css.count("{"), css.count("}"))
+
     def test_brand_icon_takes_its_colors_from_the_theme(self):
         site = self.export(brand={"name": "Acme"})
         self.assertIn("#7A2E1D", self.text(site, "assets/brand.svg").upper())
@@ -1218,7 +1231,9 @@ class ConflictCheckTests(unittest.TestCase):
 
     def test_a_target_that_does_not_parse_is_rejected(self):
         # An unclosed bracket makes a browser drop every later decoration and the theme's own CSS.
-        for target in ("main :is(h2, h3", "main h2)", "main h2 >", "main [class='x", "2col", "main h2 ! x", "main |h2"):
+        for target in ("main :is(h2, h3", "main h2)", "main h2 >", "main [class='x", "2col", "main h2 ! x", "main |h2",
+                       'main [class*=card"] h2', "main [class*=card'] h2", "main h2:lang([)", "main [data-x=a(b] h2",
+                       "main [class='a\nb'] h2"):
             with self.subTest(target=target):
                 problems = themes.check_theme(self.trial_with(("heading-rule", target)))
                 self.assertEqual(len(problems), 1, problems)
@@ -1627,6 +1642,27 @@ class RenderTimeConflictTests(DerivedThemeCase):
         self.assertEqual(themes.check_theme(theme), [])
         with self.assertRaisesRegex(ValueError, "both use ::after on 3 real elements"):
             render_page.render_page(BRIEF, "account-recovery", design_theme="rest-probe")
+
+    def test_a_focus_ring_on_a_container_leaves_alone_what_cannot_take_the_focus(self):
+        # two-tone-focus paints `main :focus-visible`; a card and a heading of this page never have the focus.
+        pairs = (("two-tone-focus", "main"), ("lift-shadow", "main article"))
+        page = "<main><article><h2>t</h2><a href='/a'>a</a></article></main>"
+        self.assertEqual(len(themes.uncertain_pairs(pairs)), 1)
+        self.assertEqual(themes.rendered_conflicts(pairs, page), [])
+        self.assertEqual(len(themes.rendered_conflicts(pairs, page.replace("<article>", "<article tabindex='0'>"))), 1)
+
+    def test_a_target_that_lets_go_while_the_other_holds_does_not_clash(self):
+        page = "<main><section data-section-kind='steps'><h2>t</h2></section></main>"
+        hovered = ("heading-rule", "main section > h2:hover")
+        doodles = ("star-doodles", "[data-section-kind] h2")
+        advice = "[data-section-kind] h2:not(main section > h2:hover)"
+        problems = themes.rendered_conflicts((hovered, doodles), page)
+        self.assertEqual(len(problems), 1)
+        self.assertIn(f"write {advice!r} for it", problems[0])
+        self.assertEqual(themes.rendered_conflicts((hovered, ("star-doodles", advice)), page), [], "the advice works")
+        # Leaving out the hovered title of another place does not spare this one.
+        other = "[data-section-kind] h2:not(footer h2:hover)"
+        self.assertEqual(len(themes.rendered_conflicts((hovered, ("star-doodles", other)), page)), 1)
 
     def test_a_template_without_that_element_renders_and_the_helper_lists_the_clashing_ones(self):
         self.register(self.derived("doodle-probe", extra=(("star-doodles", STEPS_H2),)))

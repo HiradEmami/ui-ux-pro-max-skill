@@ -198,7 +198,11 @@ HEADING_RULE = Decoration(
         "  block-size: 1px;\n"
         "  margin-inline: clamp(0.5rem, 0.5em, 0.75rem) -100%;\n"
         "  background: " + RULE + ";\n"
-        "}"
+        "}\n"
+        # Built-in English sample text keeps its own reading order on a right-to-left page (template_library), so
+        # the hairline would run back through the words. The tick stays, with its gap on the side of the text.
+        "%SEL%:is([dir=rtl][lang=en] *)::before { direction: ltr; }\n"
+        "%SEL%:is([dir=rtl][lang=en] *)::after { content: none; }"
     ),
     uses=("::before", "::after"),
     targets=("heading", "section"),

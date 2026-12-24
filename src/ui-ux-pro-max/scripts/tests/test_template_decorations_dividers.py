@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import template_decorations
 import template_decorations_dividers
+import template_selectors
 from template_decorations import PLACEHOLDERS, check, decoration_css, expand
 
 ITEMS = template_decorations_dividers.DECORATIONS
@@ -250,6 +251,18 @@ class DividerFamilyTest(unittest.TestCase):
             if "mask" in item.uses:
                 with self.subTest(item.id):
                     self.assertIn("clips that element's own shadow and outline", item.description)
+
+    def test_the_hairline_leaves_english_sample_headings_on_a_right_to_left_page(self):
+        # Those headings read left to right (template_library), so a line that follows the page crosses the words.
+        css = template_decorations.decorations()["heading-rule"].css
+        sample = "%SEL%:is([dir=rtl][lang=en] *)"
+        self.assertIn(sample + "::before { direction: ltr; }", css)
+        self.assertIn(sample + "::after { content: none; }", css)
+        page = template_selectors.parse_html(
+            '<html lang="fa"><main dir="rtl" lang="en"><h2 id="sample">Open items</h2></main>'
+            '<section dir="rtl"><h2 id="persian">x</h2><h2 id="term" lang="en">API</h2></section></html>'
+        )
+        self.assertEqual([node.attrs["id"] for node in page.select(sample.replace("%SEL%", "h2"))], ["sample"])
 
     def test_the_quote_mark_is_clipped_to_its_own_line(self):
         # In forced colours the browser paints a solid box behind the glyph. The box is taller than the line,

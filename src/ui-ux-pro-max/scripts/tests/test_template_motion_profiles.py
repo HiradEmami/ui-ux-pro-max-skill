@@ -448,6 +448,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("el.textContent=c.text", source, "ends on the exact original text")
             self.assertIn("tabular-nums", source)
             self.assertIn("el.style.inlineSize", source, "reserves the final width")
+            self.assertIn("el.style.minBlockSize", source, "reserves the lines a wrapped number takes")
             self.assertIn("document.activeElement", source, "skips focused content")
             for skipped in ("form", "contenteditable", "textarea", "[role=status]"):
                 self.assertIn(skipped, source)
@@ -479,22 +480,27 @@ class ScriptTests(unittest.TestCase):
         harness = r"""
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const elements = [];
-function El(text, inside, figures) {
+function El(text, inside, figures, lang) {
   this.figures = figures || 'normal';
   this.textContent = text; this.childElementCount = 0; this.isContentEditable = false; this.style = {};
-  this.attrs = {}; this.closest = s => (s.split(',').includes(inside) ? this : null); this.contains = () => false;
-  this.getBoundingClientRect = () => ({ width: 80 });
+  this.attrs = {}; this.contains = () => false;
+  this.closest = s => (s === '[lang]' ? (lang ? { lang } : null) : s.split(',').includes(inside) ? this : null);
+  this.getBoundingClientRect = () => { this.measured = { ...this.style }; return { width: 80, height: 40 } };
   this.getAttribute = k => (k in this.attrs ? this.attrs[k] : null);
   this.setAttribute = (k, v) => { this.attrs[k] = v }; this.removeAttribute = k => { delete this.attrs[k] };
   this.querySelectorAll = () => [];
 }
 const wrap = new El(''); wrap.childElementCount = 1;
 const texts = ['24', '1,234', '$1.5M', '99.9%', '1.234,56', '2024', 'Q4', '24/7', '0', '10k+', '12 users', '+12', '3.14159',
-  '1,234.567', '1.234,567', '1234,567', '1234.567', '1,234,567'];
-const skips = ['output', '[role=status]', '[role=alert]', '[role=log]', '[role=timer]', '[aria-live]', "[class*='-facts']", 'a'];
+  '1,234.567', '1.234,567', '1234,567', '1234.567', '1,234,567', '$11,111.11'];
+const skips = ['output', '[role=status]', '[role=alert]', '[role=log]', '[role=timer]', '[aria-live]', "[class*='-facts']", 'a',
+  'address', 'kbd', '.overlay-utility-details'];
 const figures = ['normal', 'lining-nums', 'lining-nums tabular-nums'];
 const plain = texts.map(t => new El(t)), skipped = skips.map(s => new El('48,213', s)), styled = figures.map(f => new El('48,213', '', f));
-const els = [...plain, ...skipped, ...styled];
+// One separator before three digits: the language of the element, then of the page, says what it is.
+const lone = [['1.234', 'en'], ['1.234', 'de'], ['1,234', 'en'], ['1,234', 'fr'], ['1.050x', ''], ['0.125', 'en']];
+const alone = lone.map(([t, l]) => new El(t, '', '', l));
+const els = [...plain, ...skipped, ...styled, ...alone];
 wrap.querySelectorAll = () => els;
 const frames = [];
 let now = 0, pending = [];
@@ -507,20 +513,26 @@ Object.defineProperty(globalThis, 'performance', { value: { now: () => now }, co
 global.requestAnimationFrame = f => pending.push(f);
 global.document = {
   activeElement: null,
-  documentElement: { dataset: { motionProfile: 'lively' }, classList: { s: new Set(), contains(c) { return this.s.has(c) }, add(c) { this.s.add(c) } } },
+  documentElement: { lang: 'en', dataset: { motionProfile: 'lively' }, classList: { s: new Set(), contains(c) { return this.s.has(c) }, add(c) { this.s.add(c) } } },
   querySelectorAll: s => (s.startsWith('main :is(dl') ? [wrap] : []),
+  // A number of ten characters or more takes two lines here.
+  createRange: () => ({ selectNodeContents(e) { this.node = e }, getClientRects() { return this.node.textContent.length < 10 ? [1] : [1, 2] } }),
 };
 eval(src);
 for (const [cb, e] of frames) { cb([{ isIntersecting: true, target: e }]); }
 // A frame can carry a time a little before performance.now() at the start of the count.
 now = -8; pending.splice(0).forEach(f => f(now));
 const first = plain.map(e => e.textContent);
+now = 110; pending.splice(0).forEach(f => f(now));
+const early = alone.map(e => e.textContent);
+const reserved = [styled[0], plain[texts.indexOf('1.234,567')], plain[texts.indexOf('$11,111.11')]]
+  .map(e => [e.measured.fontVariantNumeric, e.style.inlineSize, e.style.minBlockSize || '']);
 now = 550; pending.splice(0).forEach(f => f(now));
 const mid = plain.map(e => e.textContent), skippedMid = skipped.map(e => e.textContent);
 const styledMid = styled.map(e => [e.textContent, e.style.fontVariantNumeric || '']);
 now = 5000; for (let i = 0; i < 4; i++) pending.splice(0).forEach(f => f(now));
 console.log(JSON.stringify({ texts, first, mid, end: plain.map(e => e.textContent), styles: els.map(e => e.getAttribute('style')),
-  skips, skippedMid, figures, styledMid }));
+  skips, skippedMid, figures, styledMid, lone, early, loneEnd: alone.map(e => e.textContent), reserved }));
 """
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "runtime.js"
@@ -553,6 +565,11 @@ console.log(JSON.stringify({ texts, first, mid, end: plain.map(e => e.textConten
         self.assertEqual(data["styles"], [None] * len(data["styles"]), "reserved-width styles are removed at the end")
         for skip, text in zip(data["skips"], data["skippedMid"]):
             self.assertEqual(text, "48,213", f"a number inside {skip} is left alone")
+        # A lone separator before three digits: a decimal sign where the language writes one so, else a group.
+        self.assertEqual(data["early"], ["0.424", "424", "424", "0,424", "0.361x", "0.043"])
+        self.assertEqual(data["loneEnd"], [text for text, _ in data["lone"]])
+        self.assertEqual(data["reserved"], [["tabular-nums", "80px", height] for height in ("", "", "40px")],
+                         "measured with the figures it will show; a number that wraps keeps its lines")
         # Tabular figures are added to the figures the page asks for.
         for figures, (text, during) in zip(data["figures"], data["styledMid"]):
             self.assertNotEqual(text, "48,213")

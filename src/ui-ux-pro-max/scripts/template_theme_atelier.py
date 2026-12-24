@@ -222,7 +222,7 @@ ATL main h1 {
   text-wrap: balance;
 }
 ATL :is(%narrow%, [data-presentation-width="reading"]) h1 { font-size: clamp(2.25rem, 1rem + 3.4vw, 3.6rem); }
-ATL main :is([class$="-hero"] h1, #landing-title) { font-size: clamp(2.75rem, 1rem + 7vw, 5.75rem); }
+ATL main:not([data-presentation-width=reading]) :is([class$="-hero"] h1, #landing-title) { font-size: clamp(2.75rem, 1rem + 7vw, 5.75rem); }
 ATL main h2 { font-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.7rem); font-weight: 400; line-height: 1.14; letter-spacing: -0.016em; margin-block: 0 0.55em; }
 ATL main h3 { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.4rem); font-weight: 600; line-height: 1.24; letter-spacing: -0.008em; }
 ATL main :is(h1 + p, p[class$="-intro"], .workspace-intro > p, .report-masthead > p) {
@@ -233,7 +233,8 @@ ATL main :is(h1 + p, p[class$="-intro"], .workspace-intro > p, .report-masthead 
   text-wrap: pretty;
 }
 ATL main p { max-inline-size: 68ch; }
-ATL main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
+ATL main :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--ui-focus, var(--color-ring)); outline-offset: 3px; }
+ATL section[tabindex]:focus-visible { outline-color: var(--color-ring); }
 
 /* Heroes: open, with air */
 ATL %hero% {
@@ -259,7 +260,7 @@ ATL %hero% {
   ATL %narrow% :is(.report-masthead, .editorial-header, .commerce-heading) { display: block; }
 }
 
-/* Sections: ruled, not boxed */
+/* Sections */
 ATL main :is(section[data-section-kind], main > section) {
   background: transparent;
   border: 0;
@@ -288,7 +289,7 @@ ATL nav a[aria-current="page"] { background-color: transparent; color: inherit; 
 ATL :is(.site-layout-header, .site-layout-footer, .site-layout-navigation) { background-color: transparent; border-color: var(--atelier-rule); }
 ATL footer { padding-block: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem); font-family: __UI__; font-size: 0.9375rem; }
 
-/* Buttons: crisp and deliberate */
+/* Buttons */
 ATL %cta% {
   border-radius: 2px;
   font-family: __UI__;
@@ -357,9 +358,9 @@ ATL main figure { --deco-paper: var(--color-card); }
 ATL main li::marker { color: var(--color-primary); }
 
 /* Colour blocks */
-ATL %slabP% { background-color: var(--color-primary); color: var(--color-on-primary); }
-ATL %slabA% { background-color: var(--color-accent); color: var(--color-on-accent); }
-ATL %slabI% { background-color: var(--color-foreground); color: var(--color-background); }
+ATL %slabP% { background-color: var(--color-primary); color: var(--color-on-primary); --ui-focus: var(--color-on-primary); }
+ATL %slabA% { background-color: var(--color-accent); color: var(--color-on-accent); --ui-focus: var(--color-on-accent); }
+ATL %slabI% { background-color: var(--color-foreground); color: var(--color-background); --ui-focus: var(--color-background); }
 ATL %slabs% { padding: clamp(1.5rem, 1rem + 2.6vw, 3.25rem); border-radius: 2px; --deco-accent: currentColor; }
 ATL %slabs% :is(p, h1 + p, [class*="-card"], article) { background-color: transparent; background-image: none; color: inherit; }
 ATL %slabs% :is([class*="-card"], article) { border-color: color-mix(in srgb, currentColor 30%, transparent); }
@@ -368,7 +369,7 @@ ATL %slabI% %button% { background-color: var(--color-background); border-color: 
 ATL %slabP% %button%:hover { background-color: var(--color-primary); border-color: var(--color-on-primary); color: var(--color-on-primary); }
 ATL %slabI% %button%:hover { background-color: color-mix(in srgb, currentColor 8%, var(--color-card)); }
 
-/* Print: ink on paper, whatever the mode */
+/* Print: ink on paper */
 @media print {
   ROOT[data-design-theme] { color-scheme: light; --color-background: Canvas; --color-card: Canvas; --color-muted: Canvas; --color-foreground: CanvasText; --color-card-foreground: CanvasText; --color-muted-foreground: CanvasText; --color-border: GrayText; }
   ATL body { border-block-start: 0; }

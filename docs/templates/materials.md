@@ -137,7 +137,8 @@ No material draws on `::before`, `::after`, `::marker` or `::first-letter`.
 
 - **Print.** Every rule sits in `@media not print`, so print gets the template look. A short `@media print` block sets
   `color-scheme: light`, points the canvas, card and text tokens at `Canvas` and `CanvasText`, and strips the fill from heroes,
-  sections, buttons and links, so a dark page prints as ink on paper, also on a site with a light and dark switcher.
+  sections, buttons and links, so a dark page prints as ink on paper, also on a site with a light and dark switcher
+  and on a page with its own palette.
   No shadow, blur, texture or translucency reaches paper.
 - **Reduced motion.** The only motion is a `box-shadow` transition on buttons and navigation links, and the `@media
   (prefers-reduced-motion: reduce)` block sets it to `none`. A material never animates and never moves a part (no `transform`):

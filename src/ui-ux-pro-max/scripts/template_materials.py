@@ -362,9 +362,10 @@ ATL main :is(.catalog-grid, [class$="-grid"], [class$="-features"]) { gap: var(-
 ATL .landing-features { display: grid; gap: var(--mat-gap); }
 ATL main :is(.dashboard-kpis, dl.catalog-grid) { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 
-/* On a solid block, decorations fade into the block and take its text colour, and the focus ring does too */
+/* On a solid block, decorations and the focus rings take the block's colours */
 ATL :is(%slabp%, %slabsec%) { --deco-paper: var(--color-primary); --deco-accent: currentColor; --ui-focus: var(--color-on-primary); }
 ATL %slabi% { --deco-paper: var(--color-foreground); --deco-accent: currentColor; --ui-focus: var(--color-background); }
+ATL section:focus-visible { outline-color: var(--color-ring); }
 
 /* Stats and figures */
 ATL %stat% {
