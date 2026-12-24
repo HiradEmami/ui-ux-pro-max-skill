@@ -546,15 +546,17 @@ _JS_COUNT = r"""
 {
 const NUM=/^([\p{Sc}+\-\u2212~<>\u2248]{0,2}\s?)(\d+(?:[,. \u202f\u00a0]\d{3})*(?:[.,]\d+)?)(\s?(?:[%+\u00d7]|[kKmMbB]\+?|x|ms|s|min|h|GB|MB|TB)?)$/u;
 const items=new Map();
+const dec=el=>{try{return new Intl.NumberFormat((el.closest("[lang]")||R).lang||"en").formatToParts(1.5).find(p=>p.type==="decimal").value}catch(e){return "."}};
 const prep=el=>{
-if(el.childElementCount||el.isContentEditable||el.closest("form,input,textarea,select,a,button,[contenteditable],[aria-live],output,[role=status],[role=alert],[role=log],[role=timer],[class*='-facts']"))return;
+if(el.childElementCount||el.isContentEditable||el.closest("form,input,textarea,select,a,button,[contenteditable],[aria-live],output,[role=status],[role=alert],[role=log],[role=timer],address,kbd,.overlay-utility-details,[class*='-facts']"))return;
 const text=el.textContent,m=NUM.exec(text.trim());
 if(!m)return;
 const f=/^(\d{1,3}([,. \u202f\u00a0])\d{3}(?:\2\d{3})*|\d+)(?:([.,])(\d+))?$/.exec(m[2]);
 if(!f)return;
-const ip=f[1],g=f[2]||"",ds=f[3]||"",dc=(f[4]||"").length;
+let ip=f[1],g=f[2]||"",ds=f[3]||"",fr=f[4]||"";
+if(g&&!fr&&ip.length<8&&g===dec(el)){[ip,fr]=ip.split(g);ds=g;g=""}
 if(g&&/^0\D/.test(ip))return;
-const v=parseFloat(ip.replace(/\D/g,"")+(dc?"."+f[4]:""));
+const dc=fr.length,v=parseFloat(ip.replace(/\D/g,"")+(dc?"."+fr:""));
 if(!(v>0)||v>1e12)return;
 if(!m[1]&&!m[3]&&!g&&!dc&&ip.length===4&&v>=1900&&v<=2100)return;
 const lead=text.slice(0,text.indexOf(m[0])),
@@ -563,12 +565,15 @@ items.set(el,{text,v,fmt});
 };
 for(const s of Q(__COUNTSEL__))for(const el of[s,...s.querySelectorAll("*")])prep(el);
 const run=(el,c)=>{
-const w=el.getBoundingClientRect().width,css=el.getAttribute("style"),t0=performance.now();
-if(!w||el.contains(document.activeElement))return;
+const css=el.getAttribute("style"),t0=performance.now();
+if(!el.getBoundingClientRect().width||el.contains(document.activeElement))return;
 if(getComputedStyle(el).display==="inline")el.style.display="inline-block";
 const n=getComputedStyle(el).fontVariantNumeric;
 if(!n.includes("tabular-nums"))el.style.fontVariantNumeric=(n==="normal"?"":n+" ")+"tabular-nums";
-el.style.inlineSize=w+"px";el.style.boxSizing="border-box";
+const b=el.getBoundingClientRect(),r=document.createRange();
+r.selectNodeContents(el);
+if(r.getClientRects().length>1)el.style.minBlockSize=b.height+"px";
+el.style.inlineSize=b.width+"px";el.style.boxSizing="border-box";
 const step=now=>{
 const p=Math.max(0,Math.min(1,(now-t0)/__COUNTMS__));
 if(p<1&&!el.contains(document.activeElement)){el.textContent=c.fmt(c.v*(1-Math.pow(1-p,4)));requestAnimationFrame(step)}

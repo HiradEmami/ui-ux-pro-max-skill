@@ -6,8 +6,10 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import render_page
 import template_decorations
 import template_decorations_dividers
+import template_selectors
 from template_decorations import PLACEHOLDERS, check, decoration_css, expand
 
 ITEMS = template_decorations_dividers.DECORATIONS
@@ -250,6 +252,32 @@ class DividerFamilyTest(unittest.TestCase):
             if "mask" in item.uses:
                 with self.subTest(item.id):
                     self.assertIn("clips that element's own shadow and outline", item.description)
+
+    def test_the_hairline_leaves_english_sample_headings_on_a_right_to_left_page(self):
+        # Those headings read left to right (template_library), so a line that follows the page crosses the words.
+        css = template_decorations.decorations()["heading-rule"].css
+        sample = "%SEL%:is(.catalog-page[lang=en] :is(h1, h2, h3)):lang(en):dir(rtl)"
+        self.assertIn(sample + "::before { direction: ltr; }", css)
+        self.assertIn(sample + "::after { content: none; }", css)
+        page = template_selectors.parse_html(
+            '<html lang="fa"><main class="catalog-page" dir="rtl" lang="en"><h2 id="sample">Open items</h2>'
+            '<h2 id="ltr" dir="ltr">Open items</h2><h2 id="own" lang="fa">x</h2></main>'
+            '<main class="landing-main" dir="rtl" lang="en"><h2 id="landing">Features</h2></main>'
+            '<section dir="rtl"><h2 id="persian">x</h2><h2 id="term" lang="en">API</h2></section></html>'
+        )
+        self.assertEqual([node.attrs["id"] for node in page.select(sample.replace("%SEL%", "h2"))], ["sample"])
+
+    def test_the_rule_for_english_samples_reaches_what_the_templates_set_as_plain_text(self):
+        # The other layouts set such a heading from the right, and there the hairline is where it belongs.
+        for template, reached in (("dev-report-owner-weekly", True), ("landing", False), ("dashboard", False)):
+            with self.subTest(template):
+                html = render_page.render_page("Habit Tracker", template, rtl=True, language="en")
+                self.assertEqual("unicode-bidi: plaintext" in html, reached)
+                page = template_selectors.parse_html(html)
+                self.assertTrue(page.select("h2"))
+                self.assertEqual(
+                    bool(page.select("h2:is(.catalog-page[lang=en] :is(h1, h2, h3)):lang(en):dir(rtl)")), reached
+                )
 
     def test_the_quote_mark_is_clipped_to_its_own_line(self):
         # In forced colours the browser paints a solid box behind the glyph. The box is taller than the line,

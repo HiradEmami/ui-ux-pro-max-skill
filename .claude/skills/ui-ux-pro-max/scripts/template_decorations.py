@@ -112,7 +112,7 @@ _WORD = re.compile(r"(?<![-\w])[a-z]+(?![-\w(])", re.I)
 _LITERAL_COLOUR = re.compile(
     r"#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\bcolor\((?!\s*from\b)", re.I
 )
-_LEFTOVER = re.compile(r"%[A-Z]+%")
+_LEFTOVER = re.compile(r"%[A-Z][A-Z0-9_]*%")
 # The parts of a stylesheet that matter for nesting. A quote or /* on its own has no end.
 _NESTING = re.compile(
     r"""\\.|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|/\*|["'{}()\[\]]""", re.S
@@ -138,11 +138,16 @@ def _spoken_content(value):
     return any(texts) or "counter(" in value or "counters(" in value or "attr(" in value
 _MOTION = re.compile(r"\banimation\b|@keyframes|\btransition\b", re.I)
 _ANIMATION = re.compile(r"animation(-duration|-iteration-count)?\s*:\s*([^;}]*)", re.I)
-_REDUCED = re.compile(r"prefers-reduced-motion\s*:\s*reduce", re.I)
+_REDUCED = re.compile(r"@media(?![^{]*\bnot\s*\()[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{", re.I)
+# A block that holds only while motion is welcome, so what moves in it needs no reset. A comma would add another way in.
+_WELCOME = re.compile(
+    r"@media(?![^{]*\bnot\b)[^{,]*prefers-reduced-motion\s*:\s*no-preference[^{,]*\{|"
+    r"@media\s+not\s+(?:all\s+and\s+)?\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{", re.I
+)
 # How each kind of motion starts, and how the reduced-motion rule stops it.
 _MOVES = {
     name: (re.compile(rf"\b{name}(?:-{part})?\s*:(?!\s*none\b)", re.I),
-           re.compile(rf"\b{name}(?:-{part})?\s*:\s*none\b", re.I))
+           re.compile(rf"\b{name}(?:-{part})?\s*:\s*none\b(\s*!\s*important)?", re.I))
     for name, part in (("animation", "name"), ("transition", "property"))
 }
 _TIME = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b", re.I)
@@ -237,6 +242,38 @@ def expand(template, selector):
     return css
 
 
+def _media_blocks(query, css):
+    """The (start, end) of every block of a stylesheet that opens with the pattern ``query``."""
+    blocks = []
+    for match in query.finditer(css):
+        depth, end = 1, len(css)
+        for token in _NESTING.finditer(css, match.end()):
+            depth += {"{": 1, "}": -1}.get(token.group(), 0)
+            if depth == 0:
+                end = token.start()
+                break
+        blocks.append((match.start(), end))
+    return blocks
+
+
+def _motion_left_on(css):
+    """Say which motion the reduced-motion rule does not stop. To win, the rule comes last or is ``!important``."""
+    if "prefers-reduced-motion" not in css:
+        return    # reported as a missing rule
+    blocks = _media_blocks(_REDUCED, css)
+    exempt = blocks + _media_blocks(_WELCOME, css)
+    for name, (starts, stops) in _MOVES.items():
+        moving = [match.start() for match in starts.finditer(css)
+                  if not any(start <= match.start() < end for start, end in exempt)]
+        if not moving:
+            continue
+        stopping = [match for start, end in blocks for match in stops.finditer(css, start, end)]
+        if not stopping:
+            yield f"the prefers-reduced-motion: reduce rule needs {name}: none"
+        elif stopping[-1].start() < moving[-1] and not any(match.group(1) for match in stopping):
+            yield f"the prefers-reduced-motion: reduce rule must come after the last rule that sets {name}"
+
+
 def _problems(item):
     problems = []
     label = getattr(item, "id", repr(item))
@@ -284,10 +321,7 @@ def _problems(item):
     has_motion = bool(_MOTION.search(css))
     if has_motion and "prefers-reduced-motion" not in css:
         problems.append(f"{label}: motion needs a prefers-reduced-motion: reduce rule")
-    normal, *reduced = _REDUCED.split(css)
-    for name, (starts, stops) in _MOVES.items():
-        if reduced and starts.search(normal) and not any(stops.search(part) for part in reduced):
-            problems.append(f"{label}: the prefers-reduced-motion: reduce rule needs {name}: none")
+    problems.extend(f"{label}: {problem}" for problem in _motion_left_on(css))
     if has_motion != item.motion:
         problems.append(f"{label}: motion flag does not match the css")
     if ":hover" in css and not _FOCUS.search(css):

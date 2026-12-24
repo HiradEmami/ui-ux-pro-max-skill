@@ -104,6 +104,8 @@ class DecorationRulesTest(unittest.TestCase):
         self.assertEqual(
             check([_item(css="%SEL% { color: %ACCENTT%; }")]), ["sample-dots: unknown placeholder %ACCENTT%"],
         )
+        for name in ("%ACCENT3%", "%INK_2%"):
+            self.assertEqual(check([_item(css=f"%SEL% {{ color: {name}; }}")]), [f"sample-dots: unknown placeholder {name}"])
 
     def test_a_fast_loop_is_found_however_it_is_written(self):
         still = " @media (prefers-reduced-motion: reduce) { %SEL% { animation: none; } }"
@@ -130,6 +132,35 @@ class DecorationRulesTest(unittest.TestCase):
                     [f"sample-dots: the prefers-reduced-motion: reduce rule needs {name}: none"],
                 )
                 self.assertEqual(check([_item(css=css.replace("REDUCED", f"{name}: none"), motion=True)]), [])
+
+    def test_the_reduced_motion_rule_must_come_last(self):
+        # At the same weight the later rule wins, so motion that starts after the rule is never switched off.
+        moving = "%SEL% { animation: a 1s 1; }"
+        still = "@media (prefers-reduced-motion: reduce) { %SEL% { animation: none; } }"
+        late = "sample-dots: the prefers-reduced-motion: reduce rule must come after the last rule that sets animation"
+        nested = "@media not print { %s %s }"
+        for css, problems in (
+            (f"{moving} {still}", []),
+            (f"{still} {moving}", [late]),
+            (f"{moving} {still} {moving}", [late]),
+            (nested % (moving, still), []),
+            (nested % (still, moving), [late]),
+            (nested % (still.replace("animation: none", "opacity: 1"), moving),
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
+            (f"@media (prefers-reduced-motion: no-preference) {{ {moving} }}", []),
+            (f"@media (prefers-reduced-motion: no-preference) and (min-width: 40rem) {{ {moving} }}", []),
+            (f"{still} @media (prefers-reduced-motion: no-preference) {{ {moving} }}", []),
+            (f"{still} @media not (prefers-reduced-motion: reduce) {{ {moving} }}", []),
+            (still.replace("none", "none !important") + moving, []),
+            (f"@media (prefers-reduced-motion: no-preference), print {{ {moving} }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
+            (f"@media not (prefers-reduced-motion: no-preference) {{ {moving} }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs animation: none"]),
+            (f"@media not (prefers-reduced-motion: reduce) {{ {moving} }} %SEL% {{ transition: opacity .2s; }}",
+             ["sample-dots: the prefers-reduced-motion: reduce rule needs transition: none"]),
+        ):
+            with self.subTest(css):
+                self.assertEqual(check([_item(css=css, motion=True)]), problems)
 
     def test_decorative_content_with_alternative_text_passes(self):
         css = "%SEL%::before { content: \"\\2766\" / \"\"; color: %ACCENT%; }"

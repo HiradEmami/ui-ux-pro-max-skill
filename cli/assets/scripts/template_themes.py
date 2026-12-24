@@ -1201,16 +1201,33 @@ def uncertain_pairs(decorations):
     return tuple(found)
 
 
+def _never_together(first, second):
+    """True when one target lets go of an element whenever the other holds it, through a ``:not()``.
+
+    ``h2:not(section > h2:hover)`` and ``section > h2:hover`` both select a heading of the markup, but never at
+    the same moment.
+    """
+    one, two = _parsed_target(first), _parsed_target(second)
+    if one is None or two is None:
+        return False
+
+    def excludes(item, other):
+        return any(
+            excluded == other or template_selectors.covers((excluded,), (other,))
+            for simple in item.subject.simples if simple[0] == "not" for excluded in simple[1]
+        )
+
+    return all(excludes(a, b) or excludes(b, a) for a in one for b in two)
+
+
 def _narrowed(target, other):
-    """The target written so that it stops matching what ``other`` matches, or None when that is too long to show."""
+    """The target written so that it stops matching what ``other`` matches, and whether that is short enough to show."""
     selector = THEME_SLOTS.get(target, target).strip()
     other = THEME_SLOTS.get(other, other).strip()
-    if len(selector) + len(other) > 120:
-        return None
-    return f"{_as_one(selector)}:not({other})"
+    return f"{_as_one(selector)}:not({other})", len(selector) + len(other) <= 120
 
 
-def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document):
+def _rendered_message(decorations, earlier, later, shared, count, node, label, known, document, meeting):
     (first_id, first_target), (second_id, second_target) = decorations[earlier], decorations[later]
     channels = _channel_phrase(shared)
     head = (
@@ -1226,22 +1243,16 @@ def _rendered_message(decorations, earlier, later, shared, count, node, label, k
         {painted for channel in shared for painted in painted_targets(item_id, channel, target)}
         for item_id, target in (decorations[earlier], decorations[later])
     )
-    narrowed = _narrowed(second_target, ", ".join(sorted(THEME_SLOTS.get(item, item) for item in first_paints)))
-    if second_paints != {second_target}:
-        pass    # it paints below its target: a :not() on the target cannot spare one of those elements
-    elif narrowed is None:
-        spared = "the first target" if first_paints == {first_target} else f"what {first_id!r} paints"
-        options.append(
-            f"narrow {second_id!r} to the elements {first_id!r} does not decorate: add :not(<{spared}>) "
-            f"to its target"
-        )
-    else:
-        # Offer the narrowing only if it keeps something to decorate on this page.
+    narrowed, showable = _narrowed(second_target, ", ".join(sorted(THEME_SLOTS.get(item, item) for item in first_paints)))
+    if second_paints == {second_target}:    # else it paints below its target, where a :not() on it spares nothing
+        # Offer the narrowing only if it keeps something to decorate on this page, and really ends the clash.
         parsed = template_selectors.split_list(narrowed)
-        if parsed is not None and document.select(parsed):
-            options.append(
-                f"narrow {second_id!r} to the elements {first_id!r} does not decorate: write {narrowed!r} for it"
-            )
+        if parsed is not None and document.select(parsed) and not any(
+            meeting(decorations[earlier], (second_id, narrowed), channel) for channel in shared
+        ):
+            spared = "the first target" if first_paints == {first_target} else f"what {first_id!r} paints"
+            how = f"write {narrowed!r} for it" if showable else f"add :not(<{spared}>) to its target"
+            options.append(f"narrow {second_id!r} to the elements {first_id!r} does not decorate: {how}")
     alternatives = _alternative_decorations(valid, skip, taken, known)
     if alternatives:
         options.append(
@@ -1274,25 +1285,30 @@ def rendered_conflicts(decorations, html, label="the page"):
     known = template_decorations.decorations()
     matched = {}
 
-    def elements(pair, channel):
+    def elements(target):
+        if target not in matched:
+            parsed = _parsed_target(target)
+            matched[target] = set() if parsed is None else {node.uid for node in document.select(parsed)}
+        return matched[target]
+
+    def meeting(first, second, channel):
+        """The elements two placed decorations both paint through a channel."""
         found = set()
-        for target in painted_targets(pair[0], channel, pair[1]):
-            if target not in matched:
-                parsed = _parsed_target(target)
-                matched[target] = set() if parsed is None else {node.uid for node in document.select(parsed)}
-            found |= matched[target]
+        for one in painted_targets(first[0], channel, first[1]):
+            for two in painted_targets(second[0], channel, second[1]):
+                if not _never_together(one, two):
+                    found |= elements(one) & elements(two)
         return found
 
     problems = []
     for earlier, later, shared in pairs:
-        common = {channel: elements(decorations[earlier], channel) & elements(decorations[later], channel)
-                  for channel in shared}
+        common = {channel: meeting(decorations[earlier], decorations[later], channel) for channel in shared}
         met = tuple(channel for channel in shared if common[channel])
         if met:
             uids = set().union(*common.values())
             node = document.elements[min(uids)]
             problems.append(
-                _rendered_message(decorations, earlier, later, met, len(uids), node, label, known, document)
+                _rendered_message(decorations, earlier, later, met, len(uids), node, label, known, document, meeting)
             )
     return problems
 

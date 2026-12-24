@@ -98,10 +98,12 @@ SLABS_PRIMARY = ", ".join((
 SLABS_INK = '.editorial-layout:is([data-editorial-view="marquee"], [data-editorial-view="cinema"]) .editorial-header'
 SLABS = f"{SLABS_PRIMARY}, {SLABS_INK}"
 
-# Sections the templates fill with one solid colour (a decision callout, a verdict).
+# Sections the templates fill with one solid colour (a decision callout, a verdict). An alert takes the accent
+# colour, the others the primary one.
+ALERT_SLAB = '[data-redesign-layout="alert"] .report-primary section'
 SECTION_SLABS = ", ".join((
     ':is([data-redesign-layout="weekly"], [data-redesign-layout="decision"], '
-    '[data-redesign-layout="investigation"], [data-redesign-layout="alert"]) .report-primary section',
+    '[data-redesign-layout="investigation"]) .report-primary section',
     '.workspace-panel[data-workspace-role="verdict"] > section',
 ))
 
@@ -120,13 +122,15 @@ def expand(source, theme_id, extra=None):
     any name in ``THEME_SLOTS`` (a list is wrapped in ``:is()``; ``stat`` is
     the tile, not the list around it, and ``figure`` skips a picture inside a
     figure), ``%cta%`` the button slot plus the delivery book's command, and
-    ``%slabs%`` the heroes (``%slabp%`` primary, ``%slabi%`` ink) and ``%slabsec%`` the sections a template fills with one solid colour. ``extra``
+    ``%slabs%`` the heroes (``%slabp%`` primary, ``%slabi%`` ink) and ``%slabsec%`` the sections a template fills
+    with one solid colour (``%slabalert%`` the one in the accent colour). ``extra``
     adds more ``%name%`` selector groups. Blank lines are dropped.
     """
     from template_themes import THEME_SLOTS, theme_scope
 
     scope = theme_scope(theme_id)
-    groups = {"slabs": SLABS, "slabp": SLABS_PRIMARY, "slabi": SLABS_INK, "slabsec": SECTION_SLABS, **(extra or {})}
+    groups = {"slabs": SLABS, "slabp": SLABS_PRIMARY, "slabi": SLABS_INK, "slabsec": SECTION_SLABS,
+              "slabalert": ALERT_SLAB, **(extra or {})}
     names = "|".join(sorted((*THEME_SLOTS, "cta", *groups), key=len, reverse=True))
 
     def token(match):
@@ -297,7 +301,7 @@ __TOKENS__
 }
 ROOT:dir(rtl) { --mat-light-x: 1; }
 
-/* The templates' own tints, lines and panel fills follow the material, so a boxed section is a visible box */
+/* The templates' own tints and lines */
 ATL :is(main, .editorial-layout) {
   --report-wash: var(--mat-wash); --report-leaf: var(--mat-wash); --workspace-tinted: var(--mat-wash);
   --public-tint: var(--mat-wash); --desk-muted: var(--mat-wash); --editorial-tint: var(--mat-wash);
@@ -312,7 +316,7 @@ ATL :is(main, .editorial-layout) {
 }
 
 /* Cards */
-ATL :is(%card%, %figure%) { --deco-paper: var(--mat-paper); }
+ATL :is(%card%, %figure%) { --deco-paper: var(--mat-paper); --ui-focus: var(--color-ring); }
 ATL %card% {
   background-color: var(--mat-surface);
   background-image: var(--mat-texture), var(--mat-sheen);
@@ -362,9 +366,12 @@ ATL main :is(.catalog-grid, [class$="-grid"], [class$="-features"]) { gap: var(-
 ATL .landing-features { display: grid; gap: var(--mat-gap); }
 ATL main :is(.dashboard-kpis, dl.catalog-grid) { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 
-/* On a solid block, decorations fade into the block and take its text colour, and the focus ring does too */
+/* Solid blocks */
 ATL :is(%slabp%, %slabsec%) { --deco-paper: var(--color-primary); --deco-accent: currentColor; --ui-focus: var(--color-on-primary); }
 ATL %slabi% { --deco-paper: var(--color-foreground); --deco-accent: currentColor; --ui-focus: var(--color-background); }
+ATL %slabalert% { --deco-paper: var(--color-accent); --deco-accent: currentColor; --ui-focus: var(--color-on-accent); }
+ATL section:focus-visible { outline-color: var(--color-ring); }
+ATL .site-library > header :focus-visible { outline-color: var(--ui-focus); }
 
 /* Stats and figures */
 ATL %stat% {
@@ -389,7 +396,9 @@ ATL main :is(.catalog-table, .dashboard-table-region) {
   border-radius: var(--mat-radius);
   box-shadow: var(--mat-elevation-1);
   backdrop-filter: var(--mat-blur);
+  --ui-focus: var(--color-ring);
 }
+ATL main :is(.catalog-table, .dashboard-table-region):focus-visible { outline-offset: -3px; }
 ATL %table% :is(table, tbody tr, th, td) { background-color: transparent; border-color: var(--mat-edge); }
 ATL %table% thead { background-color: var(--mat-wash); color: var(--color-muted-foreground); }
 ATL %table% thead th { color: inherit; }
@@ -399,7 +408,7 @@ __EXTRA__
 }
 }
 
-/* Print: the material adds nothing. Ink on paper, whatever the mode */
+/* Print */
 @media print {
   ROOT[data-design-theme] {
     color-scheme: light;
@@ -443,7 +452,7 @@ ATL %hero%:not(%slabs%) {
 """
 
 _SOFT_EXTRA = _PANEL_HERO + """
-/* Soft 3D: the raised parts are lit from one side, the wells are pressed in */
+/* Soft 3D */
 ATL %hero%:not(%slabs%) { box-shadow: var(--mat-elevation-3); }
 ATL %cta%[data-action-kind="secondary"] { background-color: var(--mat-surface); }
 ATL %figure% img { box-shadow: var(--mat-pressed); }

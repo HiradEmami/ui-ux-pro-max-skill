@@ -519,8 +519,9 @@ class CelebrationTest(unittest.TestCase):
     def test_a_flight_from_outside_the_target_is_clipped_so_the_page_does_not_scroll_sideways(self):
         item = BY_ID["shooting-star"]
         self.assertRegex(item.css, r"@keyframes deco-star-streak \{\s*from \{ translate: calc\(var\(--dlb-flip, 1\) \* 15rem\)")
-        target = " ".join(body for selector, body in _rules(item.css) if selector == "%SEL%")
-        self.assertEqual(_declared(target, "overflow-x"), "clip")
+        clipped = [selector for selector, body in _rules(item.css) if _declared(body, "overflow-x")]
+        self.assertEqual(clipped, ["%SEL%:not(:has(:focus-visible))"], "a clip would cut a focus ring at the edge")
+        self.assertIn("overflow-x: clip", item.css)
         self.assertIn("clips what leaves its sides", item.description)
 
     def test_celebrations_that_pop_in_on_load_play_once(self):

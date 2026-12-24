@@ -204,7 +204,7 @@ def build_page_theme(brief, themes, context, design_theme=None):
     """Emit only the overridden modes, leaving inherited modes on the shared stylesheet.
 
     On a design theme with a palette, brand seeds change only the roles they set. A palette ID asks for that
-    whole palette, so it replaces the theme's.
+    whole palette, so it replaces the theme's on screen; print stays with the theme, which prints ink on paper.
     """
     if themes is None:
         return ""
@@ -214,10 +214,13 @@ def build_page_theme(brief, themes, context, design_theme=None):
         if themes.get(mode):
             options = _resolved_options(themes[mode], context[mode])
             design = _mode_design(brief, mode, options, "page")
-            if options["palette_id"] is None and design_theme and effective_colors(design_theme, mode) is not None:
+            themed = design_theme and effective_colors(design_theme, mode) is not None
+            if themed and options["palette_id"] is None:
                 rules.append(_page_seed_css(design, mode, options, context, design_theme))
-            else:
-                rules.append(_mode_css(design, mode, context["default"]))
+                continue
+            css = _mode_css(design, mode, context["default"])
+            # The rules stand outside the layers, so without the media query they would beat the theme's print reset.
+            rules.append(f"@media not print {{\n{css}}}\n" if themed else css)
     return "".join(rules)
 
 

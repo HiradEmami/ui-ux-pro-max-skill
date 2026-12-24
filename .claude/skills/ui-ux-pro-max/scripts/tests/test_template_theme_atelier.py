@@ -291,6 +291,8 @@ class PresentationTests(unittest.TestCase):
         narrow = "font-size: clamp(2.25rem, 1rem + 3.4vw, 3.6rem);"
         self.assertIn(narrow, styles_on(self.page("account-sign-in"), "main h1"))
         self.assertIn(narrow, styles_on(self.page(width="reading"), "main h1"))
+        landing = [styles_on(self.page("landing", **options), "#landing-title") for options in ({}, {"width": "reading"})]
+        self.assertEqual(["5.75rem" in css for css in landing], [True, False], "a hero title follows the column too")
         for options in ({}, {"width": "wide"}, {"density": "compact"}):
             with self.subTest(options=options):
                 self.assertNotIn(narrow, styles_on(self.page(**options), "main h1"))
@@ -365,6 +367,31 @@ class ScopeAndCssTests(unittest.TestCase):
         self.assertIn("background-color: transparent", blocks[0], "colour blocks print as outlined boxes")
         self.assertIn("color: CanvasText", blocks[0])
 
+    def test_the_focus_ring_shows_on_the_solid_blocks(self):
+        # The ring stands outside the button, so on a solid block it must differ from the block and not from the paper.
+        for key, block, ink in (
+            ("quality-incident-timeline", "primary", "on_primary"),
+            ("event-festival-lineup", "foreground", "background"),
+        ):
+            page = template_selectors.parse_html(render(key))
+            solid = f"background-color: var(--color-{block});"
+            css = next(
+                css for css in (styles_on(page, f".{name}") for node in page.elements for name in sorted(node.classes))
+                if solid in css and "--ui-focus:" in css
+            )
+            self.assertIn(f"--ui-focus: var(--color-{ink.replace('_', '-')});", css)
+            for mode in themes.MODES:
+                colors = themes.effective_colors("atelier", mode)
+                with self.subTest(template=key, mode=mode):
+                    self.assertGreaterEqual(themes._contrast_ratio(colors[ink], colors[block]), 3)
+        self.assertEqual(atelier.CSS.count("--ui-focus:"), 3, "one per kind of solid block")
+        rings = re.findall(r":focus-visible \{ outline: ([^;]*);", atelier.CSS)
+        self.assertEqual(rings, ["2px solid var(--ui-focus, var(--color-ring))"] * 2, "links and buttons, and fields")
+        # A solid section that takes the focus itself has its ring on the paper around it.
+        page = template_selectors.parse_html(render("dev-report-owner-weekly"))
+        ring = [css for css in styles_on(page, "main .report-primary section[tabindex]").splitlines() if "outline" in css]
+        self.assertIn("outline-color: var(--color-ring);", ring[-1])
+
     def test_the_colour_check_no_longer_mistakes_white_space_for_a_colour(self):
         css = f"{SCOPE} main p {{ white-space: nowrap; }}"
         self.assertEqual(themes.css_problems(css, "atelier"), [])
@@ -379,10 +406,13 @@ class ScopeAndCssTests(unittest.TestCase):
         self.assertNotRegex(css, r"\brgba?\(")
 
     def test_focus_is_a_visible_ring_of_at_least_two_pixels(self):
-        focus = [body for _, selector, body in rules(atelier.CSS) if ":focus-visible" in selector]
+        focus = [body.strip() for _, selector, body in rules(atelier.CSS) if ":focus-visible" in selector]
+        recolored = "outline-color: var(--color-ring);"    # a focused solid section keeps the width of its ring
+        self.assertEqual(focus.count(recolored), 1)
+        focus.remove(recolored)
         self.assertGreaterEqual(len(focus), 2)
         for body in focus:
-            match = re.search(r"outline:\s*(\d+)px solid var\(--color-ring\)", body)
+            match = re.search(r"outline:\s*(\d+)px solid var\((?:--ui-focus, var\()?--color-ring\)", body)
             self.assertIsNotNone(match, body)
             self.assertGreaterEqual(int(match.group(1)), 2)
 

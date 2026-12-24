@@ -807,6 +807,19 @@ class ThemedSiteTests(unittest.TestCase):
         self.assertEqual(set(colors), {*themes.PALETTE_VARS, "--color-outline-text"})
         self.assertNotEqual(colors["--color-background"], LIGHT["background"])
 
+    def test_a_pages_palette_id_leaves_print_to_the_theme(self):
+        # Its rules stand outside the layers, where they would beat the theme's print reset: a dark page would print dark.
+        site = self.export("printed", themes={"default": "dark"}, pages=[
+            {"template": "landing", "slug": "page", "themes": {"dark": {"palette_id": "generated-deeper"}}},
+        ])
+        css = self.text(site, "pages/page/page.css")
+        placed = [
+            (prelude, body.count("--color-background:")) for prelude, body in themes._split_blocks(css)
+            if body and "--color-background:" in body
+        ]
+        self.assertEqual(placed, [("@media not print", 2)], "one rule for the mode and one for the system setting")
+        self.assertEqual(css.count("{"), css.count("}"))
+
     def test_brand_icon_takes_its_colors_from_the_theme(self):
         site = self.export(brand={"name": "Acme"})
         self.assertIn("#7A2E1D", self.text(site, "assets/brand.svg").upper())
@@ -1218,7 +1231,9 @@ class ConflictCheckTests(unittest.TestCase):
 
     def test_a_target_that_does_not_parse_is_rejected(self):
         # An unclosed bracket makes a browser drop every later decoration and the theme's own CSS.
-        for target in ("main :is(h2, h3", "main h2)", "main h2 >", "main [class='x", "2col", "main h2 ! x", "main |h2"):
+        for target in ("main :is(h2, h3", "main h2)", "main h2 >", "main [class='x", "2col", "main h2 ! x", "main |h2",
+                       'main [class*=card"] h2', "main [class*=card'] h2", "main h2:lang([)", "main [data-x=a(b] h2",
+                       "main [class='a\nb'] h2"):
             with self.subTest(target=target):
                 problems = themes.check_theme(self.trial_with(("heading-rule", target)))
                 self.assertEqual(len(problems), 1, problems)
@@ -1296,6 +1311,24 @@ class PaintedTargetTests(unittest.TestCase):
                 self.assertIn("uses none of ::after there", found[0])
                 self.assertNotIn(":not(nav)", found[0], "a link is never a nav, so that would change nothing")
                 self.assertEqual(themes.rendered_conflicts(pairs, self.PAGE.replace("<nav><a href='/in'>Inside</a></nav>", "")), [])
+
+    def test_a_button_that_a_script_enables_can_hold_two_rings(self):
+        # The markup shows the submit button of every catalog form as disabled, and the page script enables it.
+        html = render_page.render_page("Habit Tracker", "account-recovery")
+        page = template_selectors.parse_html(html)
+        self.assertTrue(page.select(".catalog-form button[disabled]"))
+        for button in ("button", "main button:not(:disabled)", "main button:enabled"):
+            with self.subTest(button):
+                (message,) = themes.rendered_conflicts((("two-tone-focus", "section"), ("tactile-press", button)), html)
+                self.assertIn("catalog-button", message)
+
+    def test_a_long_narrowing_is_offered_only_when_it_leaves_something(self):
+        html = render_page.render_page("Habit Tracker", "account-recovery")
+        page = template_selectors.parse_html(html)
+        hero = themes.THEME_SLOTS["hero"]
+        self.assertFalse(page.select(f"main header:not({hero})"))
+        (message,) = themes.rendered_conflicts((("double-frame", "hero"), ("plate-label", "main header")), html)
+        self.assertNotIn("narrow 'plate-label'", message)
 
     def test_narrowing_spares_the_elements_the_other_decoration_paints(self):
         pairs = (self.WINK, ("hop-arrow", "a[href]"))
@@ -1627,6 +1660,27 @@ class RenderTimeConflictTests(DerivedThemeCase):
         self.assertEqual(themes.check_theme(theme), [])
         with self.assertRaisesRegex(ValueError, "both use ::after on 3 real elements"):
             render_page.render_page(BRIEF, "account-recovery", design_theme="rest-probe")
+
+    def test_a_focus_ring_on_a_container_leaves_alone_what_cannot_take_the_focus(self):
+        # two-tone-focus paints `main :focus-visible`; a card and a heading of this page never have the focus.
+        pairs = (("two-tone-focus", "main"), ("lift-shadow", "main article"))
+        page = "<main><article><h2>t</h2><a href='/a'>a</a></article></main>"
+        self.assertEqual(len(themes.uncertain_pairs(pairs)), 1)
+        self.assertEqual(themes.rendered_conflicts(pairs, page), [])
+        self.assertEqual(len(themes.rendered_conflicts(pairs, page.replace("<article>", "<article tabindex='0'>"))), 1)
+
+    def test_a_target_that_lets_go_while_the_other_holds_does_not_clash(self):
+        page = "<main><section data-section-kind='steps'><h2>t</h2></section></main>"
+        hovered = ("heading-rule", "main section > h2:hover")
+        doodles = ("star-doodles", "[data-section-kind] h2")
+        advice = "[data-section-kind] h2:not(main section > h2:hover)"
+        problems = themes.rendered_conflicts((hovered, doodles), page)
+        self.assertEqual(len(problems), 1)
+        self.assertIn(f"write {advice!r} for it", problems[0])
+        self.assertEqual(themes.rendered_conflicts((hovered, ("star-doodles", advice)), page), [], "the advice works")
+        # Leaving out the hovered title of another place does not spare this one.
+        other = "[data-section-kind] h2:not(footer h2:hover)"
+        self.assertEqual(len(themes.rendered_conflicts((hovered, ("star-doodles", other)), page)), 1)
 
     def test_a_template_without_that_element_renders_and_the_helper_lists_the_clashing_ones(self):
         self.register(self.derived("doodle-probe", extra=(("star-doodles", STEPS_H2),)))

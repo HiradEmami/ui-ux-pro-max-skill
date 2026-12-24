@@ -241,12 +241,28 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(self.select('a:lang(en)'), ["a", "a#second"])
 
     def test_form_state_pseudo_classes(self):
-        self.assertEqual(self.select("input:checked"), ["input"])
-        self.assertEqual(self.select("button:disabled"), ["button"])
         self.assertEqual(self.select("input:required"), ["input"])
         self.assertEqual(self.select("input:not([type=checkbox], [type=hidden])"), ["input", "input"])
         self.assertEqual(self.select("a:link"), ["a", "a#second", "a"])
-        self.assertEqual(self.select("input:enabled"), ["input", "input", "input"])
+
+    def test_a_control_can_change_its_state(self):
+        # A template script enables a submit button that the markup shows as disabled, and a visitor ticks a box.
+        for state in ("disabled", "enabled"):
+            with self.subTest(state):
+                self.assertEqual(self.select(f"button:{state}"), ["button"])
+                self.assertEqual(self.select(f"button:not(:{state})"), ["button"])
+                self.assertEqual(self.select(f"h2:{state}"), [], "no control")
+                self.assertEqual(self.select(f"h2:not(:{state})"), ["h2", "h2"])
+        self.assertEqual(self.select("input:checked"), ["input"] * 3)
+        self.assertEqual(self.select("input:not(:checked)"), ["input"] * 3)
+        self.assertEqual(self.select("input:read-write"), ["input"] * 3)
+        self.assertEqual(self.select("h2:read-only"), ["h2", "h2"])
+        self.assertEqual(self.select("h2:is(:read-write, :not(:read-only))"), [])
+
+    def test_the_place_among_siblings_in_a_state_can_be_any(self):
+        self.assertEqual(self.select("nav a:nth-child(1 of :hover)"), ["a", "a#second"])
+        self.assertEqual(self.select("nav a:nth-child(1 of .first:hover)"), ["a"])
+        self.assertEqual(self.select("nav a:nth-child(2 of a)"), ["a#second"])
 
     def test_state_pseudo_classes_and_unknown_ones_may_match(self):
         for pseudo in (":hover", ":focus-visible", ":focus-within", ":active", ":target", ":something-new"):
@@ -263,6 +279,21 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(self.select("nav:not(:has(a:focus-visible))"), ["nav"])
         self.assertEqual(self.select("nav a:not(:nth-child(1 of :hover))"), ["a", "a#second"])
         self.assertEqual(self.select("nav a:not(.first, :hover)"), ["a#second"], "the part the markup decides still excludes")
+        self.assertEqual(self.select("nav a:not(:is(.first, :hover))"), ["a#second"], "also inside :is()")
+        self.assertEqual(self.select("nav a:not(:not(.first:hover))"), ["a"], "only the first link can be .first:hover")
+
+    def test_a_focus_state_needs_an_element_that_can_take_the_focus(self):
+        page = ts.parse_html(
+            '<main><h2>t</h2><article class="card"><p>x</p></article><article class="card"><p><a href="/a">a</a></p></article>'
+            '<a>no link</a><p tabindex="-1">s</p><button>b</button><button disabled>c</button><input type="hidden"><input>'
+            '<details><summary>d</summary></details><p contenteditable>e</p><div class="preset-tabs-panel">f</div></main>'
+        )
+        found = [f"{node.tag}{node.text.strip()}" for node in page.select("main :focus-visible")]
+        self.assertEqual(found, ["aa", "ps", "buttonb", "buttonc", "input", "summaryd", "pe", "divf"],
+                         "a script enables disabled buttons and gives a tab panel its tabindex")
+        self.assertEqual([node.text.strip() for node in page.select(".card:focus-within")], ["a"])
+        self.assertEqual(len(page.select(".card:not(:focus-within)")), 2, "at rest neither card holds the focus")
+        self.assertEqual(len(page.select(".card:is(:hover, :focus-within)")), 2)
 
     def test_the_pseudo_classes_the_markup_decides_split_the_page_in_two(self):
         everything = len(self.document.elements)
@@ -297,6 +328,18 @@ class MatcherTests(unittest.TestCase):
         self.assertEqual(self.document.by_tag["h2"][1].direction, "rtl")
         self.assertTrue(h2.is_element)
         self.assertFalse(self.document.root.is_element)
+
+
+class RawArgumentTests(unittest.TestCase):
+    def test_what_would_swallow_the_rules_after_it_does_not_parse(self):
+        for selector in ('h2:lang(/*)', 'h2:lang("a\nb")', "h2:lang(\\)", 'h2:lang("en)', "h2:unknown([)"):
+            with self.subTest(selector):
+                self.assertIsNone(ts.split_list(selector))
+
+    def test_quotes_and_escapes_in_arguments_still_parse(self):
+        for selector in ('h2:lang("en")', "h2:lang('en')", 'h2:unknown("a)b")', "h2:unknown(a\\)b)", 'h2:unknown("/*")'):
+            with self.subTest(selector):
+                self.assertIsNotNone(ts.split_list(selector))
 
 
 class StaticAnalysisTests(unittest.TestCase):

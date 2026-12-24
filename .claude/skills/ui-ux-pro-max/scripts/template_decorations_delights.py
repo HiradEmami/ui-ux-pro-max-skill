@@ -2556,17 +2556,17 @@ DECORATIONS = (
         family='delights',
         kind='celebration',
         name='Shooting star',
-        description='A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. The target clips what leaves its sides, so the flight does not widen the page. Reduced motion shows the parked star and its dust.',
+        description='A four-point star with a fading tail streaks across the top corner of a hero once when the page loads, slows and parks there, then three stardust sparkles pop in behind it. The target clips what leaves its sides, so the flight does not widen the page; it stops clipping while something in it shows a focus ring. Reduced motion shows the parked star and its dust.',
         css=(
             '%SEL% {\n'
             '  position: relative;\n'
-            '  overflow-x: clip;\n'
             '  isolation: isolate;\n'
             '  --dlb-a: %ACCENT%;\n'
             '  --dlb-b: var(--deco-accent-2, color-mix(in srgb, %ACCENT% 58%, currentColor));\n'
             '  --dlb-c: color-mix(in srgb, %ACCENT% 52%, %PAPER%);\n'
             '  --dlb-flip: 1;\n'
             '}\n'
+            '%SEL%:not(:has(:focus-visible)) { overflow-x: clip; }\n'
             '%SEL%:dir(rtl) {\n'
             '  --dlb-flip: -1;\n'
             '}\n'
@@ -2594,6 +2594,7 @@ DECORATIONS = (
             '  background: linear-gradient(90deg, var(--dlb-a), var(--dlb-b));\n'
             '  mask-image: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 120 64\'%3E%3Cdefs%3E%3ClinearGradient id=\'t\' gradientUnits=\'userSpaceOnUse\' x1=\'22\' y1=\'44\' x2=\'118\' y2=\'6\'%3E%3Cstop offset=\'0\'/%3E%3Cstop offset=\'1\' stop-opacity=\'0\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill=\'url(%23t)\' d=\'M22 40.5L118 6L24 48Z\'/%3E%3Cpath fill=\'url(%23t)\' fill-opacity=\'.55\' d=\'M22 47.5L100 26L22 51Z\'/%3E%3Cpath d=\'M20 28C22.1 38.2 25.8 41.9 36 44C25.8 46.1 22.1 49.8 20 60C17.9 49.8 14.2 46.1 4 44C14.2 41.9 17.9 38.2 20 28Z\'/%3E%3C/svg%3E");\n'
             '  transform-origin: 17% 69%;\n'
+            '  transform: translateX(calc((1 - var(--dlb-flip, 1)) * 33%)) scaleX(var(--dlb-flip, 1));\n'
             '  opacity: .9;\n'
             '  animation: deco-star-streak 1.35s cubic-bezier(.1, .75, .25, 1) .12s 1 backwards;\n'
             '}\n'

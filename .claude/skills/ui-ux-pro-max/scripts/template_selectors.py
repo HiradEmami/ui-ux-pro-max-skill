@@ -48,13 +48,26 @@ VOID_ELEMENTS = frozenset(
 # The pseudo-classes ``_match_pseudo`` decides from the markup. Any other one is a state the element may be in.
 _DECIDED_PSEUDOS = frozenset(
     "root first-child last-child only-child first-of-type last-of-type only-of-type empty link any-link "
-    "checked disabled enabled required optional read-only read-write".split()
+    "required optional".split()
 )
+# States of a form control, with the tags that can be in them. The markup shows only the first moment: the
+# templates render a submit button as disabled and their script enables it, and a visitor ticks a checkbox.
+_CONTROLS = frozenset({"button", "input", "select", "textarea", "option", "optgroup", "fieldset"})
+_CONTROL_STATES = {
+    "checked": frozenset({"input", "option"}), "disabled": _CONTROLS, "enabled": _CONTROLS,
+    "read-only": frozenset({"input", "textarea"}), "read-write": frozenset({"input", "textarea"}),
+}
+# Of the states, these need an element that can take the focus, which the markup does show.
+_FOCUS_STATES = frozenset({"focus", "focus-visible", "focus-within"})
+# Elements without a tabindex in the markup that a template script gives one (template_preset_tabs).
+_FOCUSED_BY_SCRIPT = frozenset({"preset-tabs-panel"})
 _LEGACY_PSEUDO_ELEMENTS = frozenset({"before", "after", "first-line", "first-letter"})
 _SELECTOR_LIST_PSEUDOS = frozenset({"is", "where", "matches", "any", "-webkit-any", "-moz-any"})
 _NTH_CHILD = frozenset({"nth-child", "nth-last-child"})
 _NTH_TYPE = frozenset({"nth-of-type", "nth-last-of-type"})
 _CASE_INSENSITIVE_ATTRIBUTES = frozenset({"type", "dir", "rel", "method", "target", "align"})
+
+_CLOSING = {"(": ")", "[": "]", "{": "}"}
 
 _ESCAPED = r"\\(?:[0-9a-fA-F]{1,6}[ \t\n]?|.)"
 _IDENT = re.compile(rf"(?:--|-?(?:[^\W\d]|{_ESCAPED}))(?:[\w-]|{_ESCAPED})*", re.S)
@@ -235,19 +248,15 @@ class _Parser:
         if quote in ("'", '"'):
             self.pos += 1
             start = self.pos
-            while self.pos < len(self.text) and self.text[self.pos] != quote:
+            while self.pos < len(self.text) and self.text[self.pos] not in (quote, "\n", "\r", "\f"):
                 self.pos += 2 if self.text[self.pos] == "\\" else 1
-            if self.pos >= len(self.text):
+            if self.peek() != quote:
                 self.error("Unclosed string")
             value = _unescape(self.text[start:self.pos])
             self.pos += 1
         else:
-            start = self.pos
-            while self.pos < len(self.text) and self.text[self.pos] not in " \t\r\n\f]":
-                self.pos += 1
-            value = _unescape(self.text[start:self.pos])
-            if not value:
-                self.error("Expected an attribute value")
+            # Without quotes CSS takes a name only. Anything else, such as card", spoils the rules after it.
+            value = self.ident()
         self.skip_space()
         if self.peek() and self.peek() in "iIsS":
             flag = self.peek().lower()
@@ -260,21 +269,26 @@ class _Parser:
     def raw_arguments(self):
         """Consume ``( ... )`` at the cursor and return the text inside, keeping nested brackets whole."""
         self.expect("(")
-        start, depth, quote = self.pos, 1, ""
+        start, open_brackets, quote = self.pos, [")"], ""
         while self.pos < len(self.text):
             char = self.text[self.pos]
-            if quote:
-                if char == "\\":
-                    self.pos += 1
-                elif char == quote:
+            if char == "\\":
+                self.pos += 1
+            elif quote:
+                if char in "\n\r\f":
+                    self.error("Unclosed string")
+                if char == quote:
                     quote = ""
+            elif self.text.startswith("/*", self.pos):
+                self.error("A comment is not allowed here")
             elif char in "\"'":
                 quote = char
-            elif char == "(":
-                depth += 1
-            elif char == ")":
-                depth -= 1
-                if depth == 0:
+            elif char in _CLOSING:
+                open_brackets.append(_CLOSING[char])
+            elif char in ")]}":
+                if char != open_brackets.pop():
+                    self.error("Brackets do not match")
+                if not open_brackets:
                     inner = self.text[start:self.pos]
                     self.pos += 1
                     return inner
@@ -557,6 +571,10 @@ def parse_html(markup):
 
 # ---------------------------------------------------------------------------
 # Matching
+#
+# Markup does not say whether an element is hovered or focused, so matching has two strengths. By default an
+# element matches when it can match in some state. With ``sure`` it must match in every state. ``:not(X)``
+# turns one into the other: an element can match ``:not(X)`` unless it is sure to match X.
 
 
 def matches(node, selector):
@@ -565,52 +583,54 @@ def matches(node, selector):
     return any(_match_complex(node, item) for item in parsed)
 
 
-def _match_complex(node, item):
-    return _match_from(node, item.parts, len(item.parts) - 1)
+def _match_complex(node, item, sure=False):
+    return _match_from(node, item.parts, len(item.parts) - 1, sure)
 
 
-def _match_from(node, parts, index):
+def _match_from(node, parts, index, sure):
     combinator, compound = parts[index]
-    if not _match_compound(node, compound):
+    if not _match_compound(node, compound, sure):
         return False
     if index == 0:
         return True
     if combinator == ">":
         parent = node.parent
-        return parent.parent is not None and _match_from(parent, parts, index - 1)
+        return parent.parent is not None and _match_from(parent, parts, index - 1, sure)
     if combinator == " ":
         parent = node.parent
         while parent.parent is not None:
-            if _match_from(parent, parts, index - 1):
+            if _match_from(parent, parts, index - 1, sure):
                 return True
             parent = parent.parent
         return False
     siblings = node.parent.children
     if combinator == "+":
-        return node.position > 0 and _match_from(siblings[node.position - 1], parts, index - 1)
+        return node.position > 0 and _match_from(siblings[node.position - 1], parts, index - 1, sure)
     if combinator == "~":
-        return any(_match_from(siblings[earlier], parts, index - 1) for earlier in range(node.position - 1, -1, -1))
+        return any(
+            _match_from(siblings[earlier], parts, index - 1, sure) for earlier in range(node.position - 1, -1, -1)
+        )
     raise SelectorError(f"Unknown combinator {combinator!r}")
 
 
-def _match_compound(node, compound):
+def _match_compound(node, compound, sure=False):
     memo = node.memo
     if memo is None:
         memo = node.memo = {}
-    key = id(compound)
+    key = ~id(compound) if sure else id(compound)
     result = memo.get(key)
     if result is None:
-        result = memo[key] = _compute_compound(node, compound)
+        result = memo[key] = _compute_compound(node, compound, sure)
     return result
 
 
-def _compute_compound(node, compound):
+def _compute_compound(node, compound, sure):
     if compound.tag is not None and node.tag != compound.tag:
         return False
-    return all(_match_simple(node, simple) for simple in compound.simples)
+    return all(_match_simple(node, simple, sure) for simple in compound.simples)
 
 
-def _match_simple(node, simple):
+def _match_simple(node, simple, sure):
     kind = simple[0]
     if kind == "class":
         return simple[1] in node.classes
@@ -619,18 +639,49 @@ def _match_simple(node, simple):
     if kind == "attr":
         return _match_attribute(node, simple)
     if kind == "is":
-        return any(_match_complex(node, item) for item in simple[1])
+        return any(_match_complex(node, item, sure) for item in simple[1])
     if kind == "not":
-        return not any(_match_complex(node, item) and not _depends_on_state(item) for item in simple[1])
+        return not any(_match_complex(node, item, not sure) for item in simple[1])
     if kind == "has":
-        return any(_match_relative(node, item) for item in simple[1])
+        return any(_match_relative(node, item, sure) for item in simple[1])
     if kind == "nth":
+        if simple[4] is not None and any(_depends_on_state(item) for item in simple[4]):
+            # Which siblings count changes with their states, so any place is possible and none is sure.
+            return not sure and matches(node, simple[4])
         return _match_nth(node, simple)
     if kind == "dir":
         return node.direction == simple[1]
     if kind == "lang":
         return _match_lang(node, simple[1])
-    return _match_pseudo(node, simple[1])
+    if simple[1] in _DECIDED_PSEUDOS:
+        return _match_pseudo(node, simple[1])
+    if simple[1] in _CONTROL_STATES:
+        if node.tag in _CONTROL_STATES[simple[1]]:
+            return not sure
+        editable = node.attrs.get("contenteditable", "false").lower() != "false"
+        return simple[1] == ("read-write" if editable else "read-only")
+    # A state, or a pseudo-class this module does not know: never sure, and possible unless the markup rules it out.
+    return not sure and (simple[1] not in _FOCUS_STATES or _can_take(node, simple[1]))
+
+
+def _can_take(node, state):
+    """True when an element can be in a focus state: it, or for ``:focus-within`` something in it, takes the focus."""
+    return _focusable(node) or state == "focus-within" and any(_focusable(inner) for inner in node.descendants())
+
+
+def _focusable(node):
+    attrs = node.attrs
+    if "tabindex" in attrs or not _FOCUSED_BY_SCRIPT.isdisjoint(node.classes):
+        return True
+    if attrs.get("contenteditable", "false").lower() != "false":
+        return True
+    if node.tag in ("a", "area"):
+        return "href" in attrs
+    if node.tag == "input":
+        return attrs.get("type", "").lower() != "hidden"    # a disabled control counts: a script may enable it
+    if node.tag in ("audio", "video"):
+        return "controls" in attrs
+    return node.tag in ("button", "select", "textarea", "summary", "iframe", "dialog")
 
 
 def _depends_on_state(item):
@@ -718,10 +769,10 @@ def _match_nth(node, simple):
     return remainder == 0 and steps >= 0
 
 
-def _match_relative(node, item):
+def _match_relative(node, item, sure):
     combinator = item.parts[0][0] or " "
     for candidate in _related(node, combinator):
-        if _match_compound(candidate, item.parts[0][1]) and _match_forward(candidate, item.parts, 0):
+        if _match_compound(candidate, item.parts[0][1], sure) and _match_forward(candidate, item.parts, 0, sure):
             return True
     return False
 
@@ -737,17 +788,18 @@ def _related(node, combinator):
     return siblings[node.position + 1:]
 
 
-def _match_forward(node, parts, index):
+def _match_forward(node, parts, index, sure):
     if index == len(parts) - 1:
         return True
     combinator, compound = parts[index + 1]
     return any(
-        _match_compound(candidate, compound) and _match_forward(candidate, parts, index + 1)
+        _match_compound(candidate, compound, sure) and _match_forward(candidate, parts, index + 1, sure)
         for candidate in _related(node, combinator)
     )
 
 
 def _match_pseudo(node, name):
+    """Decide one of ``_DECIDED_PSEUDOS`` from the markup."""
     siblings = node.parent.children
     if name == "root":
         return node.parent.parent is None
@@ -768,21 +820,9 @@ def _match_pseudo(node, name):
         return not node.children and not node.has_text
     if name in ("link", "any-link"):
         return node.tag in ("a", "area") and "href" in node.attrs
-    if name == "checked":
-        return ("checked" in node.attrs and node.tag == "input") or ("selected" in node.attrs and node.tag == "option")
-    if name == "disabled":
-        return "disabled" in node.attrs
-    if name == "enabled":
-        return node.tag in ("input", "button", "select", "textarea", "option") and "disabled" not in node.attrs
     if name == "required":
         return "required" in node.attrs
-    if name == "optional":
-        return node.tag in ("input", "select", "textarea") and "required" not in node.attrs
-    if name in ("read-only", "read-write"):
-        editable = node.tag in ("input", "textarea") and "readonly" not in node.attrs and "disabled" not in node.attrs
-        return editable if name == "read-write" else not editable
-    # State pseudo-classes and anything unknown: the element can be in that state, so it may match.
-    return True
+    return node.tag in ("input", "select", "textarea") and "required" not in node.attrs    # optional
 
 
 # ---------------------------------------------------------------------------

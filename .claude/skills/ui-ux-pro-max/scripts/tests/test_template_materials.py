@@ -18,6 +18,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import template_materials as materials
+import template_selectors
 import template_theme_clay  # noqa: F401  (registers the theme, as the other theme tests do)
 import template_theme_intaglio  # noqa: F401
 import template_theme_prism  # noqa: F401
@@ -332,8 +333,39 @@ class ComponentTests(unittest.TestCase):
         for material in SHIPPED:
             css = css_of(material)
             with self.subTest(material=material):
-                self.assertNotIn("outline", css)
+                # The exceptions change its colour or place, never its width: a solid section that has the focus
+                # itself has its ring on the page around it, the page filter stands in the solid header of a site's
+                # index page, and the ring of a scrolling table takes the colour for the table's own surface, so it
+                # stands on that surface.
+                self.assertEqual(re.findall(r"[^{};]*outline[^;}]*", css), [
+                    " outline-color: var(--color-ring)", " outline-color: var(--ui-focus)", " outline-offset: -3px",
+                ])
+                self.assertIn(f"{SCOPE} .site-library > header :focus-visible {{ outline-color: var(--ui-focus); }}", css)
+                self.assertIn(f"{SCOPE} section:focus-visible {{ outline-color: var(--color-ring); }}", css)
                 self.assertNotRegex(css, r"display:\s*none|visibility:\s*hidden|(?<![-\w])order:|position:\s*absolute")
+
+    def test_the_focus_ring_follows_the_surface_it_stands_on(self):
+        def ring_on(page, css, target):
+            found = [body for _, selector, body in rules(css) if "--ui-focus" in body and page.select(f":is({selector}):is({target})")]
+            self.assertTrue(found, target)
+            return re.search(r"--ui-focus: ([^;]*);", found[-1]).group(1)
+
+        for material in SHIPPED:
+            css = css_of(material)
+            for template, block, ink in (("dev-report-owner-weekly", "primary", "on-primary"),
+                                         ("transit-service-advisory", "accent", "on-accent")):
+                html = render_page.render_page("Habit Tracker", template).replace(
+                    "</section>", '<article class="probe"></article><div class="catalog-table"></div></section>')
+                html = html.replace("<html", f'<html data-design-theme="{PROBE}"', 1)
+                page = template_selectors.parse_html(html)
+                with self.subTest(material=material, template=template):
+                    solid = ".report-primary section"
+                    self.assertEqual(ring_on(page, css, solid), f"var(--color-{ink})")
+                    paper = [body for _, selector, body in rules(css)
+                             if "--deco-paper" in body and page.select(f":is({selector}):is({solid})")]
+                    self.assertIn(f"--deco-paper: var(--color-{block});", paper[-1])
+                    self.assertEqual(ring_on(page, css, f"{solid} .probe"), "var(--color-ring)", "a card is light again")
+                    self.assertEqual(ring_on(page, css, f"{solid} .catalog-table"), "var(--color-ring)")
 
 
 class PrintTests(unittest.TestCase):
