@@ -5,6 +5,7 @@ import json
 import math
 import re
 from copy import deepcopy
+from dataclasses import asdict
 from html import escape
 from pathlib import Path
 
@@ -31,6 +32,13 @@ from template_presentation import PRESENTATION_CSS, is_section_key, presentation
 from template_preset_collection_controls import prepare_collections
 from template_presets import (
     page_navigation_sections, prepare_preset_page, preset_scripts, preset_styles, render_preset_sections,
+)
+from template_describe import describe_json, describe_text
+from template_motion_profiles import (
+    list_profiles, page_needs_script, profile_css, profile_script,
+)
+from template_themes import (
+    THEME_SLOTS, apply_theme, check_rendered_look, list_themes, resolve_look, theme_summary, uncertain_pairs,
 )
 
 
@@ -267,9 +275,38 @@ def _page_design(brief, project_name, *, brand_colors=None, palette_mode=None, p
     return {**design, "typography": typography}
 
 
+_SLOT_WORDS = {
+    "section": re.compile(r"\bsection\b"),
+    "card": re.compile(r"card|\barticle\b"),
+    "heading": re.compile(r"\bh[1-4]\b"),
+}
+
+
+def decorated_slots(look):
+    """Return the slot names a look decorates, for a motion profile's content-visibility rule.
+
+    ``look`` is a ``Look`` from ``resolve_look``, or None. Its decorations are the theme's own and the ones
+    its decoration set placed. A decoration on a named slot counts that slot. A decoration on a literal
+    selector counts the section, card and heading slots that the selector text mentions (``main section > h2``
+    is section and heading).
+    """
+    if look is None:
+        return frozenset()
+    slots = set()
+    for _, target in look.decorations:
+        if target in THEME_SLOTS:
+            slots.add(target)
+            continue
+        slots.update(name for name, pattern in _SLOT_WORDS.items() if pattern.search(target))
+    return frozenset(slots)
+
+
 def render_page(brief, layout, *, content=None, rtl=None, language=None, brand_colors=None,
                 palette_mode=None, palette_id=None, presentation=None, brand=None, brand_profile=None,
-                author_css=(), authored_composition=False):
+                author_css=(), authored_composition=False, design_theme=None, motion_profile=None,
+                decoration_set=None):
+    look = resolve_look(design_theme, decoration_set, motion_profile)
+    theme_id, motion_id = look.theme_id, look.motion_profile
     if brand_profile is not None:
         from template_brand_profile import load_brand_profile
 
@@ -309,15 +346,35 @@ def render_page(brief, layout, *, content=None, rtl=None, language=None, brand_c
 """
     if scripts:
         body += "\n<script>\n" + "\n\n".join(scripts.values()) + "\n</script>\n"
+    if motion_id is not None:
+        runtime = profile_script(motion_id)
+        if runtime and page_needs_script(motion_id, body):
+            body += "\n<script>\n" + runtime.strip().replace("</script", "<\\/script") + "\n</script>\n"
     # Standalone exports embed CSS. Prevent authored strings from ending the style element.
     stylesheet += "\n" + MOTION_STYLES + "\n"
-    stylesheet += "".join(re.sub(r"</style", r"<\\/style", css, flags=re.IGNORECASE) for css in author_css)
+    motion_stylesheet = ""
+    if motion_id is not None:
+        motion_stylesheet = re.sub(
+            r"</style", r"<\\/style", profile_css(motion_id, decorated_slots=decorated_slots(look)),
+            flags=re.IGNORECASE,
+        )
+        if theme_id is None:
+            stylesheet += motion_stylesheet
+            motion_stylesheet = ""
+    author_stylesheet = "".join(re.sub(r"</style", r"<\\/style", css, flags=re.IGNORECASE) for css in author_css)
+    if theme_id is None:
+        stylesheet += author_stylesheet
+        author_stylesheet = ""
     title = content.get("title") if content is not None else None
     design = _page_design(
         brief, title if title is not None else brand.name if brand is not None else default_title,
         brand_colors=brand_colors, palette_mode=palette_mode, palette_id=palette_id,
     )
-    return format_preview_html(
+    theme_stylesheet = ""
+    if theme_id is not None:
+        design, theme_stylesheet = apply_theme(theme_id, design, brand_colors=brand_colors, look=look)
+        theme_stylesheet = re.sub(r"</style", r"<\\/style", theme_stylesheet, flags=re.IGNORECASE)
+    html = format_preview_html(
         design,
         specimen_html=body,
         specimen_css=stylesheet,
@@ -326,8 +383,42 @@ def render_page(brief, layout, *, content=None, rtl=None, language=None, brand_c
         specimen_title_only=locale.explicit or brand is not None,
         specimen_brand=brand,
         specimen_in_frame=False,
+        specimen_design_theme=theme_id,
+        specimen_theme_css=theme_stylesheet,
+        specimen_author_css=author_stylesheet,
+        specimen_motion_profile=motion_id,
+        specimen_motion_css=motion_stylesheet,
     )
+    # Targets that may overlap but are not proven to are settled here, on the real page. A look with none
+    # (no theme, boring-default, the shipped themes, every decoration set) parses nothing.
+    check_rendered_look(look, html, f"template {layout!r}")
+    return html
 
+
+
+def check_theme_on_templates(design_theme, keys=None, *, brief="B2B analytics SaaS", decoration_set=None,
+                             motion_profile=None):
+    """Render templates with a theme and return the clashes its decorations have on them: ``{template: message}``.
+
+    ``check_theme`` rejects only decorations that certainly share an element. Decorations on targets that
+    may overlap are settled on a rendered page, which ``render_page`` and ``export_site`` do for you. This helper
+    asks the same question of many templates at once, for example to test a new theme. ``keys`` defaults to
+    every template. The result is empty when the theme is clean; and when the look has no uncertain pair
+    nothing is rendered at all.
+    """
+    look = resolve_look(design_theme, decoration_set, motion_profile)
+    if look.theme_id is None or not uncertain_pairs(tuple(look.decorations)):
+        return {}
+    clashes = {}
+    for key in ([entry["key"] for entry in library_index()] if keys is None else keys):
+        try:
+            render_page(brief, key, design_theme=design_theme, decoration_set=decoration_set,
+                        motion_profile=motion_profile)
+        except ValueError as error:
+            if not str(error).startswith("Design theme "):
+                raise
+            clashes[key] = str(error)
+    return clashes
 
 _BUNDLE_RENDER_FIELDS = {"brief", "language", "rtl", "brand_colors", "palette_mode", "palette_id"}
 
@@ -378,10 +469,19 @@ def render_page_data(data_dir, *, brand_profile=None):
 
     bundle = load_data_bundle(data_dir)
     config = bundle.config
-    unknown = config.keys() - _BUNDLE_RENDER_FIELDS - {"template", "presentation", "brand", "brand_profile"}
+    unknown = config.keys() - _BUNDLE_RENDER_FIELDS - {
+        "template", "presentation", "brand", "brand_profile", "design_theme", "motion_profile", "decoration_set",
+    }
     if unknown:
         raise ValueError("config.json has unexpected fields: " + ", ".join(sorted(unknown)))
     settings = _bundle_render_settings(config)
+    # resolve_look checks the three look fields, so the errors name config.json. The raw values go on:
+    # render_page resolves them again, and "none" must not reach it as None, which means the theme default.
+    resolve_look(config.get("design_theme"), config.get("decoration_set"), config.get("motion_profile"),
+                 prefix="config.json.")
+    for key in ("design_theme", "decoration_set", "motion_profile"):
+        if key in config:
+            settings[key] = config[key]
     settings["brand"] = _bundle_brand(bundle, brand_profile)
     template = config.get("template")
     if not isinstance(template, str) or template not in (*_LAYOUTS, *TEMPLATES):
@@ -410,7 +510,14 @@ def main():
     action.add_argument("--data-dir", type=Path, help="Read config.json, content.json and local assets from this folder")
     action.add_argument("--list", dest="list_templates", action="store_true", help="List available templates")
     action.add_argument("--example", choices=layouts, metavar="TEMPLATE", help="Print editable example JSON")
-    parser.add_argument("--json", action="store_true", help="Print a JSON template list with --list")
+    action.add_argument("--list-themes", dest="list_design_themes", action="store_true",
+                        help="List the design themes for --design-theme")
+    action.add_argument("--list-motion-profiles", dest="list_motion_profiles", action="store_true",
+                        help="List the motion profiles for --motion-profile")
+    action.add_argument("--describe", action="store_true",
+                        help="Describe the templates, themes, motion profiles, decoration sets and materials")
+    parser.add_argument("--json", action="store_true",
+                        help="Print a JSON list with --list, --list-themes or --list-motion-profiles, or JSON with --describe")
     parser.add_argument("--content", type=Path, help="UTF-8 JSON values; omit for the built-in example")
     parser.add_argument("--output", type=Path, help="Destination HTML file")
     parser.add_argument("--language", help="Page language tag, such as ar, de-DE, or ja")
@@ -421,16 +528,45 @@ def main():
     parser.add_argument("--brand-profile", type=Path, help="Read a shared brand from a local JSON file")
     parser.add_argument("--palette-mode", choices=("light", "dark"))
     parser.add_argument("--palette-id", help="Select an eligible palette from the same brief and seeds")
+    parser.add_argument("--design-theme", metavar="THEME",
+                        help="Render with a design theme (see --list-themes); boring-default keeps the original look")
+    parser.add_argument("--decoration-set", metavar="SET",
+                        help="Add a decoration set (see --describe); none turns off the theme's default set")
+    parser.add_argument("--motion-profile", metavar="PROFILE",
+                        help="Add a motion profile (see --list-motion-profiles); none also turns off a theme's default")
     parser.add_argument("--force", action="store_true", help="Replace an existing HTML output")
     args = parser.parse_args()
-    if args.json and not args.list_templates:
+    if args.json and not (args.list_templates or args.list_design_themes or args.list_motion_profiles or args.describe):
         parser.error("--json requires --list")
-    if args.list_templates or args.example:
-        read_mode = "--list" if args.list_templates else "--example"
+    if args.list_templates or args.example or args.list_design_themes or args.list_motion_profiles or args.describe:
+        read_mode = (
+            "--describe" if args.describe else "--list" if args.list_templates else "--list-themes" if args.list_design_themes
+            else "--list-motion-profiles" if args.list_motion_profiles else "--example"
+        )
         if any((args.brief is not None, args.content, args.output, args.rtl is not None,
                 args.language is not None, args.brand_color, args.brand_profile,
-                args.palette_mode, args.palette_id, args.force)):
+                args.palette_mode, args.palette_id, args.design_theme, args.motion_profile,
+                args.decoration_set is not None, args.force)):
             parser.error(f"{read_mode} does not accept rendering options. Use --layout to render HTML.")
+    if args.describe:
+        print(describe_json(site=False) if args.json else describe_text(site=False))
+        return
+    if args.list_motion_profiles:
+        profiles = list_profiles()
+        if args.json:
+            print(json.dumps({"profiles": [asdict(profile) for profile in profiles]}, ensure_ascii=True, indent=2))
+        else:
+            for profile in profiles:
+                print(f"{profile.id:20} {profile.name}: {profile.summary}")
+        return
+    if args.list_design_themes:
+        themes = list_themes()
+        if args.json:
+            print(json.dumps({"themes": [theme_summary(theme) for theme in themes]}, ensure_ascii=True, indent=2))
+        else:
+            for theme in themes:
+                print(f"{theme.id:20} {theme.name}: {theme.summary}")
+        return
     if args.list_templates:
         entries = library_index()
         if args.json:
@@ -446,7 +582,8 @@ def main():
         if args.output is None:
             parser.error("--data-dir requires --output.")
         if any((args.brief is not None, args.content is not None, args.rtl is not None,
-                args.language is not None, args.brand_color, args.palette_mode, args.palette_id)):
+                args.language is not None, args.brand_color, args.palette_mode, args.palette_id,
+                args.design_theme is not None, args.motion_profile is not None, args.decoration_set is not None)):
             parser.error("--data-dir supplies page settings. It accepts --output, --brand-profile, and --force.")
     elif not all((args.brief, args.layout, args.output)):
         parser.error("Rendering requires a brief, --layout and --output. Use --list to find templates.")
@@ -469,7 +606,8 @@ def main():
             page = render_page(
                 args.brief, args.layout, content=content, rtl=args.rtl, language=args.language,
                 brand_colors=args.brand_color, palette_mode=args.palette_mode, palette_id=args.palette_id,
-                brand_profile=args.brand_profile,
+                brand_profile=args.brand_profile, design_theme=args.design_theme,
+                motion_profile=args.motion_profile, decoration_set=args.decoration_set,
             )
         args.output.parent.mkdir(parents=True, exist_ok=True)
         _write_persisted_file(args.output, page, args.force)

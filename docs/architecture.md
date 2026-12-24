@@ -29,11 +29,24 @@ What each layer is for:
 - **L1 search core.** Loads the CSV databases, ranks rows with BM25 plus regex matching (`core`), defines the closed grammar for design-system decision rules (`reasoning_contract`), and checks data integrity (`validate_data`).
 - **L2 design system.** Combines several searches and the reasoning rules into one design system (`design_system`), analyzes and generates color palettes from brand colors (`palette`), writes the self-contained `preview.html` (`preview`), and exposes it all as the `search.py` command.
 - **L3 pages.** Renders one offline HTML page from a template. `template_*` modules hold the template registry, the per-template content and styling, presets, locale and brand handling, and motion. The palette comparison page and the Product Delivery Catalog also live here.
+  Design themes are L3 too: `template_themes` (the registry, slots, palette and layering), one
+  `template_theme_<id>` module per theme, `template_typography` and `template_typography_roles` (type
+  presets from installed fonts), and `template_decorations` with its four family modules (200
+  CSS-only decorations, the last 50 of them playful delights). See [templates/themes.md](templates/themes.md).
+  Motion profiles are L3 as well: `template_motion_profiles` holds the `still`, `calm`, `lively` and `playful`
+  profiles, our own easing curves and a small runtime. See [templates/motion-profiles.md](templates/motion-profiles.md).
+  The hardening round of 2026-12-01 added four more: `template_selectors` (a stdlib CSS selector parser
+  and matcher that the per-element decoration conflict check and its measured slot model use),
+  `template_decoration_sets` (the self-placing `quiet`, `editorial` and `joy` sets), `template_materials`
+  (`paper`, `engraved`, `soft-3d`, `glass`) and `template_describe` (the `--describe` output of both
+  renderers), plus three material themes, `template_theme_intaglio`, `template_theme_clay` and
+  `template_theme_prism`. See [templates/decoration-sets.md](templates/decoration-sets.md) and
+  [templates/materials.md](templates/materials.md).
 - **L4 sites.** Exports several pages with shared CSS and JavaScript, and owns the site-level features: navigation, layout, themes, shared sections and data, the maintenance and 404 documents, and the ready-made site presets.
 - **L5 local tools.** Keeps immutable local versions of a site, serves the dashboard and visual editor, exposes editing over MCP, and serves an exported maintenance site for verification. Nothing in this layer hosts a site.
 
-The `template_*` modules are the largest group (82 of 113 top-level modules).
-Modules also import 41 distinct private names from one another, in 30
+The `template_*` modules are the largest group (99 of 130 top-level modules).
+Modules also import 43 distinct private names from one another, in 32
 `from ... import` statements (for example `_write_persisted_file`, `_path_parts`
 and `_READ_FLAGS`). Treat them as shared internals before you rename one. Both
 counts are rows S2 and S3 in [evidence.md](evidence.md).
@@ -81,7 +94,11 @@ Outside the skill:
 1. **CSV data.** `src/ui-ux-pro-max/data/*.csv` and `data/stacks/*.csv` are the databases (products, styles, colors, typography, charts, icons, UX guidelines, motion, reasoning rules, stack guidelines). `validate-csv.py` and `validate_data.py` guard their structure.
 2. **Search.** `core.py` loads them and ranks rows with BM25 plus regex matching. `search.py` is the command over it. Domain auto-detection applies when `--domain` is omitted.
 3. **Design system.** `design_system.py` runs several searches for one brief (product, style, color, landing, typography) and applies the reasoning rules. `palette.py` can rank or generate palettes from a brand color. The output is text, markdown, tokens (`--tokens dtcg` or `css`), a persisted `MASTER.md` and an optional `preview.html`.
-4. **Pages.** `render_page.py` takes the design system for a brief, picks a template from the `template_*` registry, merges the content from JSON, and writes one self-contained HTML page.
+4. **Pages.** `render_page.py` takes the design system for a brief, picks a template from the `template_*` registry, merges the content from JSON, and writes one self-contained HTML page. With `--design-theme <id>` (any id but
+   `boring-default`) the page's existing CSS goes into `@layer uipro-base` and the theme into `@layer uipro-theme`, so the
+   theme wins whatever the specificity; with no theme the output is byte-identical to the output before themes existed.
+   `--motion-profile <id>` adds a motion profile the same way, in `@layer uipro-motion` after the theme (or unlayered
+   without a theme), with its runtime inline for a page and in `assets/motion-profile.js` for a site.
 5. **Sites.** `render_site.py` renders many pages with shared base, theme and interaction CSS, and adds navigation, layout, themes, shared data and the optional maintenance and 404 documents. A data folder (`config.json`, `content.json`, local assets) is the editable source.
 6. **Local tools.** `site_workflow.py` builds, reviews and selects immutable versions of an export. `site_edit_workflow.py` applies field edits to a data folder and builds drafts through that workflow. `site_dashboard.py` (through `site_dashboard_projects.py`) and `site_mcp.py` drive the editing workflow from a browser and from an agent. `site_maintenance_preview.py` serves an exported site to check its maintenance behavior.
 
@@ -324,6 +341,35 @@ gallery browser baseline (2 of 2) and the stack baseline (2 of 2). Neither
 `gallery/tests/refactor-gallery-browser.json` nor
 `stack/tests/refactor-stack-baseline.json` moved, although upstream changed
 components and filters under `gallery/`.
+
+### Expectations that moved with the template visual upgrade
+
+The design theme work of 2026-12-01 (branch `feat/template-visual-upgrade`) moved one
+frozen value, on purpose: the installer now ships the theme system.
+
+- `refactor-cli-baseline.json`: `installed`, `updated` and `cancelledFiles` went from
+  277 to 287 files, with hash `5add58d3…` instead of `c1d8a7fa…` (285 files after the first
+  round of 60 decorations, 286 after the delights module). The 10 new installed files are
+  `template_themes.py`, `template_theme_atelier.py`, `template_typography.py`,
+  `template_typography_roles.py`, `template_decorations.py` and its four family
+  modules, and `template_motion_profiles.py`; the content of `preview.py`, `render_page.py`, `render_site.py` and
+  `site_theme.py` changed too. Their tests are not installed.
+- The hardening round of the same day moved it again, from 287 to 294 files, with hash
+  `4c32ae6d…` instead of `5add58d3…`. The 7 new installed files are `template_selectors.py`,
+  `template_decoration_sets.py`, `template_materials.py`, `template_describe.py`,
+  `template_theme_intaglio.py`, `template_theme_clay.py` and `template_theme_prism.py`; the
+  content of `render_page.py`, `render_site.py`, `template_themes.py`,
+  `template_theme_atelier.py`, `template_decorations.py` and three of its family modules
+  (`template_decorations_delights.py`, `template_decorations_dividers.py`, `template_decorations_accents.py`)
+  changed too. The values
+  come from the assertion diff of `refactor-cli-baseline.spec.ts` on the installed Edge, and
+  only those six lines moved; the whole CLI suite then passed (63 tests).
+- Decision D18 (2026-12-02) moved it once more, to hash `bddf80de…` (still 294 files): the
+  content of `template_theme_atelier.py`, `template_theme_clay.py` and `template_theme_prism.py` changed when
+  their default motion profile became `still`. Only the three hash lines moved, and the suite passed again.
+- `refactor-m943717d3-site.json`, `refactor-search-baseline.json`,
+  `refactor-pipeline-baseline.json` and the gallery and stack baselines did not change:
+  with no theme and no new flag, page and site output is byte-identical.
 
 ### Platform-neutral baselines
 

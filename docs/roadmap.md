@@ -24,7 +24,9 @@ Sources covered: [decisions.md](decisions.md); the milestone records in
 [template-motions.md](template-motions.md); the four
 [journals](journals/); and two untracked planning notes from the template work
 (a palette engine and a dashboard and landing comparison), summarized in
-sections 5 and 6 in our own words.
+sections 5 and 6 in our own words; and the design of the template visual upgrade,
+[superpowers/specs/2026-12-01-template-visual-upgrade-design.md](superpowers/specs/2026-12-01-template-visual-upgrade-design.md)
+(section 12).
 
 ## 1. Where things stand
 
@@ -46,13 +48,19 @@ sections 5 and 6 in our own words.
   U1 to U6 in [evidence.md](evidence.md)). The Node gates were not run
   locally, because that needs `npm ci`; they pass on the hosted Tests workflow
   of the pull request at `24d8aa9` (rows U10 to U12).
-- **Waiting for the owner:** 13 of the 15 decisions, D1 to D15. D9 and D11 are decided.
+- **Template visual upgrade** (branch `feat/template-visual-upgrade`, 2026-12-01): a design theme
+  system that keeps the earlier look byte for byte as `boring-default`, the new `atelier` theme,
+  11 type presets from installed fonts and 200 CSS-only decorations, the last 50 of them
+  playful delights (section 12). A hardening round the same day added per-element decoration
+  conflict checks, theme defaults with self-placing decoration sets, `--describe`, materials
+  with three material themes, and closed the decoration catalogue at 200.
+- **Waiting for the owner:** 15 of the 18 decisions, D1 to D18. D9, D11 and D18 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
   to 6; the follow-up pull requests in section 9.
 
 ## 2. Owner decisions
 
-13 of the 15 are pending; D9 and D11 are decided. Details and recommendations are in
+15 of the 18 are pending. Details and recommendations are in
 [decisions.md](decisions.md).
 
 | # | Topic | Status | What waits on it |
@@ -72,6 +80,9 @@ sections 5 and 6 in our own words.
 | D13 | Send generic fixes upstream | Pending decision; after D2 | Upstream pull requests |
 | D14 | Keep the visual editor plan in Persian | Pending decision | Nothing; section 4 carries its status in English |
 | D15 | Time zones on Python-only Windows | Pending decision | Section 9 |
+| D16 | Embed font files in templates | Pending decision | Exact rendering of the design library's Google Font pairings (section 12) |
+| D17 | Make a design theme the default | Pending decision | New frozen baselines; until then `boring-default` stays the default (section 12) |
+| D18 | Scroll reveals on by default with a theme | Done: decided 2026-12-02, every theme defaults to `still` and motion is opt-in; applied the same day | Nothing (section 12) |
 
 ## 3. Refactor milestone m943717d3 and the validation findings
 
@@ -225,3 +236,43 @@ operations dashboard, a product landing page and, added later, a content page.
 | [visual-editor-milestones.md](visual-editor-milestones.md) | Silent on page-specific values | A shared edit applied to all pages clears the page-specific values of that field | This file |
 | README | 22 stacks; "5 parallel searches" | 23 stacks; the 5 searches run one after another (rows C3, C4) | Upstream text (D10) |
 | `CLAUDE.md` | "There is no separate roadmap or backlog file" | This file | Updated |
+
+## 12. Template visual upgrade (2026-12-01)
+
+The owner judged the 201 templates too plain. The design is in
+[superpowers/specs/2026-12-01-template-visual-upgrade-design.md](superpowers/specs/2026-12-01-template-visual-upgrade-design.md);
+the user reference is [templates/themes.md](templates/themes.md),
+[templates/typography.md](templates/typography.md),
+[templates/decorations.md](templates/decorations.md),
+[templates/decoration-sets.md](templates/decoration-sets.md) and
+[templates/materials.md](templates/materials.md). The hardening round of the
+same day (per-element conflicts, theme defaults, sets, `--describe`,
+materials, the closed catalogue) is recorded in the rows after the motion
+profiles.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Design theme system with cascade layers; the earlier look kept as `boring-default` | Done | `template_themes.py`; `test_template_themes.py` compares no theme and `boring-default` byte for byte on all 201 templates and four site exports; the frozen site baseline is unchanged |
+| Type presets from installed system fonts, and a from-design mode for the library's Google Font pairings | Done | 11 presets in `template_typography.py`, roles in `template_typography_roles.py`; every font in `typography.csv` maps to a stack of its class |
+| 200 decorations in four families of 50, the last 50 playful delights | Done | `template_decorations*.py`; `check()` enforces offline, token-only colour, RTL, reduced motion, screen-reader, keyboard-focus and slow-loop rules; the delights test adds placement safety |
+| The `atelier` theme | Done | `template_theme_atelier.py`; all 201 templates render with it in light and dark; `test_template_theme_atelier.py` |
+| Standard for adding a theme, with atelier as the worked example | Done | [templates/themes.md](templates/themes.md) |
+| Theme picker in the dashboard and the MCP server | Planned | Themes are chosen on the command line, in `config.json` or in the site plan |
+| Per-page theme on sites; themed 404 and maintenance pages | Planned | A site applies one theme everywhere; the two special pages keep the default look |
+| Check the font stacks on macOS, iOS, Android and Linux | Planned | Reviewed on Windows 10 only |
+| A decoration strength token | Planned | Atelier softens paper-grain with an extra veil |
+| Motion profiles `still`, `calm`, `lively`, `playful`, with our own easings and runtime and no npm package | Done | `template_motion_profiles.py`; `test_template_motion_profiles.py` and `test_motion_profile_plumbing.py`; Edge checks for reduced motion, JavaScript off, layout shift, count-up and RTL; site page transitions checked over HTTP |
+| Optional vendored `motion` runtime for springs on gestures and sequences | Planned | Needs an owner decision: its dependency `tslib` is 0BSD, outside the MIT or Apache-2.0 rule. Six other reviewed packages (framer-motion, d3-ease, d3-timer, d3-transition, log-update, react-transition-group) were not adopted |
+| Decoration conflicts checked per element, not per selector string | Done | `template_selectors.py` (stdlib selector matcher); `SLOT_TAGS`, `SLOT_OVERLAPS` and `SLOT_NESTS` in `template_themes.py`, re-measured on all 201 templates and a 201-page site by `test_template_themes.py`; registration rejects only proven overlaps; a pair that may overlap is settled on the rendered page, which fails only when one real element carries both (naming the template and the element). `star-doodles` on `[data-section-kind="steps"] h2` next to atelier's `heading-rule` fails on 89 templates, first `account-recovery`; the lead's six-delight example renders. Table decorations name the part they paint (`background@header`, `background@rows`) |
+| `confetti-sprinkle` settles clear of text | Done | It reserves 5rem of headroom and settles in a strip above its target; in Edge, 0 of 497 settled pieces touch text on 5 pages at 1440 and 390 px (212 of 454 before) |
+| Theme defaults: each theme names a decoration set and a motion profile; flags override, `none` turns a part off | Done | `resolve_look` in `template_themes.py`; atelier defaults to `editorial` and `still`; `test_theme_defaults_plumbing.py` keeps no theme and `boring-default` byte-identical on all 201 templates and a site |
+| Self-placing decoration sets `quiet`, `editorial`, `joy` | Done | `template_decoration_sets.py`; `--decoration-set`, `decoration_set` in `config.json` and the site plan; placement avoids channel conflicts with the theme's decorations, CSS and material, reserves headroom and keeps the layer within 64,000 bytes; a delight a set places matches at most one element per page (the first fitting one, CSS only), and a set adds at most one character; [templates/decoration-sets.md](templates/decoration-sets.md) |
+| `--describe [--json]` on both renderers | Done | `template_describe.py`; `test_template_describe.py` holds text and JSON to their budgets |
+| Short template section for the installed skill guide | Pending decision | Draft in [templates/skill-section-draft.md](templates/skill-section-draft.md); installing it waits for D6 |
+| Materials `paper`, `engraved`, `soft-3d`, `glass` with shared depth, light and texture tokens | Done | `template_materials.py`; `paper` adds nothing; a set avoids the channels a material styles (`theme_claims`); [templates/materials.md](templates/materials.md) |
+| Three material themes: `intaglio` (engraved), `clay` (soft-3d), `prism` (glass) | Done | `template_theme_intaglio.py`, `template_theme_clay.py`, `template_theme_prism.py` and their tests; all 201 templates render; an Edge audit of all 201 in light, dark, 390 px and RTL found no text under AA, and an alignment check finds no section heading pushed in by an invisible box (89, 28 and 14 before the fix); worked notes in [templates/themes.md](templates/themes.md) |
+| Scroll reveals off by default: every theme defaults to `still` | Done | Owner decision D18, 2026-12-02. Atelier and prism had defaulted to `calm` and clay to `playful`, so a full-page screenshot that does not scroll showed content below the first screen in its reveal start state. Now `--design-theme <id>` alone moves nothing, and `--motion-profile calm`, `lively` or `playful` opts in. A full-page capture of atelier on `dev-dashboard-sprint-health` shows every section at full opacity |
+| The decoration catalogue closed at 200 | Done | It grows through sets and materials ([templates/decorations.md](templates/decorations.md)); `test_catalogue_is_closed_at_200` pins the count |
+| Decorations that misbehave on some slots | Planned | Found while curating the sets: `shooting-star` widens the page for about 0.3 s, `star-rain` scatters over hero text, the bullet decorations drop ordered-list numbers, `asterism` and `ornament-rule` are cut off on a site footer, and a pseudo-element decoration inherits stray properties from a template's own `::before` or `::after`. No set uses the affected placements |
+
+Embedding font files and making a theme the default wait for the owner (D16 and D17 in section 2). D18 is decided: every theme defaults to the `still` motion profile.

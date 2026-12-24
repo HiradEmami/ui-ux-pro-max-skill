@@ -504,3 +504,30 @@ dashboard, landing, and content layouts.
   ]
 }
 ```
+
+### Design themes, decoration sets and defaults
+
+`--design-theme <id>`, `--decoration-set <id>` and `--motion-profile <id>` on `render_site.py` set the look of every page and of the site index. In a site plan file or in the site `config.json`, the same settings are the keys `design_theme`, `decoration_set` and `motion_profile`. A theme can name a default decoration set and a default motion profile. Those defaults apply when the option is left out. A flag replaces its default, and `none` turns the set or the profile off. The CLI flag wins over a plan file.
+
+```bash
+python src/ui-ux-pro-max/scripts/render_site.py "operations dashboard" --layout dashboard --layout content --design-theme atelier --output-dir site
+```
+
+Without a theme, a decoration set renders on `boring-default`. The site then carries `data-design-theme="boring-default"`, and its theme file holds only the set's decorations. Without a theme and without a set, the export is the same as before.
+
+`--describe` prints the themes, the decoration sets, the motion profiles and the materials, with their defaults. Add `--json` for compact JSON. `--describe` runs alone and rejects the other site options. A data folder takes these settings in `config.json`, because `--data-dir` accepts only `--output-dir` and `--brand-profile`. See [themes.md](themes.md) for how a theme is built.
+
+### Motion profiles
+
+`--motion-profile <id>` on `render_site.py` (or `motion_profile` in a site plan file, in the site `config.json`, or in `export_site`) applies one profile to every page and to the site index. The ids and rules are the ones in [motion-profiles.md](motion-profiles.md); the CLI flag wins over a plan file. With no profile and no theme default, the export is byte-identical to one made without the option. `none` turns the profile off, including a theme's default one.
+
+```bash
+python src/ui-ux-pro-max/scripts/render_site.py "Field operations" --layout landing --layout dashboard --layout content --motion-profile lively --output-dir site
+```
+
+| File | Notes |
+| --- | --- |
+| `assets/motion-profile.css` | New. Linked after `interaction.css` (and after `assets/design-theme.css` on a themed site), before the author's style files. On a themed site it is `@layer uipro-motion`, declared after `uipro-theme`. Without a theme it is unlayered. |
+| `assets/motion-profile.js` | Written only when a page needs the runtime, and linked with a deferred script tag only on the pages that need it. |
+
+Every page and the index carry `data-motion-profile` on `<html>`. The 404 and maintenance pages keep the default look and carry no profile. Page-to-page view transitions, for profiles that ask for them, need pages served over HTTP(S) and do nothing on `file://`.
