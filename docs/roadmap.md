@@ -54,6 +54,9 @@ sections 5 and 6 in our own words; and the design of the template visual upgrade
   playful delights (section 12). A hardening round the same day added per-element decoration
   conflict checks, theme defaults with self-placing decoration sets, `--describe`, materials
   with three material themes, and closed the decoration catalogue at 200.
+- **Consolidation (pull request #5, 2026-12-24):** joins the third upstream merge, the slide search fix of pull
+  request #4 (hyphenated keywords) and the template visual upgrade for `main`, together with the fixes from the reviews of
+  the whole pull request (section 13 of [evidence.md](evidence.md)).
 - **Waiting for the owner:** 15 of the 18 decisions, D1 to D18. D9, D11 and D18 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
   to 6; the follow-up pull requests in section 9.

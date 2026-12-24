@@ -367,6 +367,13 @@ frozen value, on purpose: the installer now ships the theme system.
 - Decision D18 (2026-12-02) moved it once more, to hash `bddf80de…` (still 294 files): the
   content of `template_theme_atelier.py`, `template_theme_clay.py` and `template_theme_prism.py` changed when
   their default motion profile became `still`. Only the three hash lines moved, and the suite passed again.
+- The merge `bc62d2e` (2026-12-23) joined this line with the third upstream merge: 294 files with hash `bddf80de…` and
+  277 files with hash `1aaf2ca3…` became 294 files with hash `e991be67…`. No file is new; the content is that of both sides.
+- The review fixes of pull request #5 (2026-12-24) moved the hash to `1a96c6e9…`, still 294 files: the content of
+  `core.py` and of the theme, decoration, motion and site modules changed. The value comes from
+  `docs/evidence/upstream-merge-2026-12-23/installer_hash.py`, which models the installer from Git objects.
+- `relevance-thresholds.json`: the runtime fingerprint went from `4ec66e62…` to `f975167d…`, because the synonym lookup in
+  `core.py` became faster. The search results are the same, and no floor changed.
 - `refactor-m943717d3-site.json`, `refactor-search-baseline.json`,
   `refactor-pipeline-baseline.json` and the gallery and stack baselines did not change:
   with no theme and no new flag, page and site output is byte-identical.

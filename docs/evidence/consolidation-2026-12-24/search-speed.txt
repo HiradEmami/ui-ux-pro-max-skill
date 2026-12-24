@@ -1,0 +1,4 @@
+CPython 3.13.18, median CPU time of 5 runs per tree, in ms (lowest to highest)
+google-fonts search: 6203 (5547 to 6703) -> 906 (734 to 969); output identical
+design system: 1109 (1078 to 1344) -> 469 (453 to 562); output identical
+landing page: 2125 (1859 to 2297) -> 1094 (922 to 1234); output identical
