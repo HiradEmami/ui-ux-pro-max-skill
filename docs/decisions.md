@@ -1,8 +1,8 @@
 # Owner decisions
 
 This log holds the decisions that only the owner can make. Each row has the
-question, the recommendation of the platform cleanup, and a status. Only D9 and D11
-are decided. A decision becomes approved only when the owner records it in
+question, the recommendation of the platform cleanup, and a status. Only D9, D11 and
+D18 are decided. A decision becomes approved only when the owner records it in
 this file with a date.
 
 Status values: **Pending** (nobody has decided), **Pending, applied provisionally**

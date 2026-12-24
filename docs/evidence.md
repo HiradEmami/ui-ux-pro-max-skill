@@ -26,7 +26,7 @@ gone before the wrap-up; see
 
 | Item | Value |
 | --- | --- |
-| Revision | `9e0b301` (gates and measurements), 2026-11-30, the cleaned tree. Later commits change only documents. |
+| Revision | `9e0b301` (gates and measurements), 2026-11-30, the cleaned tree. Later commits on that branch changed only documents; the third upstream merge (Merge 3 rows) and the template visual upgrade came after it. |
 | Operating system | Windows 10 Home, build 19045.6466 |
 | Python | CPython 3.13.18; pytest 9.2.0 in the local `.venv` |
 | Node | v24.22.3 first on `PATH`; npm 11.9.0; dependencies from `npm ci` in `cli/` and `gallery/` (owner-approved, decision D9); browser tests on installed Edge 158.0.4370.45 through Playwright 1.61.1 |
@@ -128,10 +128,10 @@ upstream's; the fork did not change them.
 
 | ID | Claim | Number | How measured | Raw data | Label |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Catalog counts | 80 searchable styles (51 active, 29 supplemental, 9 deprecated, 89 total); 194 products, palettes and reasoning profiles; 74 font pairings; 1,934 Google Fonts; 105 curated icons; 1,512 upstream Phosphor icons; 141 UX guidelines; 20 motion presets; 25 chart types; 23 stacks; 1,346 stack guidelines | `generate-catalog-summary.py --check` regenerates the counts and compares them with the committed file | `src/ui-ux-pro-max/data/catalog-summary.json` | Fresh |
+| C1 | Catalog counts | 80 searchable styles (51 active, 29 supplemental, 9 deprecated, 89 total); 194 products, palettes and reasoning profiles; 74 font pairings; 1,934 Google Fonts; 105 curated icons; 1,512 upstream Phosphor icons; 141 UX guidelines; 20 motion presets; 25 chart types; 23 stacks; 1,355 stack guidelines (1,346 before the third upstream merge, see U4) | `generate-catalog-summary.py --check` regenerates the counts and compares them with the committed file | `src/ui-ux-pro-max/data/catalog-summary.json` | Fresh |
 | C2 | Landing patterns | 34 | rows in `landing.csv` | [measurements.json](evidence/wrap-up-2026-11-30/measurements.json) | Fresh |
 | C3 | The design-system generator searches 5 domains | 5: product, style, color, landing, typography. README calls them "parallel"; the code runs them one after another. | `SEARCH_CONFIG` in `design_system.py` | source | Fresh |
-| C4 | README says 22 stacks (lines 199 and 244); SKILL.md's stack list has 22 names | 23 stacks exist. Both texts come from upstream (decision D10). | C1, G6 | same | Fresh |
+| C4 | README says 22 stacks (lines 203 and 248); SKILL.md's stack list has 22 names | 23 stacks exist. Both texts come from upstream (decision D10). | C1, G6 | same | Fresh |
 
 ## 6. Licence provenance
 
@@ -193,7 +193,7 @@ own revision; none was rerun.
 
 | ID | Where | Disagreement | Current value | Action |
 | --- | --- | --- | --- | --- |
-| X1 | README lines 199 and 244; SKILL.md stack list | 22 stacks | 23 (C1) | Upstream text, decision D10 |
+| X1 | README lines 203 and 248; SKILL.md stack list | 22 stacks | 23 (C1) | Upstream text, decision D10 |
 | X2 | `docs/templates/pages.md` | said 200 templates | 201 (S1) | Fixed in the wrap-up |
 | X3 | `docs/templates/localization-and-branding.md` | listed 8 label languages | 10 (S4) | Fixed in the wrap-up |
 | X4 | `docs/architecture.md` | said 20 private cross-module imports | 41 names in 30 statements (S3) | Fixed in the wrap-up |
