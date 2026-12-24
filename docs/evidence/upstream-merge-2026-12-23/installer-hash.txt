@@ -1,0 +1,67 @@
+Model of manifest() in cli/tests/fixtures/refactor-cli-probe.mjs, computed from Git objects.
+
+Manifest of the tree that `uipro init --ai amazonq` installs
+  7b1ed4a  count 277  hash c1d8a7fa4cce10347c40605c3095addbe565d89ec1247e3f5f18dbcd811b4998  (frozen in the fixture before the merge: match)
+  04d6516  count 277  hash 56cf360d415cea2a18ed9bd983707b9ea062ded3fe049a696f07beb8a8b93b6c
+  54c57d4  count 277  hash 1aaf2ca3aa8b191b54fac7a44b830504a56da0585ceb2b2096250707baeda1af
+  4defa47  count 277  hash 1aaf2ca3aa8b191b54fac7a44b830504a56da0585ceb2b2096250707baeda1af
+  89a60d1  count 277  hash 1aaf2ca3aa8b191b54fac7a44b830504a56da0585ceb2b2096250707baeda1af  (received by hosted Tests run 51451167174: match)
+
+Installed files whose digest differs, 7b1ed4a against 04d6516: 24
+  .amazonq/rules/ui-ux-pro-max.md
+      src/ui-ux-pro-max/templates/base/skill-content.md: upstream b37ebc7, a3cceff, 435d25c; content carries both sides
+  .amazonq/skills/brand/references/approval-checklist.md
+      .claude/skills/brand/references/approval-checklist.md: upstream d638695; content equals upstream's
+  .amazonq/skills/brand/scripts/sync-brand-to-tokens.cjs
+      .claude/skills/brand/scripts/sync-brand-to-tokens.cjs: upstream 0c17f2c; content equals upstream's
+  .amazonq/skills/brand/scripts/validate-asset.cjs
+      .claude/skills/brand/scripts/validate-asset.cjs: upstream d638695, a998fdd, 8e8e3f9; content equals upstream's
+  .amazonq/skills/design-system/scripts/generate-slide.py
+      .claude/skills/design-system/scripts/generate-slide.py: upstream 80fd422, 2d52958; content equals upstream's
+  .amazonq/skills/design-system/scripts/generate-tokens.cjs
+      .claude/skills/design-system/scripts/generate-tokens.cjs: upstream 10228aa, 379cf5c; content equals upstream's
+  .amazonq/skills/design-system/scripts/html-token-validator.py
+      .claude/skills/design-system/scripts/html-token-validator.py: upstream 1edeab8, babcba7, c5ba382, dfb47a4; content equals upstream's
+  .amazonq/skills/design-system/scripts/slide_search_core.py
+      .claude/skills/design-system/scripts/slide_search_core.py: upstream dcb7d30, 1be577a, 1752d28; content equals upstream's
+  .amazonq/skills/design-system/scripts/validate-tokens.cjs
+      .claude/skills/design-system/scripts/validate-tokens.cjs: upstream 04665d8; content equals upstream's
+  .amazonq/skills/design-system/templates/design-tokens-starter.json
+      .claude/skills/design-system/templates/design-tokens-starter.json: upstream 10228aa; content equals upstream's
+  .amazonq/skills/design/SKILL.md
+      .claude/skills/design/SKILL.md: upstream 221ca2c, 33026f9, 08bf7cb; content equals upstream's
+  .amazonq/skills/design/references/logo-design.md
+      .claude/skills/design/references/logo-design.md: upstream 221ca2c, 33026f9, 08bf7cb; content equals upstream's
+  .amazonq/skills/design/scripts/cip/core.py
+      .claude/skills/design/scripts/cip/core.py: upstream c0bde09; content equals upstream's
+  .amazonq/skills/design/scripts/logo/core.py
+      .claude/skills/design/scripts/logo/core.py: upstream c0bde09; content equals upstream's
+  .amazonq/skills/design/scripts/logo/generate.py
+      .claude/skills/design/scripts/logo/generate.py: upstream 33026f9, 08bf7cb; content equals upstream's
+  .amazonq/skills/ui-styling/scripts/shadcn_add.py
+      .claude/skills/ui-styling/scripts/shadcn_add.py: upstream c07c6f5, ad81b31, 0e3b53b; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/catalog-summary.json
+      src/ui-ux-pro-max/data/catalog-summary.json: upstream b8226e2; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/data-provenance.json
+      src/ui-ux-pro-max/data/data-provenance.json: upstream 527fd5e; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv
+      src/ui-ux-pro-max/data/stacks/jetpack-compose.csv: upstream 7a2be25; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv
+      src/ui-ux-pro-max/data/stacks/nuxt-ui.csv: upstream b8226e2; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/stacks/swiftui.csv
+      src/ui-ux-pro-max/data/stacks/swiftui.csv: upstream b8120d2; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/data/stacks/threejs.csv
+      src/ui-ux-pro-max/data/stacks/threejs.csv: upstream 8b1c526, 8b5fb8c; content equals upstream's
+  .amazonq/skills/ui-ux-pro-max/scripts/preview.py
+      src/ui-ux-pro-max/scripts/preview.py: upstream 49ae512, 9b553f6, 425e9b0; content carries both sides
+  .amazonq/skills/ui-ux-pro-max/scripts/validate_data.py
+      src/ui-ux-pro-max/scripts/validate_data.py: upstream 527fd5e; content equals upstream's
+
+Installed files whose digest differs, 04d6516 against 54c57d4: 1
+  .amazonq/skills/ui-ux-pro-max/scripts/template_brand_profile.py
+      src/ui-ux-pro-max/scripts/template_brand_profile.py: fork 54c57d4; content the fork's
+
+Installed files whose digest differs, 54c57d4 against 89a60d1: 0
+
+Upstream commits behind the changed installed files: 35
+  1edeab8 49ae512 b37ebc7 9b553f6 10228aa c07c6f5 ad81b31 a3cceff dcb7d30 7a2be25 d638695 8b1c526 527fd5e 425e9b0 221ca2c a998fdd b8120d2 33026f9 0c17f2c babcba7 c5ba382 0e3b53b 8e8e3f9 04665d8 80fd422 c0bde09 1be577a 2d52958 379cf5c b8226e2 435d25c 08bf7cb 1752d28 dfb47a4 8b5fb8c

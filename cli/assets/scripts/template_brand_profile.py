@@ -2,12 +2,13 @@
 
 import os
 from pathlib import Path
+from typing import Union
 
 from template_brand import Brand
 from template_data_bundle import DataBundle, _checked_stat, _read_document
 
 
-def load_brand_profile(path: str | Path) -> Brand:
+def load_brand_profile(path: Union[str, Path]) -> Brand:
     """Load a brand and resolve any raster logo inside the profile directory."""
     profile = Path(path).expanduser()
     if str(profile).startswith(("//", "\\\\")):

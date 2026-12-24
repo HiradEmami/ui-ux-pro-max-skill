@@ -1,0 +1,23 @@
+✔ updates only the release fields and preserves all other bytes (123.1801ms)
+▶ rejects invalid release inputs before changing any manifests
+  ✔ invalid requested version (93.0408ms)
+  ✔ missing first manifest (83.6007ms)
+  ✔ missing package lock (87.4608ms)
+  ✔ invalid package lock JSON (94.1575ms)
+  ✔ missing root lock version (95.7167ms)
+  ✔ duplicate top-level version field (95.4867ms)
+  ✔ invalid marketplace metadata version (102.468ms)
+  ✔ missing matching marketplace plugin (113.991ms)
+  ✔ ambiguous matching marketplace plugin (93.7236ms)
+✔ rejects invalid release inputs before changing any manifests (862.135ms)
+✔ skill-only mode selects the same fields without opening the CLI manifests (106.14ms)
+✔ does not write while another updater holds the workspace lock (91.3491ms)
+✔ restores every original and removes staging files if a replacement fails (134.4136ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1435.3952

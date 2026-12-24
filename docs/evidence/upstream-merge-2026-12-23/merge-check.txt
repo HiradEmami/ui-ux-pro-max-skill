@@ -1,0 +1,63 @@
+base 8dcc92c  fork 7b1ed4a  upstream 96cb393  merge 04d6516  expectations 4defa47
+
+Upstream commits merged
+  commits 8dcc92c..96cb393: 71
+  merge commits among them: 0
+  parents of 04d6516: 7b1ed4a 96cb393
+
+Files changed since the base
+  by upstream: 186
+  by the fork only: 677; identical to the fork in the merge: 677
+  by upstream only: 156; identical to upstream in the merge: 156
+  by both: 30 (14 mirrors, 16 others)
+    .claude/skills/design/scripts/cip/render-html.py: differs from both
+    .claude/skills/ui-ux-pro-max/SKILL.md: differs from both
+    .github/workflows/tests.yml: differs from both
+    README.md: differs from both
+    cli/package.json: differs from both
+    cli/src/utils/template.ts: differs from both
+    gallery/lib/parseStyles.test.ts: differs from both
+    src/ui-ux-pro-max/scripts/core.py: differs from both
+    src/ui-ux-pro-max/scripts/design_system.py: differs from both
+    src/ui-ux-pro-max/scripts/preview.py: differs from both
+    src/ui-ux-pro-max/scripts/search.py: differs from both
+    src/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json: differs from both
+    src/ui-ux-pro-max/scripts/tests/test_core.py: differs from both
+    src/ui-ux-pro-max/templates/base/skill-content.md: differs from both
+    stack/CLAUDE.md: differs from both
+    stack/scripts/design-audit.mjs: equals the fork's
+  top-level modules: 113 in the fork, 113 in the merge, 0 added by upstream
+
+Frozen values, 7b1ed4a against 4defa47
+  refactor-search-baseline.json: 223 values, 12 moved, 0 added, 0 removed
+    /cli/design-cli/stdout/characters: 3053 -> 2960
+    /cli/design-cli/stdout/sha256: 0680896705604f282dc0c93fc84b4b38f728ca734d0252717e79919d60e2a563 -> ee419a86ef4c5486c3a5e515cdc6666c1707c0e8bd4a14a9bc374227d9294cad
+    /cli/persisted-outputs/design-system/phase-one/preview.html/characters: 19482 -> 19548
+    /cli/persisted-outputs/design-system/phase-one/preview.html/sha256: b96aacb86777e1b06e60d5a64b07c1640fe44edbd1ab9cabf833c64d8a094f67 -> 395e963e58ccb4f8ba981094238170fcd36cda921c66b019658c1194497d88cf
+    /design/default/characters: 6938 -> 6876
+    /design/default/sha256: e43b40ea4e432695b0aeec93d1d3d401ead220eb0f28796cad3abde8ffe1948d -> 79f0ad5a463b25d41d15ee5f944f6a95e493f0801f63778a95a8a2d8c54087ab
+    /design/tokenized/characters: 12568 -> 12630
+    /design/tokenized/sha256: 1891d5848cdc299ec3748320c056bfd9ce0130f9b7a3fb661ab7e7dfc48c58b6 -> ec5c09b43d6ee691dc2dac4525c5bc681e8618d2026f58cb87337c0962729f10
+    /search/stacks/nuxt-ui/characters: 1602 -> 1603
+    /search/stacks/nuxt-ui/sha256: 123c29c39aae36f2a34b2adbba5bc10c3a70fd60c47bc2e762c39172cad6a54d -> 978aed209bad70813b88806c4d3ff50a0e9dfad675fbebea11d6649f6f6a1a22
+    /search/stacks/threejs/characters: 2335 -> 2328
+    /search/stacks/threejs/sha256: b1d8171e30e6c243c95d322be3ab685d42470ae62955c0a43b0208c78008e3ee -> 4c08478b6f380f1b3b09c73294e75d1a65af78cb2ea2824ceffaf8f63ed1ccc9
+  refactor-pipeline-baseline.json: 297 values, 11 moved, 0 added, 0 removed
+    /cases/brand-sync-conflict/outputs/assets/design-tokens.json/bytes: 7184 -> 7426
+    /cases/brand-sync-conflict/outputs/assets/design-tokens.json/sha256: 5444f477b06bab9c72e2cc289d4a9104efef653391c9639972bcb712d5f2d81e -> 83bf1061382052f7808aea7c4fe45bc1f7d91803c39e9fd937e148d3bbb8d0f9
+    /cases/brand-sync-forced/outputs/assets/design-tokens.css/bytes: 5479 -> 5668
+    /cases/brand-sync-forced/outputs/assets/design-tokens.css/sha256: d4d9e261ae15c31a0f26fda0bfb9f2feab3368c5b96d69132526edddd81bb430 -> 8484f8a803857c3a3f6dfacd5423fd15741bb4dfc0fa2e7f759d3ee0b72b270a
+    /cases/brand-sync-forced/outputs/assets/design-tokens.json/bytes: 13912 -> 14188
+    /cases/brand-sync-forced/outputs/assets/design-tokens.json/sha256: 8d27adde455077f42479c7c43ccd424871c01c46d0aeede5d398b1e45328f829 -> 0a3f20b9b73acc261144c2cdf70da26513b110d3b6ab4cf8c49214f86733d348
+    /cases/cip-no-images/stdout: Error: No PNG images found in <scratch>/images -> Error: No PNG, JPEG or WebP images found in <scratch>/images
+    /cases/slide-render-html/outputs/deck.html/bytes: 12808 -> 12814
+    /cases/slide-render-html/outputs/deck.html/sha256: 7840f0be25aada04c9009ef838684393ffd53e803ab58f75d3df58d837a55de1 -> 1117b247e76d1cefb3ea9320c96778647a685132c1fdf06a44632ba02a582806
+    /cases/tokens-css-write/outputs/assets/design-tokens.css/bytes: 3698 -> 3887
+    /cases/tokens-css-write/outputs/assets/design-tokens.css/sha256: 8e0eb0df89b39a8739954503ac203a38a1aac672b5b1f4b723d82219d5d2929b -> 2330e6fa022d170e8013e714d3c8a0272d09f8261f177d96799f5630636aef4b
+  refactor-m943717d3-site.json: 1108 values, 0 moved, 0 added, 0 removed
+  relevance-thresholds.json: 128 values, 1 moved, 0 added, 0 removed
+    /runtimeFingerprint: ed97692d1192088cf67aaa8435bf406ec52c866d25ecedcaec191cddee7f4cd8 -> 4ec66e6266fb4396da932da11772e6a99c9b9e4d9a7478af65129531e84f3435
+
+Relevance floors
+  floors: 24
+  identical at 7b1ed4a, 96cb393 and 4defa47: True

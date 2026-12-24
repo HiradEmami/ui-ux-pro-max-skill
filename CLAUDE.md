@@ -195,6 +195,7 @@ npm --prefix cli run verify:data      # validators, Python tests, relevance, dom
 python3 -m pytest .claude/skills -v   # mirrored skill suites
 npm --prefix cli run typecheck
 npm --prefix cli run build
+npm --prefix cli run smoke:tarball    # packs cli/, installs the tarball in an empty folder, runs init and one search
 cd cli && npx playwright test
 cd gallery && npm test && npm run build
 ```

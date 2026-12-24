@@ -66,7 +66,10 @@ def _css_color(value, fallback=None) -> str:
 
 
 def _css_font(name: str) -> str:
-    cleaned = re.sub(r'["\\]', "", (name or "").strip())
+    # Font family names are letters, digits, spaces and hyphens. Anything else
+    # (quotes, backslashes, `<`, `;`, braces) could break out of the CSS string
+    # or close the surrounding <style> block, so drop it.
+    cleaned = re.sub(r"[^\w \-]", "", (name or "").strip()).strip()
     return cleaned or "sans-serif"
 
 
@@ -108,9 +111,14 @@ def _role_contrast(colors: dict, key: str):
 
 
 def _preview_locale(design_system: dict) -> tuple:
+    explicit_ui_direction = design_system.get("ui_direction")
+    explicit_lang = design_system.get("lang")
+    if explicit_ui_direction in ("ltr", "rtl"):
+        normalized_lang = str(explicit_lang).strip().replace("_", "-") if explicit_lang is not None else ""
+        return normalized_lang or "en", explicit_ui_direction
     return resolve_preview_locale(
         str(design_system.get("project_name") or ""),
-        lang=design_system.get("lang"),
+        lang=explicit_lang,
         direction=design_system.get("direction"),
     )
 
@@ -497,8 +505,11 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
     swatches_html = "".join(swatches)
     anti_html = "".join(anti_items)
 
+    # Only the preview document has dir="auto" headings. Template specimens share
+    # specimen_base_css and keep it unchanged.
+    preview_css = '    [dir="auto"] { unicode-bidi: isolate; }\n' if specimen_html is None else ""
     if specimen_stylesheets is None:
-        styles = f"  <style>\n{specimen_base_css(design_system)}{specimen_css}  </style>\n"
+        styles = f"  <style>\n{specimen_base_css(design_system)}{preview_css}{specimen_css}  </style>\n"
     else:
         styles = "".join(
             f'  <link rel="stylesheet" href="{_attr(href)}">\n'
@@ -537,7 +548,7 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
         return document_head + specimen_html + "\n</body>\n</html>\n"
     return document_head + f"""  <header>
     <p class="eyebrow">Design system preview</p>
-    <h1>{_text(project)}</h1>
+    <h1 dir="auto">{_text(project)}</h1>
     <p>{_text(style.get("name") or "Unspecified style")}{_text(" · " + category if category else "")}</p>
   </header>
   <main>
@@ -591,7 +602,7 @@ def format_preview_html(design_system: dict, *, specimen_html: str = None,
     <section aria-labelledby="card-heading">
       <h2 id="card-heading">Card</h2>
       <article class="preview-card">
-        <h3>{_text(project)}</h3>
+        <h3 dir="auto">{_text(project)}</h3>
         <p>A sample card using the generated card surface, border, and type pairing.</p>
         <button class="btn btn-primary" type="button">Continue</button>
       </article>
