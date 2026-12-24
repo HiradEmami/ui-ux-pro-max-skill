@@ -10,7 +10,7 @@ With no profile chosen, and no profile from a design theme, the output is byte-i
 
 | Profile | What it does |
 |---|---|
-| `still` | Nothing moves. Every motion duration is `0ms`, so the existing motion presets stop animating too, and the profile adds no animation, no script and no `content-visibility`. For people and products that want a static page by choice. |
+| `still` | Adds no motion: no animation, no script and no `content-visibility`. Every motion duration token is `0ms`, so the motion presets that follow the tokens stop, and the fixed 380ms highlight of a linked heading, the current breadcrumb or a changed item is turned off. What still plays is short and follows an action: the 180ms script-driven cues of the commerce and chart presets, and the refresh icon of the dashboard controls while it waits. A site layout with `"animation": true` keeps its 180ms panel reveal. A theme or decoration set with its own effects keeps them. For people and products that want a static page by choice. |
 | `calm` | Short and quiet. Fades with a half-rem rise that settles without overshoot (`decelerate`), 40ms stagger, soft page changes. No count-up. |
 | `lively` | Noticeable reveals with a little spring (about 5% overshoot), a 60ms stagger, press feedback on buttons (scale .98), and stat numbers that count up over 1.1 s. |
 | `playful` | Springy and bouncy. Bigger travel (1.1rem), a visible bounce (about 20% overshoot), 75ms stagger, press feedback (.96), count-up over 1.3 s, a gentle hero parallax, and a short anticipation before a page leaves. |
@@ -87,11 +87,11 @@ All rules are scoped under `[data-motion-profile="<id>"]` (the one exception is 
 
 - **Hero entrance.** The direct children of the hero fade in and rise with `@starting-style` and a staggered `transition-delay`. Direct links and buttons use an animation instead, so a button keeps its own hover transitions.
 - **Scroll reveals** with `animation-timeline: view()` inside `@supports`. Sections, cards and stats fade in and rise over the first 55% of their entry. Cards in a group are staggered by shifting the range start (up to four steps, repeating per row). Cards drift in from the inline start side. Reveals use `animation-fill-mode: backwards`, so after the reveal the element is exactly at rest and its own hover and focus rules are never overridden.
-- **No double reveals.** A target is never inside or around another target (a card inside a revealed card, a stat that holds cards, anything inside the hero), so opacity never compounds.
+- **No double reveals.** A target is never inside or around another target (a card inside a revealed card, a stat that holds cards, anything inside the hero), so opacity never compounds. A section that holds a floating back-to-top link is not a target either: travel would tie the fixed link to the section instead of the viewport.
 - **Hero parallax** (playful only). Hero media drifts down 1.25rem and the hero `h1` up .6rem over the first 70vh of scroll, with `animation-timeline: scroll(root block)`.
 - **Press feedback** (lively, playful). `scale` on `:active` for buttons, with the spring.
 - **Page transitions** (sites only, calm, lively and playful). `@view-transition { navigation: auto; }`, the durations and easing of the root fade and morph, and view-transition names for the header and the first `h1`. If two elements get the same name the browser skips the transition, which is safe. These transitions need pages served over HTTP(S) from one origin. They do nothing on `file://`.
-- **`content-visibility: auto`** on sections after the second, with `contain-intrinsic-block-size: auto 36rem`. It is emitted only when the active design theme decorates none of the `section`, `card` and `heading` slots (`decorated_slots`), because paint containment would clip a decoration that hangs outside its box. The block size is used instead of `contain-intrinsic-size`, because the single-value form would also size the width.
+- **`content-visibility: auto`** on sections after the second, with `contain-intrinsic-block-size: auto 36rem`. Its paint containment clips at the section box, so `overflow-clip-margin: 1rem` leaves room for focus rings and soft shadows, and the whole rule sits inside `@supports (overflow-clip-margin: 1rem)`. A section that holds a floating back-to-top link is left out, because containment would tie the link to the section. The rule is emitted only when the active design theme decorates none of the `section`, `card` and `heading` slots (`decorated_slots`), because a decoration can hang further outside its box than that margin. The block size is used instead of `contain-intrinsic-size`, because the single-value form would also size the width.
 - **Print reset.** In print, targets get `animation: none`, `translate: none`, `content-visibility: visible` and full opacity.
 
 ## Rules
@@ -104,18 +104,18 @@ All rules are scoped under `[data-motion-profile="<id>"]` (the one exception is 
 
 ## The runtime
 
-`profile_script(id)` returns plain JavaScript that is safe to inline (about 1.3 KB for calm, 3.3 KB for lively and playful; ASCII only). `profile_script("still")` is `""`. `page_needs_script(id, body)` is true only when the page contains reveal targets (a `section`, an `article` or a `-card` class) or stat markup for a profile with count-up, so a page without them carries no script.
+`profile_script(id)` returns plain JavaScript that is safe to inline (about 1.3 KB for calm, 3.5 KB for lively and playful; ASCII only). `profile_script("still")` is `""`. `page_needs_script(id, body)` is true only when the page contains reveal targets (a `section`, an `article` or a `-card` class) or stat markup for a profile with count-up, so a page without them carries no script.
 
 It:
 
 - returns at once under `prefers-reduced-motion: reduce`, when `<html>` has a different profile, or when it already ran (the class `uipro-mp-js` is the idempotence guard);
 - adds `uipro-mp-js` on `<html>`, which switches on the fallback start states;
-- reveals with `IntersectionObserver` only when `CSS.supports("animation-timeline: view()")` is false, staggering the items that enter together (a step of the profile's stagger, at most five steps), then removes its marks;
+- reveals with `IntersectionObserver` only when `CSS.supports("animation-timeline: view()")` is false, staggering the items that enter together (a step of the profile's stagger, at most five steps), then removes its marks. A target counts as entered as soon as any part of it is above the bottom 6% of the viewport, so a section of any height is revealed;
 - counts numbers up with `requestAnimationFrame` (lively and playful).
 
 ### Count-up
 
-It only touches a leaf element, inside a stat container, whose whole text is one number with an optional prefix (a currency symbol or sign) and suffix (`%`, `+`, `k`, `M`, `B`, `x`, a short unit). `1,234`, `$1.5M`, `99.9%` and `1.234,56` count; `24/7`, `Q4`, `12 users`, a bare year such as `2024` and `0` do not. It keeps the prefix, suffix and separators, uses the same number of decimals, reserves the final width (an inline size measured before the first change, `tabular-nums`, and `inline-block` for inline elements), ends by writing back the exact original text and removing its inline styles, and skips anything inside a form, input, link, button, live region or editable element, or that holds focus (also if focus arrives while it runs). A stat counts up when 60% of it is visible.
+It only touches a leaf element, inside a stat container, whose whole text is one number with an optional prefix (a currency symbol or sign) and suffix (`%`, `+`, `k`, `M`, `B`, `x`, a short unit). `1,234`, `$1.5M`, `99.9%` and `1.234,56` count; `24/7`, `Q4`, `12 users`, a bare year such as `2024` and `0` do not. Thousands groups must all use one separator, so `1,234.567` and `1234,567` have three decimals; a lone `1.234` is read as a thousands group. It starts at zero, keeps the prefix, suffix and separators, uses the same number of decimals, reserves the final width (an inline size measured before the first change, `tabular-nums` added to the figures the page already uses, and `inline-block` for inline elements), ends by writing back the exact original text and removing its inline styles, and skips anything inside a form, input, link, button, live region (`aria-live`, `output`, and the roles `status`, `alert`, `log` and `timer`) or editable element, or that holds focus (also if focus arrives while it runs). It also skips fact lists (a class that contains `-facts`, such as `catalog-facts`), because a version, an order number or a phone number there is a label, not a quantity. A stat counts up when 60% of it is visible.
 
 ## Browser support and fallbacks
 
@@ -127,7 +127,7 @@ Versions are the first stable releases, from memory; check a current compatibili
 | `@starting-style` | Chrome and Edge 117, Safari 17.5, Firefox 129 | no hero entrance; content is visible |
 | `animation-timeline: view()` and `scroll()` | Chrome and Edge 115, Safari 26 | the runtime reveals with `IntersectionObserver`; no parallax |
 | cross-document `@view-transition` | Chrome and Edge 126, Safari 18.2 | an ordinary page load |
-| `content-visibility: auto` | Chrome and Edge 85, Firefox 125, Safari 18 | the section renders normally |
+| `content-visibility: auto` with `overflow-clip-margin` and `:has()` | Chrome and Edge 105, Firefox 125; Safari only once it has `overflow-clip-margin` | the section renders normally |
 | `:has()` in targets | Chrome and Edge 105, Safari 15.4, Firefox 121 | no reveal; content is visible |
 
 ## Verification
@@ -135,6 +135,8 @@ Versions are the first stable releases, from memory; check a current compatibili
 `tests/test_template_motion_profiles.py` covers profile completeness, easing determinism and endpoints, the reduced-motion guard on every animation, transition and keyframe, start opacity floors, scoping, view transitions only for sites, the `content-visibility` guard, the print reset, the script guards, and (when Node is available) the runtime's number parsing and its exact-text restore.
 
 Browser checks ran with Playwright on Edge against landing, dashboard, product-pricing and content pages, and two longer stay pages for `content-visibility`, in calm, lively and playful, both with native scroll timelines and with them forced off: with reduced motion no animation runs and the script is inert; with JavaScript off every section has opacity 1 after scrolling and at least .2 at load; layout shift stays at 0 while scrolling; count-up ends on the original text and leaves no inline style; a right-to-left page mirrors card travel.
+
+Further checks in headless Edge: the floating back-to-top link sits in the viewport corner at full opacity on all 201 templates with calm, and on a pricing page with every profile, with and without a theme and reduced motion; a focus ring at the edge of a late section is complete; a section 17 viewports tall is revealed with scroll timelines forced off.
 
 ## Adding a profile
 

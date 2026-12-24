@@ -74,7 +74,7 @@ theme to every page and to the site index. There is no per-page theme.
 A theme can carry two defaults: a decoration set (`Theme.decoration_set`) and a motion
 profile (`Theme.motion_profile`). `--design-theme atelier` alone then gives the finished
 look: atelier defaults to the `editorial` set and the `still` motion profile. Every theme defaults to
-`still` (owner decision D18, 2026-12-02): nothing moves until you choose `--motion-profile calm`,
+`still` (owner decision D18, 2026-12-02): no motion is added until you choose `--motion-profile calm`,
 `lively` or `playful`, so a full-page capture always shows every section.
 
 ```bash

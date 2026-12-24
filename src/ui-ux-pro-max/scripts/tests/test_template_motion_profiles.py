@@ -204,10 +204,25 @@ class CssTests(unittest.TestCase):
         self.assertNotIn("@view-transition", css)
         self.assertNotIn("content-visibility", css)
         for kind, _parents, text in walk(css):
-            if kind == "decl":
+            if kind == "decl" and text != "animation: none":
                 self.assertFalse(text.startswith(MOVING), text)
         self.assertIn("--motion-fast: 0ms", css)
         self.assertIn("--motion-slow: 0ms", css)
+
+    def test_still_stops_the_existing_animations_that_have_a_fixed_duration(self):
+        import template_motion_core
+        import template_preset_motion_feedback
+
+        self.assertIn(f'[data-motion-profile="still"] :is({mp.FIXED_CUES}) {{ animation: none; }}', profile_css("still"))
+        fixed = set()
+        for css in (template_motion_core.MOTION_CSS, template_preset_motion_feedback.CSS):
+            for kind, parents, text in walk(css):
+                if kind == "decl" and text.startswith("animation:") and re.search(r"\d+m?s\b", re.sub(r"var\([^)]*\)", "", text)):
+                    fixed.update(split_top_level(parents[-1]))
+        self.assertTrue(fixed)
+        self.assertEqual(fixed, set(split_top_level(mp.FIXED_CUES)))
+        for pid in ACTIVE:
+            self.assertNotIn(mp.FIXED_CUES, profile_css(pid))
 
     def test_tokens_follow_the_profile(self):
         for pid in ACTIVE:
@@ -341,6 +356,32 @@ class CssTests(unittest.TestCase):
             self.assertIn("content-visibility: auto", profile_css(pid, decorated_slots=frozenset()))
         self.assertNotIn("content-visibility: auto", profile_css("still"))
 
+    def test_lazy_sections_leave_room_for_focus_rings_outside_the_section_box(self):
+        for pid in ACTIVE:
+            css = profile_css(pid)
+            lazy = [(parents, text) for kind, parents, text in walk(css)
+                    if kind == "decl" and text in ("content-visibility: auto", "overflow-clip-margin: 1rem")]
+            self.assertEqual([text for _parents, text in lazy], ["content-visibility: auto", "overflow-clip-margin: 1rem"])
+            for parents, _text in lazy:
+                self.assertIn("@supports (overflow-clip-margin: 1rem)", parents, "no clip without the margin")
+
+    def test_a_section_with_a_floating_link_is_neither_revealed_nor_lazy(self):
+        import template_preset_back_to_top
+
+        marker = "data-motion-back-top"
+        self.assertIn(f" {marker}", template_preset_back_to_top.render({"floating": True}, "top", False))
+        section = mp._TARGETS[0]
+        self.assertIn(f", [{marker}]))", section[:section.index(":not(@C@ *")])
+        for pid in ACTIVE:
+            css = profile_css(pid)
+            self.assertIn(f"main section:nth-of-type(n + 3):not(:has([{marker}])) {{", css)
+            for kind, _parents, prelude in walk(css):
+                if kind == "open":
+                    for part in split_top_level(prelude):
+                        if "] main section:" in part:
+                            self.assertIn(f"[{marker}]", part)
+            self.assertIn(f"section, [{marker}]))", profile_script(pid), "the runtime leaves out the same section")
+
     def test_print_shows_everything_at_rest(self):
         for pid in ACTIVE:
             css = profile_css(pid)
@@ -394,6 +435,11 @@ class ScriptTests(unittest.TestCase):
                 self.assertNotRegex(source, r"[^\x00-\x7f]")
                 self.assertLess(len(source.encode()), 4_000)
 
+    def test_the_fallback_reveal_does_not_wait_for_a_share_of_the_target(self):
+        # A target many viewports tall never shows a tenth of itself, so any other threshold keeps it faint.
+        for pid in ACTIVE:
+            self.assertIn('{threshold:0,rootMargin:"0px 0px -6% 0px"}', profile_script(pid))
+
     def test_count_up_is_present_only_where_the_profile_asks(self):
         self.assertNotIn("requestAnimationFrame", profile_script("calm"))
         for pid in ("lively", "playful"):
@@ -403,7 +449,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("tabular-nums", source)
             self.assertIn("el.style.inlineSize", source, "reserves the final width")
             self.assertIn("document.activeElement", source, "skips focused content")
-            for skipped in ("form", "contenteditable", "textarea"):
+            for skipped in ("form", "contenteditable", "textarea", "[role=status]"):
                 self.assertIn(skipped, source)
             self.assertIn("isContentEditable", source)
         self.assertLess(profile_script("lively").count("1100"), 3)
@@ -433,17 +479,22 @@ class ScriptTests(unittest.TestCase):
         harness = r"""
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const elements = [];
-function El(text) {
+function El(text, inside, figures) {
+  this.figures = figures || 'normal';
   this.textContent = text; this.childElementCount = 0; this.isContentEditable = false; this.style = {};
-  this.attrs = {}; this.closest = () => null; this.contains = () => false;
+  this.attrs = {}; this.closest = s => (s.split(',').includes(inside) ? this : null); this.contains = () => false;
   this.getBoundingClientRect = () => ({ width: 80 });
   this.getAttribute = k => (k in this.attrs ? this.attrs[k] : null);
   this.setAttribute = (k, v) => { this.attrs[k] = v }; this.removeAttribute = k => { delete this.attrs[k] };
   this.querySelectorAll = () => [];
 }
 const wrap = new El(''); wrap.childElementCount = 1;
-const texts = ['24', '1,234', '$1.5M', '99.9%', '1.234,56', '2024', 'Q4', '24/7', '0', '10k+', '12 users', '+12', '3.14159'];
-const els = texts.map(t => new El(t));
+const texts = ['24', '1,234', '$1.5M', '99.9%', '1.234,56', '2024', 'Q4', '24/7', '0', '10k+', '12 users', '+12', '3.14159',
+  '1,234.567', '1.234,567', '1234,567', '1234.567', '1,234,567'];
+const skips = ['output', '[role=status]', '[role=alert]', '[role=log]', '[role=timer]', '[aria-live]', "[class*='-facts']", 'a'];
+const figures = ['normal', 'lining-nums', 'lining-nums tabular-nums'];
+const plain = texts.map(t => new El(t)), skipped = skips.map(s => new El('48,213', s)), styled = figures.map(f => new El('48,213', '', f));
+const els = [...plain, ...skipped, ...styled];
 wrap.querySelectorAll = () => els;
 const frames = [];
 let now = 0, pending = [];
@@ -451,7 +502,7 @@ global.window = { CSS: { supports: () => true }, IntersectionObserver: function 
 global.IntersectionObserver = window.IntersectionObserver;
 global.CSS = window.CSS;
 global.matchMedia = () => ({ matches: false });
-global.getComputedStyle = () => ({ display: 'block' });
+global.getComputedStyle = e => ({ display: 'block', fontVariantNumeric: e.figures });
 Object.defineProperty(globalThis, 'performance', { value: { now: () => now }, configurable: true });
 global.requestAnimationFrame = f => pending.push(f);
 global.document = {
@@ -461,10 +512,15 @@ global.document = {
 };
 eval(src);
 for (const [cb, e] of frames) { cb([{ isIntersecting: true, target: e }]); }
+// A frame can carry a time a little before performance.now() at the start of the count.
+now = -8; pending.splice(0).forEach(f => f(now));
+const first = plain.map(e => e.textContent);
 now = 550; pending.splice(0).forEach(f => f(now));
-const mid = els.map(e => e.textContent);
+const mid = plain.map(e => e.textContent), skippedMid = skipped.map(e => e.textContent);
+const styledMid = styled.map(e => [e.textContent, e.style.fontVariantNumeric || '']);
 now = 5000; for (let i = 0; i < 4; i++) pending.splice(0).forEach(f => f(now));
-console.log(JSON.stringify({ texts, mid, end: els.map(e => e.textContent), styles: els.map(e => e.getAttribute('style')) }));
+console.log(JSON.stringify({ texts, first, mid, end: plain.map(e => e.textContent), styles: els.map(e => e.getAttribute('style')),
+  skips, skippedMid, figures, styledMid }));
 """
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "runtime.js"
@@ -480,13 +536,27 @@ console.log(JSON.stringify({ texts, mid, end: els.map(e => e.textContent), style
         counted = {text: mid for text, mid in zip(data["texts"], data["mid"]) if mid != text}
         for text in ("24", "1,234", "$1.5M", "99.9%", "1.234,56", "10k+", "+12", "3.14159"):
             self.assertIn(text, counted, f"{text} counts up")
+        # The value at half time: a separator before three digits is a decimal when it differs from the
+        # thousands separator or follows more than three digits.
+        for text, expected in (("1,234.567", "1,157.407"), ("1.234,567", "1.157,407"), ("1234,567", "1157,407"),
+                               ("1234.567", "1157.407"), ("1,234,567", "1,157,407")):
+            self.assertEqual(counted.get(text), expected, text)
+        for text, first in zip(data["texts"], data["first"]):
+            if text in counted:
+                self.assertNotRegex(first, r"[1-9-]", f"{text} starts at zero, not below it")
         for text in ("2024", "Q4", "24/7", "0", "12 users"):
             self.assertNotIn(text, counted, f"{text} is left alone")
         # Separators and affixes survive mid-count.
         self.assertRegex(counted["$1.5M"], r"^\$\d\.\dM$")
         self.assertRegex(counted["99.9%"], r"^\d+\.\d%$")
         self.assertIn(",", counted["1.234,56"].replace(".", "") if counted["1.234,56"].count(",") else counted["1.234,56"])
-        self.assertEqual(data["styles"], [None] * len(data["texts"]), "reserved-width styles are removed at the end")
+        self.assertEqual(data["styles"], [None] * len(data["styles"]), "reserved-width styles are removed at the end")
+        for skip, text in zip(data["skips"], data["skippedMid"]):
+            self.assertEqual(text, "48,213", f"a number inside {skip} is left alone")
+        # Tabular figures are added to the figures the page asks for.
+        for figures, (text, during) in zip(data["figures"], data["styledMid"]):
+            self.assertNotEqual(text, "48,213")
+            self.assertEqual(during, {"normal": "tabular-nums", "lining-nums": "lining-nums tabular-nums"}.get(figures, ""))
 
     def test_script_is_valid_javascript(self):
         node = find_node()
