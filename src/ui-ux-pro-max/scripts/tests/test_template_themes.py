@@ -6,6 +6,7 @@ pages and sites without depending on a shipped theme.
 """
 
 import contextlib
+import csv
 import dataclasses
 import io
 import json
@@ -1151,9 +1152,19 @@ class ConflictCheckTests(unittest.TestCase):
         ))
         self.assertEqual(len(problems), 3)
 
+    def test_a_target_that_does_not_parse_is_rejected(self):
+        # An unclosed bracket makes a browser drop every later decoration and the theme's own CSS.
+        for target in ("main :is(h2, h3", "main h2)", "main h2 >", "main [class='x", "2col", "main h2 ! x", "main |h2"):
+            with self.subTest(target=target):
+                problems = themes.check_theme(self.trial_with(("heading-rule", target)))
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(f"decoration 'heading-rule': the target {target!r} does not parse as a selector", problems[0])
+        self.assertEqual(themes.check_theme(self.trial_with(("heading-rule", "main :is(h2, h3)"))), [])
+
     def test_a_selector_that_does_not_parse_is_uncertain_and_selects_nothing_on_a_page(self):
         pairs = (("heading-rule", "main >"), ("star-doodles", "main h2"))
         self.assertEqual(self.conflicts(self.trial_with(*pairs)), [])
+        self.assertIn("does not parse", themes.check_theme(self.trial_with(*pairs))[0])
         self.assertEqual(len(themes.uncertain_pairs(pairs)), 1)
         self.assertEqual(themes.rendered_conflicts(pairs, "<main><h2>t</h2></main>", "template 'x'"), [])
 
@@ -1165,6 +1176,99 @@ class ConflictCheckTests(unittest.TestCase):
     def test_the_old_wording_for_one_target_is_kept(self):
         problems = self.conflicts(self.trial_with(("fade-rule", "hero"), ("dot-grid-fade", "hero")))
         self.assertIn("both use background on 'hero'", problems[0])
+
+
+class PaintedTargetTests(unittest.TestCase):
+    """Some decorations paint an element below their target. Overlaps are judged on what is painted."""
+
+    WINK = ("wink-dot-nav", "nav")
+    PAGE = (
+        "<header><nav><ul><li><a href='/'>Home</a></li></ul></nav></header>"
+        "<main><nav><a href='/in'>Inside</a></nav><ul><li>One</li><li>Two</li></ul></main>"
+    )
+
+    def problems(self, *pairs):
+        return themes.check_theme(trial_theme(decorations=pairs))
+
+    def test_the_decorations_that_paint_below_their_target(self):
+        below = {}
+        for item in template_decorations.list_decorations():
+            for channel in item.uses:
+                painted = themes.painted_targets(item.id, channel, "X")
+                if painted != ("X",):
+                    below.setdefault(item.id, {})[channel] = painted
+        markers = {"::before": ("X > li",)}
+        steps = {"::before": ("X > li",), "::after": ("X > li:not(:last-child)",)}
+        focus = ("X", "X :focus-visible")
+        self.assertEqual(below, {
+            "dotted-leader": {"background": ("X > li",)},
+            "drop-cap": {"::first-letter": ("X > p:first-of-type",)},
+            "bullet-ornaments": markers, "tick-bullets": markers, "manicule-bullets": markers,
+            "tick-draw-list": markers, "bounce-bullet": markers,
+            "step-circles": steps, "step-markers": steps,
+            "footnote-marks": {"::marker": ("X > li",)},
+            "passe-partout": {"box-shadow": ("X", "X > :is(img, picture, svg, video, canvas, iframe)")},
+            "two-tone-focus": {"outline": focus, "box-shadow": focus},
+            "wink-dot-nav": {"::after": ("X a",)},
+        })
+
+    def test_a_painted_target_is_a_selector_built_on_the_target(self):
+        self.assertEqual(themes.painted_targets("wink-dot-nav", "::after", "nav"), ("nav a",))
+        self.assertEqual(themes.painted_targets("tick-bullets", "::before", "ul.a, ol.b"), (":is(ul.a, ol.b) > li",))
+        self.assertEqual(themes.painted_targets("passe-partout", "box-shadow", "figure")[0], "figure",
+                         "the target keeps its slot name")
+        self.assertEqual(themes.painted_targets("table-header-rule", "background@header", "table"), ("table",))
+        self.assertEqual(themes.painted_targets("wink-dot-nav", "::after", "nav >"), ("nav >",))
+        self.assertEqual(themes.painted_targets(None, "::after", "nav a"), ("nav a",))
+
+    def test_a_clash_below_the_target_is_settled_on_the_page(self):
+        for pairs in ((self.WINK, ("link-arrow", "link")), (("link-arrow", "link"), self.WINK)):
+            with self.subTest(first=pairs[0][0]):
+                self.assertEqual(self.problems(*pairs), [])
+                self.assertEqual(themes.uncertain_pairs(pairs), ((0, 1, ("::after",)),))
+                found = themes.rendered_conflicts(pairs, self.PAGE, "template 'probe'")
+                self.assertEqual(len(found), 1, "one link of the page is both in a nav and in main")
+                self.assertIn("both use ::after on a real element of template 'probe', for example <a> \"Inside\"", found[0])
+                self.assertIn("uses none of ::after there", found[0])
+                self.assertNotIn(":not(nav)", found[0], "a link is never a nav, so that would change nothing")
+                self.assertEqual(themes.rendered_conflicts(pairs, self.PAGE.replace("<nav><a href='/in'>Inside</a></nav>", "")), [])
+
+    def test_narrowing_spares_the_elements_the_other_decoration_paints(self):
+        pairs = (self.WINK, ("hop-arrow", "a[href]"))
+        message = themes.rendered_conflicts(pairs, self.PAGE + "<p><a href='/out'>Out</a></p>")[0]
+        self.assertIn("write 'a[href]:not(nav a)' for it", message)
+        self.assertEqual(themes.rendered_conflicts((self.WINK, ("hop-arrow", "a[href]:not(nav a)")), self.PAGE), [])
+
+    def test_a_proven_clash_below_the_target_is_rejected_at_registration(self):
+        cases = (
+            ((self.WINK, ("hop-arrow", "nav a")), "both use ::after on the same <a> elements"),
+            ((("bullet-ornaments", "list"), ("quote-mark", "main li")), "both use ::before on the same <li> elements"),
+            ((("bullet-ornaments", "list"), ("tick-draw-list", "list")), "both use ::before on 'list' (the same <li> elements)"),
+            ((("step-circles", "list"), ("step-markers", "main ol")), "both use ::before and ::after on the same <li> elements"),
+        )
+        for pairs, phrase in cases:
+            with self.subTest(pairs=pairs):
+                problems = self.problems(*pairs)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(phrase, problems[0])
+
+    def test_a_target_and_an_element_below_it_do_not_clash(self):
+        for pairs in (
+            (self.WINK, ("wiggle-link", "nav")),                          # nav a::after and nav::after
+            (("bullet-ornaments", "list"), ("peek-eyes", "list")),        # li::before and ul::before
+            (("dotted-leader", "list"), ("footnote-marks", "list")),      # li and ul backgrounds
+            (self.WINK, ("hop-arrow", "button")),                         # no button stands in a nav (SLOT_NESTS)
+        ):
+            with self.subTest(pairs=pairs):
+                self.assertEqual(self.problems(*pairs), [])
+                self.assertEqual(themes.uncertain_pairs(pairs), ())
+
+    def test_the_advice_does_not_offer_a_decoration_that_clashes_below_the_target(self):
+        # dotted-leader paints the background of the items, which `fade-rule` already uses.
+        message = self.problems(("quote-mark", "main li"), ("fade-rule", "main li"), ("tick-bullets", "list"))[0]
+        self.assertIn("replace 'tick-bullets'", message)
+        self.assertNotIn("dotted-leader", message)
+        self.assertIn("footnote-marks", message)
 
 
 class ChannelClaimTests(unittest.TestCase):
@@ -1186,6 +1290,10 @@ class ChannelClaimTests(unittest.TestCase):
             ("text-decoration", "none"): {"text-decoration"},
             ("mask-image", "none"): {"mask"},
             ("-webkit-mask", "none"): {"mask"},
+            ("mask-size", "cover"): {"mask"},
+            ("mask-image", "linear-gradient(#000, transparent)"): {"mask", "clip"},
+            ("-webkit-mask", "radial-gradient(#000, transparent) 0 0 / 8px"): {"mask", "clip"},
+            ("mask-border", "none"): {"mask"},
             ("margin-block", "0 1em"): {"margin-start", "margin-end"},
             ("margin-block-start", "1em"): {"margin-start"},
             ("margin-block-end", "1em"): {"margin-end"},
@@ -1242,6 +1350,15 @@ class ChannelClaimTests(unittest.TestCase):
         headroom = [item.id for item in template_decorations.list_decorations() if themes.has_headroom(item.id)]
         self.assertGreaterEqual(len(headroom), 25)
 
+    def test_an_edge_mask_clips_its_target_and_a_masked_pseudo_element_does_not(self):
+        for decoration_id in ("wave-edge", "torn-edge", "pinked-edge", "stamp-perforation", "deckled-edge", "ticket-notch"):
+            with self.subTest(decoration=decoration_id):
+                self.assertTrue(themes.clips_target(decoration_id))
+                self.assertFalse(themes.has_headroom(decoration_id), "it cuts the target, it does not stand above it")
+        for decoration_id in ("wave-lines", "link-arrow", "fade-rule", "peek-cat"):
+            with self.subTest(decoration=decoration_id):
+                self.assertFalse(themes.clips_target(decoration_id))
+
     def test_atelier_claims_what_its_css_styles(self):
         import template_theme_atelier as atelier
 
@@ -1293,6 +1410,25 @@ class LayerBytesTests(unittest.TestCase):
             plain = themes.layer_bytes(trial_theme(), design=None)
             sized = themes.layer_bytes(theme, design={"name": "x"})
         self.assertGreater(sized, plain + themes.FROM_DESIGN_RESERVE - 1)
+
+    def test_the_reserve_covers_every_font_pairing(self):
+        import template_typography
+
+        def size(design):
+            css = template_typography.design_typography_css(design, scope=themes.theme_scope("trial"))
+            return len(css.encode("utf-8"))
+
+        typical = size(themes._budget_design())
+        with (SCRIPTS.parent / "data" / "typography.csv").open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertGreater(len(rows), 50)
+        extra = {
+            (row["Heading Font"], row["Body Font"]):
+                size({"typography": {"heading": row["Heading Font"], "body": row["Body Font"]}}) - typical
+            for row in rows
+        }
+        widest = max(extra, key=extra.get)
+        self.assertLessEqual(extra[widest], themes.FROM_DESIGN_RESERVE, widest)
 
 
 class ResolveLookTests(unittest.TestCase):
@@ -1414,6 +1550,19 @@ class RenderTimeConflictTests(DerivedThemeCase):
         self.assertIn("replace 'star-doodles' with a decoration that uses none of ::after and ::before there", message)
         self.assertIn("or remove one of the two", message)
         self.assertNotIn("the same elements", message)
+
+    def test_a_decoration_that_paints_the_links_of_a_nav_clashes_with_one_on_the_links(self):
+        # wink-dot-nav draws `nav a::after` and link-arrow draws ::after on the link itself.
+        self.register(trial_theme(id="wink-probe", css="", decorations=(("wink-dot-nav", "nav"), ("link-arrow", "link"))))
+        with self.assertRaisesRegex(ValueError, "'wink-dot-nav' .* and 'link-arrow' .* both use ::after .* example <a"):
+            render_page.render_page(BRIEF, "account-recovery", design_theme="wink-probe")
+
+    def test_a_target_in_a_resting_state_still_clashes(self):
+        # `:not(:hover)` is true of every title at rest.
+        theme = self.register(self.derived("rest-probe", extra=(("star-doodles", "main h2:not(:hover)"),)))
+        self.assertEqual(themes.check_theme(theme), [])
+        with self.assertRaisesRegex(ValueError, "both use ::after on 3 real elements"):
+            render_page.render_page(BRIEF, "account-recovery", design_theme="rest-probe")
 
     def test_a_template_without_that_element_renders_and_the_helper_lists_the_clashing_ones(self):
         self.register(self.derived("doodle-probe", extra=(("star-doodles", STEPS_H2),)))

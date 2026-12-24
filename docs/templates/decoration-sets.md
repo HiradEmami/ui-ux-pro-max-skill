@@ -93,8 +93,8 @@ candidate passes, the wish is skipped.
 1. **New.** The theme does not already use the decoration. A set adds; it does not repeat.
 2. **Channels on the theme's decorations and on earlier picks.** A decoration uses channels: `background`,
    `::before`, `::after`, `::first-letter`, `::marker`, `border`, `outline`, `box-shadow`, `text-decoration` and
-   `mask`. Two decorations may not share a channel on one element. The code asks whether the two targets can
-   select the same element (next section).
+   `mask`. Two decorations may not share a channel on one element. The code asks whether the two can
+   paint the same element (next section).
 3. **Channels in the theme's own CSS and its material.** The theme's CSS, or the CSS of its material
    ([materials.md](materials.md)), may already style the same property on the same element, and that rule
    would win or erase the decoration (a set must not replace the shadow a `soft-3d` card is raised with).
@@ -137,8 +137,9 @@ for a `main` below the element instead of above it.
 
 ### Which targets can share an element
 
-Two decorations conflict only if some element is a target of both. The check is per element, not per
-selector string. Two different selectors can reach the same `<h2>`.
+Two decorations conflict only if both paint some element through one channel. The check is per element, not per
+selector string. Two different selectors can reach the same `<h2>`. The painted element is mostly the target, but
+`wink-dot-nav` on `nav` paints the links in the nav, so `joy` leaves it out on a theme that has `link-arrow` on `link`.
 
 - Two slots use a measured model in `template_themes.py`: `SLOT_OVERLAPS` lists the pairs of slots that
   select a common element (only `hero` and `section`, because a few sections are heroes), and `SLOT_NESTS`
@@ -180,7 +181,7 @@ nothing to `intaglio`, and `quiet` adds only `quote-mark` to `prism`.
 | `mask`, `mask-*` | `mask` |
 | a selector that ends in `::before`, `::after`, `::marker` or `::first-letter` | that pseudo-element, and nothing else |
 | `margin`, `margin-block` and the top or bottom parts | `margin-start`, `margin-end` (for headroom) |
-| `overflow` other than `visible`, and `clip-path` other than `none` | `clip` (for headroom) |
+| `overflow` other than `visible`, and `clip-path`, `mask`, `mask-image` or `mask-border` other than `none` | `clip` (for headroom) |
 
 A candidate is skipped when one of its channels is claimed by a selector that may reach the same elements.
 Print-only rules and keyframes claim nothing, because decorations are screen only.
@@ -196,7 +197,8 @@ Placement protects that room:
 
 - The target's margin on that side must be free. If the theme's CSS sets `margin`, `margin-block` or the
   start margin on an overlapping selector, the decoration is skipped.
-- The target must not clip its overflow (`overflow`, `clip-path`).
+- The target must not hide what stands outside it: no `overflow`, `clip-path` or mask in the theme's CSS, and no
+  decoration that masks the same target, such as `torn-edge` or `wave-edge`.
 - Two headroom decorations never go on targets that may overlap or nest: hero and heading, card and heading,
   hero and page. A literal selector is assumed to nest with anything.
 
@@ -208,7 +210,7 @@ Set `--deco-headroom` in the theme's CSS to change the room, for example
 `LAYER_BUDGET` is 64,000 bytes for one colour mode, and `layer_bytes(theme, decorations)` measures the widest
 case, a switchable site with both palettes. Placement adds the real size of each candidate's CSS and skips a
 candidate that would not fit. The budget is not raised. A theme whose typography follows the design keeps
-2,000 bytes in reserve, because pairings differ in size.
+3,000 bytes in reserve, because pairings differ in size.
 
 ## The sets on the shipped themes
 

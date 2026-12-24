@@ -389,9 +389,14 @@ and dark. See [decorations.md](decorations.md) for the list and the channels.
 
 ### Conflicts are checked per element
 
-The check does not compare selector strings. It asks whether two decorations that share a channel can land on
-the same element. Two stages answer it, because a theme may use any selector it likes, such as
-`.workspace-heading` or `.catalog-card:nth-of-type(2)`, and a static check cannot know what those select.
+The check does not compare selector strings. It asks whether two decorations that share a channel can paint
+the same element. That element is mostly the target. A few decorations paint an element below it, and the check
+follows them there: `wink-dot-nav` on `nav` paints the links in the nav (`nav a::after`), and the list markers paint
+the items (`> li::before`), so `wink-dot-nav` can clash with `link-arrow` on `link`. `painted_targets` in
+`template_themes.py` reads this from the decoration's CSS.
+
+Two stages answer the question, because a theme may use any selector it likes, such as `.workspace-heading` or
+`.catalog-card:nth-of-type(2)`, and a static check cannot know what those select.
 
 **1. Registration rejects what it can prove.** `register_theme` fails when two decorations share a channel and
 their targets certainly select a common element: the same selector, the same slot, two slots measured to share
@@ -408,8 +413,8 @@ show. Instead: replace 'star-doodles' with a decoration that uses none of ::afte
 
 **2. The rendered page settles the rest.** Two decorations that share a channel on targets that may overlap but
 are not proven to (`uncertain_pairs`) pass registration. `render_page` and `render_site` (every page of the site
-and its index) then parse the page they produced and select both targets. They fail only when one real
-element matches both:
+and its index) then parse the page they produced and select what both paint. They fail only when that is one
+real element:
 
 ```text
 Design theme 'doodle-probe': decorations 'heading-rule' (on 'main section > h2') and 'star-doodles'
@@ -430,8 +435,8 @@ first; here every steps heading is also a `main section > h2`, so it does not.
 - `render_page.check_theme_on_templates(theme_id, keys=None)` asks the same question of many templates at once and
   returns `{template: message}` for the ones that clash, so a new theme can be tested against all 201 (or a
   sample) without exporting anything. It renders nothing when the theme has no uncertain pair.
-- A target the selector engine cannot parse selects nothing on a page, so it cannot clash there. Write targets
-  as plain CSS selectors.
+- Registration rejects a target that the selector engine cannot parse, because an unclosed bracket makes a browser
+  drop the rest of the theme layer. Write targets as plain CSS selectors, without comments or namespaces.
 
 How the static answers are found:
 
@@ -456,9 +461,9 @@ How to fix a conflict, in the order the message lists them:
 
 Two decorations on slots that cannot share an element never conflict, for example `card` and `footer`.
 
-One thing the channels cannot see: `table-header-rule` and `row-pointer` both declare `background` on the table,
-though they paint different cells (header cells and rows). The check reads the declared channels, so it reports them
-on any real `<table>`. Use one of them, or narrow one target to the tables the other leaves alone.
+A table decoration names the part of the table it paints (`background@header`, `background@rows`, `border@cells`),
+so `table-header-rule` and `row-pointer` can share a table. `row-marker` and `row-pointer` both use `background@rows`
+and conflict. See [decorations.md](decorations.md).
 
 ## Component and layout CSS
 

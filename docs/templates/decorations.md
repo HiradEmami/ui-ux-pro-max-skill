@@ -29,6 +29,11 @@ decorations conflict only on the same channel of the same part, so `table-header
 (`background@header`, `border@cells`) and `row-pointer` (`background@rows` and the first cell's
 pseudo-elements) can share a table, while `row-marker` and `row-pointer` both tint the rows and cannot.
 
+A few other decorations paint an element below their target: `wink-dot-nav` paints the links in the nav, the
+list markers paint the items, and `drop-cap` paints the first paragraph. They conflict with a decoration that uses
+the same channel on that element, not with one on the target itself, so `wink-dot-nav` and `wiggle-link` can share a
+nav, while `wink-dot-nav` and `link-arrow` cannot share a link.
+
 ## Tokens
 
 | Token | Placeholder | Default | Used for |

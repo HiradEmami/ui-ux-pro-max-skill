@@ -12,17 +12,18 @@ decorations in order of preference. ``place_set`` takes the first candidate of
 each wish that fits, and skips the wish when none does. A candidate fits when:
 
 - the theme does not already use it;
-- none of its channels is used on an element its slot can share with a
-  decoration the theme already placed or an earlier pick (``template_themes``
-  answers "can these two targets share an element" from the measured slot
-  model);
+- none of its channels is used on an element it can share with a decoration
+  the theme already placed or an earlier pick (``template_themes`` answers
+  "can these two paint one element" from the measured slot model and from what
+  each decoration paints: ``wink-dot-nav`` on the nav paints the links in it);
 - none of its channels is used by the theme's own CSS on an overlapping
   selector (``template_themes.css_claims``: ``background``, ``border``,
   ``box-shadow``, ``outline``, ``text-decoration``, ``mask`` and the four
   pseudo-elements ``::before``, ``::after``, ``::marker``, ``::first-letter``);
 - a decoration that stands above its target (``var(--deco-headroom, X)`` in its
-  CSS) finds the margin on that side free and the target unclipped, and no other
-  headroom decoration sits on a target that may overlap or nest with its slot;
+  CSS) finds the margin on that side free and the target neither clipped nor
+  masked, by the theme's CSS or by another decoration, and no other headroom
+  decoration sits on a target that may overlap or nest with its slot;
 - the whole theme layer stays within ``LAYER_BUDGET`` in its widest form;
 - a delight is a single moment: it is placed on ``first_of(selector)``, the first match in document
   order, not on every match, and a set adds at most one character-kind delight, counting the theme's own.
@@ -183,17 +184,27 @@ def set_problems(sets=None):
 
 def _fits(candidate, slot, placed, claims, themes):
     """True when a candidate can go on a slot next to what is placed and what the theme's CSS styles."""
+    here = (candidate, slot)
     needs = themes.placement_channels(candidate)
     standing = themes.has_headroom(candidate)
     for other, target in placed:
-        if needs & themes.placement_channels(other) and themes.targets_may_overlap(slot, target):
+        shared = needs & themes.placement_channels(other)
+        if any(themes.channel_overlap(channel, here, (other, target)) for channel in shared):
             return False
         if standing and themes.has_headroom(other) and themes.targets_may_nest(slot, target):
             return False
+        # What stands above a masked or clipped target is cut off, and its room stays empty.
+        cut_off = (themes.clips_target(other) if standing
+                   else themes.clips_target(candidate) and themes.has_headroom(other))
+        if cut_off and themes.targets_may_overlap(slot, target):
+            return False
     # The theme's CSS claims plain channels on its own selectors, which may be the parts (thead cells, rows)
     # a qualified channel such as "background@header" paints. Compare base channels: conservative.
-    base = {template_decorations.base_channel(channel) for channel in needs}
-    return not any(base & channels and themes.targets_may_overlap(slot, selector) for selector, channels in claims)
+    return not any(
+        template_decorations.base_channel(channel) in channels
+        and themes.channel_overlap(channel, here, (None, selector))
+        for channel in needs for selector, channels in claims
+    )
 
 
 def place_set(set_id, theme):
