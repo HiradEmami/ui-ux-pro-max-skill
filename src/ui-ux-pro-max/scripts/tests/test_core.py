@@ -26,7 +26,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import core
 from core import BM25, detect_domain, search, search_stack, CSV_CONFIG, AVAILABLE_STACKS
-from design_system import DesignSystemGenerator, generate_design_system
+from design_system import MAX_SLUG_LENGTH, DesignSystemGenerator, generate_design_system, safe_slug
 
 
 class TestTokenizer(unittest.TestCase):
@@ -61,6 +61,24 @@ class TestTokenizer(unittest.TestCase):
         tokens = bm25.tokenize("colour, organisation; behaviour customisation")
         for expected in ("color", "organization", "behavior", "customization"):
             self.assertIn(expected, tokens)
+
+    def test_synonym_prefilter_accepts_exactly_the_texts_a_rule_matches(self):
+        contexts = ("{}", "a {} b", "({}),", "{0}{0}", "x{}", "{}y", "_{}", "{}9", "\u00e9{}", "\u7535{}", "{}\u7ad9")
+        outcomes = set()
+        for variant in core._SYNONYMS:
+            for form in (variant, variant.upper(), variant[:-1]):
+                for context in contexts:
+                    text = context.format(form)
+                    matches = any(pattern.search(text) for pattern, _ in core._SYNONYM_RULES)
+                    self.assertIs(core._has_synonym(text), matches, text)
+                    outcomes.add(matches)
+        self.assertEqual(outcomes, {True, False})
+
+    def test_word_synonyms_share_one_boundary(self):
+        # With a boundary per variant, indexing google-fonts.csv takes many times longer.
+        pattern = core._WORD_SYNONYM_RE.pattern
+        self.assertEqual(pattern.count(r"(?<!\w)"), 1)
+        self.assertEqual(pattern.count(r"(?!\w)"), 1)
 
 
 class TestBm25CoreBehavior(unittest.TestCase):
@@ -129,6 +147,16 @@ class TestBm25CoreBehavior(unittest.TestCase):
             results, _, _ = core._search_csv_detailed(
                 path, ["Name", "Keywords"], ["Name"], "beta", 1)
             self.assertEqual(results[0]["Name"], "Beta")
+
+
+class TestStyleIdentity(unittest.TestCase):
+    def test_two_equally_specific_styles_are_ambiguous(self):
+        rows = [
+            {"Style ID": "glass", "Style Category": "Glassmorphism"},
+            {"Style ID": "neu", "Style Category": "Neumorphism"},
+        ]
+        self.assertIsNone(core._style_identity(rows, "glassmorphism neumorphism"))
+        self.assertIsNone(core._style_identity(rows, "neumorphism glassmorphism"))
 
 
 class TestSearchDomains(unittest.TestCase):
@@ -356,6 +384,24 @@ class TestPersistence(unittest.TestCase):
             generate_design_system("saas dashboard", "Scoped Project", persist=True, output_dir=tmp)
             expected = Path(tmp) / "design-system" / "scoped-project" / "MASTER.md"
             self.assertTrue(expected.exists())
+
+    def test_long_project_and_page_names_persist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate_design_system(
+                "saas dashboard", "Project " * 40, persist=True, page="Checkout page " * 30, output_dir=tmp
+            )
+            self.assertEqual(result["persistence"]["status"], "success")
+            for created in result["persistence"]["created_files"]:
+                path = Path(created)
+                self.assertTrue(path.exists())
+                self.assertLessEqual(len(path.parent.name if path.name == "MASTER.md" else path.stem), MAX_SLUG_LENGTH)
+
+    def test_long_slugs_are_capped_and_stay_distinct(self):
+        first, second = safe_slug("a" * 300 + " one"), safe_slug("a" * 300 + " two")
+        self.assertLessEqual(len(first), MAX_SLUG_LENGTH)
+        self.assertNotEqual(first, second)
+        self.assertEqual(first, safe_slug("a" * 300 + " one"))
+        self.assertEqual(safe_slug("My App!"), "my-app")
 
 
 class TestReasoningMatch(unittest.TestCase):

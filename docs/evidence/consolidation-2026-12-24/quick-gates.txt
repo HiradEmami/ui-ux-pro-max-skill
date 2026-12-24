@@ -1,0 +1,98 @@
+Local quick gates on 24ab1ad, 2026-12-24. The last lines of each check.
+
+$ git diff --check origin/main...HEAD
+exit 0
+
+$ python scripts/validate-csv.py
+CSV validation passed: 36 runtime CSV files checked.
+exit 0
+
+$ python src/ui-ux-pro-max/scripts/validate_data.py
+OK: validated 12 domain files, 23 stack files, and ui-reasoning.csv
+exit 0
+
+$ python scripts/validate-agent-guide.py
+Agent guide validation passed: 26 platforms and 3 locked examples checked.
+exit 0
+
+$ python scripts/generate-catalog-summary.py --check
+Catalog summary is current.
+exit 0
+
+$ node cli/scripts/sync-assets.mjs --check
+Assets are in sync.
+exit 0
+
+$ node --test scripts/tests/sync-release-version.test.mjs
+✔ does not write while another updater holds the workspace lock (163.9145ms)
+✔ restores every original and removes staging files if a replacement fails (212.9601ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4911.9745
+exit 0
+
+$ python -m unittest -v scripts/tests/test_community_docs.py
+test_questions_issues_conduct_contact_and_stack_clone (scripts.tests.test_community_docs.CommunityDocsTest.test_questions_issues_conduct_contact_and_stack_clone) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.149s
+
+OK
+exit 0
+
+$ python scripts/evaluate-relevance.py
+        "designSystemCoherence": 1.0,
+        "mrrAt3": 0.9333333333333333,
+        "ndcgAt3": 0.9202954344299588,
+        "negativeAbstention": 1.0,
+        "precisionAt1": 0.9,
+        "precisionAt3": 0.4083333333333333,
+        "routingAccuracy": 1.0,
+        "typoRecoveryAt3": 0.0
+      },
+      "samples": {
+        "cases": 47,
+        "designSystem": 4,
+        "negativeChecks": 105,
+        "retrieval": 40,
+        "routing": 5,
+        "typo": 0
+      }
+    },
+    "held_out": {
+      "metrics": {
+        "designSystemCoherence": 1.0,
+        "mrrAt3": 0.8157894736842105,
+        "ndcgAt3": 0.8086055640340875,
+        "negativeAbstention": 0.9619047619047619,
+        "precisionAt1": 0.7368421052631579,
+        "precisionAt3": 0.3771929824561403,
+        "routingAccuracy": 1.0,
+        "typoRecoveryAt3": 1.0
+      },
+      "samples": {
+        "cases": 45,
+        "designSystem": 4,
+        "negativeChecks": 105,
+        "retrieval": 38,
+        "routing": 3,
+        "typo": 5
+      }
+    }
+  }
+}
+exit 0
+
+
+$ bash scripts/smoke-domains.sh
+OK: 12/12 domains returned ≥1 result
+exit 0
+
+$ bash scripts/smoke-stacks.sh
+OK: 23/23 stacks returned ≥1 result
+exit 0

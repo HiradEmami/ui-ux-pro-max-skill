@@ -1,0 +1,4 @@
+Output of docs/evidence/upstream-merge-2026-12-23/installer_hash.py for the merge and for the review fixes.
+
+bc62d2e  count 294  hash e991be6716ccd9b1ee7c283a6927d84bd969d748da0478238aa16dc8fb0df67b
+24ab1ad  count 294  hash 1a96c6e9299c11d0c3bc47e39c58fb6b9d615987c4ee08218da00fb23499511f

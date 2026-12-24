@@ -23,13 +23,15 @@ reference as a pointer to evidence that you may not have.
 | File | Notes |
 | --- | --- |
 | [roadmap.md](roadmap.md) | Status of every planned item: done with evidence, in progress, planned or dropped. Also the ideas explored and still open, and where older plans disagree with the code. |
-| [decisions.md](decisions.md) | Log of owner decisions D1 to D15 and their status. |
+| [decisions.md](decisions.md) | Log of owner decisions D1 to D18 and their status. |
+| [superpowers/specs/2026-12-01-template-visual-upgrade-design.md](superpowers/specs/2026-12-01-template-visual-upgrade-design.md) | Design and lane contract of the template visual upgrade: theme system, typography presets, 200 decorations (the last 50 playful delights), the atelier theme. Its open items are in [roadmap.md](roadmap.md) section 12. |
+| [superpowers/specs/2026-12-01-motion-profiles-design.md](superpowers/specs/2026-12-01-motion-profiles-design.md) | Design and contract of the motion profiles built with no npm packages, after a review of seven candidates. |
 
 ## User reference
 
 | File | Notes |
 | --- | --- |
-| [templates/](templates/README.md) | Reference for the HTML page and site renderers and their local tools, moved out of the root `README.md`: [pages](templates/pages.md), [sites](templates/sites.md), [local tools](templates/local-tools.md), [localization and branding](templates/localization-and-branding.md), [palettes](templates/palettes.md). |
+| [templates/](templates/README.md) | Reference for the HTML page and site renderers and their local tools, moved out of the root `README.md`: [pages](templates/pages.md), [sites](templates/sites.md), [local tools](templates/local-tools.md), [localization and branding](templates/localization-and-branding.md), [palettes](templates/palettes.md), [design themes](templates/themes.md), [typography](templates/typography.md), [decorations](templates/decorations.md), [decoration sets](templates/decoration-sets.md), [materials](templates/materials.md), [motion profiles](templates/motion-profiles.md). The [skill guide section draft](templates/skill-section-draft.md) waits for decision D6 and is not installed. |
 | [architecture.md](architecture.md) | Module layers, entry points, data flow, mirrors, test suites and frozen baselines. |
 | [provenance.md](provenance.md) | Licence and provenance findings for the template system and its demo images. Pending owner confirmation (D4). |
 | [INSTALL.md](INSTALL.md) | Installing the skill for AutoClaw. |
@@ -57,6 +59,7 @@ reference as a pointer to evidence that you may not have.
 | --- | --- |
 | [evidence.md](evidence.md) | Start here. Every number the project states, how it was measured, at which revision, where its raw data lives, and whether it was rerun (fresh), recorded earlier (historical) or not verified. |
 | [evidence/wrap-up-2026-11-30/](evidence/wrap-up-2026-11-30/) | Raw data of the fresh rows: gate logs, measurements, the provenance check, and the lists of `out/` files the docs cite. |
+| [evidence/upstream-merge-2026-12-23/](evidence/upstream-merge-2026-12-23/) | Raw data of the rows for the third upstream merge (section 12 of evidence.md): the Python gate logs, `merge-check.txt` with the per-file merge check and every frozen Python value that moved, and `installer-hash.txt` with the installed files behind the new CLI installer hash. |
 | [template-catalog-fieldwork-ledger.json](template-catalog-fieldwork-ledger.json) | Per-template review ledger for the 201 template keys. |
 | [milestones/m943717d3/evidence/](milestones/m943717d3/evidence/) | Gate logs and cold-search measurements for the milestone follow-up. Start at its `follow-up/README.md`. |
 | [milestones/m943717d3/benchmark.py](milestones/m943717d3/benchmark.py) | Benchmark script for the milestone. Creates its own scratch folders under `.temp/m943717d3`. The CLI and gallery timings need `--cli-dist` and `--gallery-parser` pointing at built clients. |

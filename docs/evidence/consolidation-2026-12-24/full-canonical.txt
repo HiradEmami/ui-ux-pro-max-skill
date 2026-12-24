@@ -1,0 +1,6 @@
+Canonical Python suite on the code of 24ab1ad, 2026-12-24.
+One unittest process per test file, the slow files split into shards, four processes at a time. The runner compares
+the number of tests that ran with the number that `unittest discover` finds.
+
+OK: ran 1316 of 1316 discovered, skipped 1, failed shards [], 160 shards, 711s wall
+slowest files: test_template_themes 438s, test_template_library 203s, test_refactor_site_baseline 181s, test_catalog_refresh 126s, test_refactor_pipeline_baseline 120s, test_theme_defaults_plumbing 111s, test_template_theme_clay 97s, test_template_theme_prism 96s

@@ -214,8 +214,8 @@
       "outputs": {
         "assets/design-tokens.css": null,
         "assets/design-tokens.json": {
-          "bytes": 7184,
-          "sha256": "5444f477b06bab9c72e2cc289d4a9104efef653391c9639972bcb712d5f2d81e"
+          "bytes": 7426,
+          "sha256": "83bf1061382052f7808aea7c4fe45bc1f7d91803c39e9fd937e148d3bbb8d0f9"
         }
       },
       "stderr": "❌ Existing design-token source detected:\n   - assets/design-tokens.json\nRefusing to create or replace token files. Review the detected source and re-run with --force only if replacement is intentional.\n",
@@ -225,12 +225,12 @@
       "exit": 0,
       "outputs": {
         "assets/design-tokens.css": {
-          "bytes": 5479,
-          "sha256": "d4d9e261ae15c31a0f26fda0bfb9f2feab3368c5b96d69132526edddd81bb430"
+          "bytes": 5668,
+          "sha256": "8484f8a803857c3a3f6dfacd5423fd15741bb4dfc0fa2e7f759d3ee0b72b270a"
         },
         "assets/design-tokens.json": {
-          "bytes": 13912,
-          "sha256": "8d27adde455077f42479c7c43ccd424871c01c46d0aeede5d398b1e45328f829"
+          "bytes": 14188,
+          "sha256": "0a3f20b9b73acc261144c2cdf70da26513b110d3b6ab4cf8c49214f86733d348"
         }
       },
       "stderr": "",
@@ -272,7 +272,7 @@
         "cip.html": null
       },
       "stderr": "",
-      "stdout": "Error: No PNG images found in <scratch>/images\n"
+      "stdout": "Error: No PNG, JPEG or WebP images found in <scratch>/images\n"
     },
     "cip-prompt-only": {
       "exit": 0,
@@ -478,8 +478,8 @@
       "exit": 0,
       "outputs": {
         "deck.html": {
-          "bytes": 12808,
-          "sha256": "7840f0be25aada04c9009ef838684393ffd53e803ab58f75d3df58d837a55de1"
+          "bytes": 12814,
+          "sha256": "1117b247e76d1cefb3ea9320c96778647a685132c1fdf06a44632ba02a582806"
         }
       },
       "stderr": "",
@@ -564,8 +564,8 @@
       "exit": 0,
       "outputs": {
         "assets/design-tokens.css": {
-          "bytes": 3698,
-          "sha256": "8e0eb0df89b39a8739954503ac203a38a1aac672b5b1f4b723d82219d5d2929b"
+          "bytes": 3887,
+          "sha256": "2330e6fa022d170e8013e714d3c8a0272d09f8261f177d96799f5630636aef4b"
         }
       },
       "stderr": "",

@@ -161,3 +161,37 @@ reordering pages updates the index and previous/next links. Every page
 has its own anchor in the document. Search narrows the chapter index by
 the report text. Use “Print all pages” or the browser's print command for
 the complete report.
+
+### Motion profiles
+
+A motion profile adds entrances, scroll reveals and count-up numbers to a page, with no package and no network request. The profiles are `still`, `calm`, `lively` and `playful`. With no profile and no theme default, the page is byte-identical to a page rendered without the option. `none` turns the profile off, including a theme's default one. Reduced-motion settings always win, and content is never hidden. The reference is [motion-profiles.md](motion-profiles.md).
+
+```bash
+python src/ui-ux-pro-max/scripts/render_page.py --list-motion-profiles
+python src/ui-ux-pro-max/scripts/render_page.py --list-motion-profiles --json
+python src/ui-ux-pro-max/scripts/render_page.py "B2B analytics SaaS" --layout landing --motion-profile lively --output landing.html
+```
+
+In a data folder, add `motion_profile` to `config.json`. From Python, pass `motion_profile="lively"` to `render_page`. The page carries `data-motion-profile` on `<html>`. The profile CSS comes after the template and theme CSS and before author CSS. With a design theme it sits in `@layer uipro-motion`, declared after `uipro-theme`; without one it is unlayered. The runtime script, when the page needs one, is inline. An unknown id fails before anything is written and lists the known ids. `--data-dir` takes the profile from `config.json` only.
+
+### Design themes, decoration sets and defaults
+
+Pass `--design-theme <id>` to render with a design theme. See [themes.md](themes.md). A theme can also name a default decoration set and a default motion profile. Those defaults apply when you leave the option out. A flag replaces its default, and `none` turns it off:
+
+- `--decoration-set <id>` adds a decoration set. Run `--describe` to list the ids. `--decoration-set none` turns off the theme's default set.
+- `--motion-profile <id>` replaces the theme's default profile. `--motion-profile none` turns it off.
+
+Without a theme, a decoration set still applies, on the default look `boring-default`. The page then carries `data-design-theme="boring-default"`. Without a theme and without a set, the output is the same as before.
+
+In a data folder, put `design_theme`, `decoration_set` or `motion_profile` in `config.json`. `--data-dir` accepts only `--output`, `--brand-profile` and `--force`, so set these in the file. An unknown id fails before anything is written. The error names the field and lists the known ids.
+
+### Describe the template system
+
+`--describe` prints the templates, the design themes, the motion profiles, the decoration sets and the materials. It prints one line for each item, with the flag to use. Add `--json` for the same data as compact JSON. `--describe` runs alone, so it takes no rendering option.
+
+```bash
+python src/ui-ux-pro-max/scripts/render_page.py --describe
+python src/ui-ux-pro-max/scripts/render_page.py --describe --json
+```
+
+A theme chooses its material with its `material` field. [materials.md](materials.md) describes the materials.
