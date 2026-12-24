@@ -21,6 +21,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import render_site
+from page_design_cache import setUpModule, tearDownModule  # called by the test runner
 import template_decorations
 import template_materials
 import template_theme_clay as module  # registers the theme

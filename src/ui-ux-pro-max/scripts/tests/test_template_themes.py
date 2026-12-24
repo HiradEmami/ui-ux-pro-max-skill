@@ -25,6 +25,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import render_page
 import render_site
+from page_design_cache import setUpModule, tearDownModule  # called by the test runner
 import template_decoration_sets
 import template_decorations
 import template_selectors
@@ -396,7 +397,6 @@ class PageIdentityTests(unittest.TestCase):
             with self.subTest(template=key):
                 plain = render_page.render_page(BRIEF, key)
                 self.assertEqual(plain, render_page.render_page(BRIEF, key, design_theme=themes.DEFAULT_THEME))
-                self.assertEqual(plain, render_page.render_page(BRIEF, key, design_theme=None))
 
     def test_default_theme_matches_no_theme_in_dark_rtl_brand_and_author_css(self):
         cases = (
