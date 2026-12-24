@@ -84,6 +84,20 @@ def brace_depth_at(css, needle):
     return css[:position].count("{") - css[:position].count("}")
 
 
+def specificity(item):
+    """(ids, classes and attributes, tags) of one parsed selector, as the cascade counts them."""
+    total = (0, 0, 0)
+    for _, compound in item.parts:
+        counts = [(0, 0, int(compound.tag is not None))]
+        for simple in compound.simples:
+            if simple[0] in ("is", "not", "has"):
+                counts.append(max(specificity(nested) for nested in simple[1]))
+            else:
+                counts.append((1, 0, 0) if simple[0] == "id" else (0, 1, 0))
+        total = tuple(map(sum, zip(total, *counts)))
+    return total
+
+
 def run_cli(module, *arguments):
     """Run a CLI main() in process. Returns (exit code, stdout, stderr)."""
     out, err = io.StringIO(), io.StringIO()
@@ -146,6 +160,11 @@ class RegistryTests(unittest.TestCase):
                 self.assertNotIn("{", selector)
                 self.assertEqual(selector.count("("), selector.count(")"))
                 self.assertEqual(selector.count("["), selector.count("]"))
+
+    def test_the_hero_slot_leaves_the_sticky_toolbar_of_the_delivery_catalog_alone(self):
+        page = template_selectors.parse_html(render_page.render_page(BRIEF, "product-delivery-catalog"))
+        self.assertEqual(len(page.select("div.book-masthead")), 1)
+        self.assertFalse([node for node in page.select(themes.THEME_SLOTS["hero"]) if "book-masthead" in node.classes])
 
     def test_the_standard_lists_every_slot(self):
         document = next(
@@ -365,6 +384,28 @@ class ThemeCssTests(unittest.TestCase):
         self.assertEqual(dark_default.count(fallback), 1)
         self.assertIn(f':root[data-uipro-theme="dark"]{scope}, {fallback} {{', dark_default)
 
+    def test_the_print_reset_beats_both_palettes_of_a_switchable_site(self):
+        # A media query adds no specificity, so the reset must be as specific as the palettes and come after them.
+        design = render_page._page_design(BRIEF, "Print")
+
+        def color_roots(css, printed=False):
+            for prelude, body in themes._split_blocks(css):
+                if prelude.startswith("@"):
+                    yield from color_roots(body, printed or prelude == "@media print")
+                elif "--color-background:" in body:
+                    yield printed, [specificity(item) for item in template_selectors.parse(prelude)]
+
+        for theme in themes.list_themes():
+            if theme.palette is None:
+                continue
+            for default in ("system", *themes.MODES):
+                css = re.sub(r"/\*.*?\*/", "", themes.theme_css(theme.id, dual=True, default=default, design=design), flags=re.S)
+                *palettes, reset = color_roots(css)
+                with self.subTest(theme=theme.id, default=default):
+                    self.assertEqual([printed for printed, _ in palettes], [False] * 4)
+                    self.assertTrue(reset[0], "the print reset comes last")
+                    self.assertGreaterEqual(min(reset[1]), max(weight for _, weights in palettes for weight in weights))
+
     def test_a_brand_seed_replaces_only_readable_roles(self):
         brand = {"light": {"primary": "#0F5B8C", "on_primary": "#FFFFFF", "ring": "#0F5B8C", "accent": "#FEFEFE",
                            "on_accent": "#000000"}}
@@ -377,6 +418,21 @@ class ThemeCssTests(unittest.TestCase):
         self.assertEqual(colors["accent"], LIGHT["accent"], "A near-white accent is not readable on the surface")
         self.assertEqual(untouched["primary"], DARK["primary"])
         self.assertIn("--color-primary: #0F5B8C;", css)
+
+    def test_a_brand_ring_that_fades_into_a_surface_is_not_taken(self):
+        cases = (("light", "#D97706", "background"), ("dark", "#A24B2A", "card"))
+        for mode, ring, faint in cases:
+            colors = {"light": LIGHT, "dark": DARK}[mode]
+            brand = {"primary": "#0F6B56" if mode == "light" else "#5FC4A8", "ring": ring,
+                     "on_primary": "#FFFFFF" if mode == "light" else "#0A1512"}
+            with self.subTest(mode=mode, surface=faint):
+                for surface in ("background", "card"):
+                    readable = themes._contrast_ratio(ring, colors[surface]) >= themes.UI_CONTRAST
+                    self.assertEqual(readable, surface != faint, "each case fails on one surface only")
+                with patched_themes():
+                    taken = themes.effective_colors("trial", mode, {mode: brand})
+                self.assertEqual(taken["ring"], colors["ring"])
+                self.assertEqual((taken["primary"], taken["on_primary"]), (brand["primary"], brand["on_primary"]))
 
     def test_brand_roles_are_read_from_the_seeded_design(self):
         design = {"colors": {"primary": "#112233", "on_primary": "#FFFFFF", "ring": "#112233",
@@ -1061,7 +1117,7 @@ class ConflictCheckTests(unittest.TestCase):
         problems = self.conflicts(self.trial_with(("asterism", "hero"), ("ornament-rule", "hero")))
         self.assertEqual(len(problems), 1)
         self.assertIn("decorations 'asterism' and 'ornament-rule' both use ::after on 'hero'", problems[0])
-        self.assertIn("(the same <div>, <header>, <section> elements)", problems[0])
+        self.assertIn("(the same <header>, <section> elements)", problems[0])
         self.assertIn("move 'ornament-rule' to another slot where its channels are free ('card' or 'footer')", problems[0])
 
     def test_two_shared_channels_are_both_named(self):

@@ -65,13 +65,15 @@ LAYER_BUDGET = 64_000   # bytes of the whole theme layer for one mode
 # templates; ``docs/templates/themes.md`` lists how many of the 201 templates
 # each slot reaches. A decoration or a theme rule may use a slot name instead
 # of repeating the selector. Slots that match nothing (footer in the page
-# templates) match the site layout footer or later templates.
+# templates) match the site layout footer or later templates. ``hero`` takes a masthead
+# only when it is a <header>: the ``book-masthead`` <div> of the delivery catalog is a
+# sticky toolbar, and a hero decoration would make it scroll away or show the text behind it.
 THEME_SLOTS = {
     "page": "body",
     "content": "main",
     "hero": (
         'main > header, main :is(header[class$="-heading"], header[class$="-header"], '
-        'header[class$="-masthead"], [class$="-hero"], [class$="-masthead"])'
+        'header[class$="-masthead"], [class$="-hero"])'
     ),
     "section": "main section",
     "card": 'main :is([class*="-card"], article)',
@@ -105,7 +107,7 @@ THEME_SLOTS = {
 SLOT_TAGS = {
     "page": frozenset({"body"}),
     "content": frozenset({"main"}),
-    "hero": frozenset({"div", "header", "section"}),
+    "hero": frozenset({"header", "section"}),
     "section": frozenset({"section"}),
     "card": frozenset({"article"}),
     "heading": frozenset({"h1", "h2", "h3", "h4"}),
@@ -137,7 +139,7 @@ SLOT_NESTS = frozenset(frozenset(pair) for pair in (
     ("footer", "page"),
     ("heading", "hero"), ("heading", "link"), ("heading", "list"), ("heading", "page"),
     ("heading", "section"), ("heading", "stat"),
-    ("hero", "link"), ("hero", "page"),
+    ("hero", "page"),
     ("link", "list"), ("link", "nav"), ("link", "page"), ("link", "section"),
     ("list", "nav"), ("list", "page"), ("list", "section"),
     ("nav", "page"), ("nav", "section"),
@@ -713,11 +715,21 @@ def _brand_group_fits(group, brand, roles):
     return True
 
 
+def _brand_ring_fits(brand, roles):
+    """A primary seed brings the ring of the product category, not of the brand, so the ring is checked on its own."""
+    return all(
+        (_contrast_ratio(brand["ring"], roles[surface]) or 0) >= UI_CONTRAST for surface in ("background", "card")
+    )
+
+
 def _palette_roles(theme, mode, brand=None):
     roles = {_ROLE_BY_VAR[var]: value for var, value in theme.palette[mode].items() if var in _ROLE_BY_VAR}
     for group in _BRAND_GROUPS:
         if brand and _brand_group_fits(group, brand, roles):
-            roles.update({role: brand[role] for role in group if brand.get(role)})
+            roles.update({
+                role: brand[role] for role in group
+                if brand.get(role) and (role != "ring" or _brand_ring_fits(brand, roles))
+            })
     return roles
 
 

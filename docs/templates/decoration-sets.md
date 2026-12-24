@@ -131,7 +131,7 @@ for a `main` below the element instead of above it.
 - A set also adds at most one character-kind delight (a cat, a plant, a hedgehog), counting the theme's own.
   If the theme already has one, the set adds none. Celebrations, doodles and interactions are not limited.
 - The price is size. The selector repeats `S` six times, so a delight costs more bytes than it would on the slot:
-  `confetti-sprinkle` on the hero is 7.3 KB on the slot and 12.8 KB on the first hero. The budget check counts
+  `confetti-sprinkle` on the hero is 7.2 KB on the slot and 11.9 KB on the first hero. The budget check counts
   the real size and skips what does not fit.
 - A browser without `:has()` drops the whole rule, so the delight does not show. Nothing breaks.
 
@@ -216,11 +216,11 @@ Layer size is the widest case (a switchable site). The budget is 64,000 bytes.
 
 | Theme | Without a set | `quiet` | `editorial` | `joy` |
 | --- | --- | --- | --- | --- |
-| none (`boring-default`) | 35 B | 6 decorations, 4.4 KB | 5 decorations, 3.7 KB | 5 delights, 25.2 KB |
-| `atelier` | 55.9 KB | nothing | nothing | `streamer-curls` on the first hero, 63.7 KB |
-| `clay` | 47.0 KB | `quote-mark` | `heading-rule`, `quote-mark` | `confetti-sprinkle`, `star-doodles`, 62.1 KB |
-| `intaglio` | 46.6 KB | nothing | nothing | `confetti-sprinkle`, `houseplant-corner`, 62.3 KB |
-| `prism` | 45.9 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 58.0 KB |
+| none (`boring-default`) | 35 B | 6 decorations, 4.4 KB | 5 decorations, 3.7 KB | 5 delights, 24.3 KB |
+| `atelier` | 56.4 KB | nothing | nothing | `streamer-curls` on the first hero, 63.5 KB |
+| `clay` | 46.9 KB | `quote-mark` | `heading-rule`, `quote-mark` | `confetti-sprinkle`, `star-doodles`, `houseplant-corner`, 63.9 KB |
+| `intaglio` | 46.5 KB | nothing | nothing | `confetti-sprinkle`, `hop-arrow`, 63.5 KB |
+| `prism` | 45.7 KB | `quote-mark` | `heading-rule`, `quote-mark` | `star-doodles`, `hop-arrow`, `houseplant-corner`, `wink-dot-nav`, 57.9 KB |
 
 - **Atelier already carries the editorial wishes by hand.** It places a heading rule, a table rule, a quote mark,
   a figure mat and a hero rule itself, so `editorial` finds those slots taken, and `quiet` finds the page, the
@@ -228,8 +228,8 @@ Layer size is the widest case (a switchable site). The budget is 64,000 bytes.
   it can never fight the theme's restraint. Its effect on atelier is nil, and the default is there so a later
   change to either one stays consistent.
 - **Joy runs out of budget on every shipped theme.** Each theme alone is 46 to 56 KB, and a delight on the first
-  match costs 4 to 13 KB. Placement takes what fits, in wish order: on atelier the confetti (12.8 KB) no longer fits
-  the 8 KB left, so the streamers do (7.8 KB), and nothing else.
+  match costs 2 to 12 KB. Placement takes what fits, in wish order: on atelier the confetti (11.9 KB) no longer fits
+  the 7.6 KB left, so the streamers do (7.1 KB), and nothing else.
 - **A site footer on atelier.** `footer-ticks` is skipped: atelier's CSS has class-only selectors that set a
   background, and a class-only selector may reach a footer. `ornament-rule` would fit, but it straddles the end
   edge of the page and is cut off there, so no set uses it on a footer.

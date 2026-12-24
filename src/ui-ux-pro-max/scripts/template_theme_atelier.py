@@ -138,6 +138,10 @@ def _expand(source):
 # typography roles (test_every_template_font_variable_is_covered).
 _UI = template_typography.TYPE_PRESETS["humanist-sans"].body
 
+# The author's presentation options win over atelier's own rhythm: the width rule skips a page that names a
+# width, and the density tokens, set only on a page that names a density, come before atelier's values.
+# In print, ROOT repeats the theme attribute: the palettes of a switchable site are one attribute deeper
+# than ROOT (see ``template_themes._palette_css``), so a plain ROOT would lose and print a dark page dark.
 _CSS_SOURCE = """
 /* Tokens */
 ROOT {
@@ -150,6 +154,7 @@ ROOT {
   --atelier-flow: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
   --atelier-gap: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
   --atelier-display: clamp(2.5rem, 1.1rem + 5.4vw, 5rem);
+  --presentation-gap: var(--atelier-flow);
   --ui-control-radius: 2px;
   --ui-panel-radius: 2px;
   --desk-radius: 2px;
@@ -188,8 +193,8 @@ ATL :is(main, .editorial-layout) {
   --edition-wash: transparent;
   --dashboard-line: var(--atelier-rule);
   --dashboard-tint: var(--atelier-wash);
-  --presentation-gap: var(--atelier-flow);
 }
+ATL main[data-presentation-density] { --workspace-gutter: var(--presentation-gap); }
 
 ATL .product-delivery-book { --book-panel: var(--color-card); --book-trim: var(--atelier-rule); --book-lime: var(--color-card); }
 
@@ -198,10 +203,10 @@ ATL body { position: relative; background-color: var(--color-background); color:
 ATL body::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-color: color-mix(in srgb, var(--color-background) 55%, transparent); }
 ATL main :where(*:not(input[type="radio"], input[type="checkbox"])) { border-radius: 2px; }
 ATL ::selection { background: color-mix(in srgb, var(--color-primary) 26%, transparent); }
-ATL %content%:not(%narrow%) { inline-size: min(calc(100% - 2 * var(--atelier-gutter)), var(--atelier-width)); max-inline-size: none; }
+ATL %content%:not(%narrow%, [data-presentation-width]) { inline-size: min(calc(100% - 2 * var(--atelier-gutter)), var(--atelier-width)); max-inline-size: none; }
 ATL %content% {
   margin-inline: auto;
-  padding-block: clamp(1.5rem, 0.5rem + 3.5vw, 4rem) clamp(3.5rem, 2rem + 7vw, 8rem);
+  padding-block: var(--presentation-page-padding, clamp(1.5rem, 0.5rem + 3.5vw, 4rem) clamp(3.5rem, 2rem + 7vw, 8rem));
   background: transparent;
 }
 
@@ -216,7 +221,7 @@ ATL main h1 {
   max-inline-size: 18ch;
   text-wrap: balance;
 }
-ATL %narrow% h1 { font-size: clamp(2.25rem, 1rem + 3.4vw, 3.6rem); }
+ATL :is(%narrow%, [data-presentation-width="reading"]) h1 { font-size: clamp(2.25rem, 1rem + 3.4vw, 3.6rem); }
 ATL main :is([class$="-hero"] h1, #landing-title) { font-size: clamp(2.75rem, 1rem + 7vw, 5.75rem); }
 ATL main h2 { font-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.7rem); font-weight: 400; line-height: 1.14; letter-spacing: -0.016em; margin-block: 0 0.55em; }
 ATL main h3 { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.4rem); font-weight: 600; line-height: 1.24; letter-spacing: -0.008em; }
@@ -261,7 +266,7 @@ ATL main :is(section[data-section-kind], main > section) {
   border-radius: 0;
   box-shadow: none;
   padding-inline: 0;
-  padding-block: clamp(1rem, 0.6rem + 1.6vw, 2rem) 0;
+  padding-block: var(--presentation-panel-padding, clamp(1rem, 0.6rem + 1.6vw, 2rem)) 0;
 }
 ATL main :is(h1 + p, p[class$="-intro"], .workspace-intro > p) + :is(a, button) { margin-block-start: clamp(1rem, 0.6rem + 1.2vw, 1.75rem); }
 ATL main details { border: 0; border-block-end: 1px solid var(--atelier-rule); border-radius: 0; padding-inline: 0; }
@@ -360,11 +365,12 @@ ATL %slabs% :is(p, h1 + p, [class*="-card"], article) { background-color: transp
 ATL %slabs% :is([class*="-card"], article) { border-color: color-mix(in srgb, currentColor 30%, transparent); }
 ATL %slabP% %button% { background-color: var(--color-on-primary); border-color: var(--color-on-primary); color: var(--color-primary); }
 ATL %slabI% %button% { background-color: var(--color-background); border-color: var(--color-background); color: var(--color-foreground); }
-ATL :is(%slabP%, %slabI%) %button%:hover { background-color: color-mix(in srgb, currentColor 8%, var(--color-card)); }
+ATL %slabP% %button%:hover { background-color: var(--color-primary); border-color: var(--color-on-primary); color: var(--color-on-primary); }
+ATL %slabI% %button%:hover { background-color: color-mix(in srgb, currentColor 8%, var(--color-card)); }
 
 /* Print: ink on paper, whatever the mode */
 @media print {
-  ROOT { color-scheme: light; --color-background: Canvas; --color-card: Canvas; --color-muted: Canvas; --color-foreground: CanvasText; --color-card-foreground: CanvasText; --color-muted-foreground: CanvasText; --color-border: GrayText; }
+  ROOT[data-design-theme] { color-scheme: light; --color-background: Canvas; --color-card: Canvas; --color-muted: Canvas; --color-foreground: CanvasText; --color-card-foreground: CanvasText; --color-muted-foreground: CanvasText; --color-border: GrayText; }
   ATL body { border-block-start: 0; }
   ATL body::before { content: none; }
   ATL %slabs% { background-color: transparent; color: CanvasText; border: 1px solid CanvasText; }

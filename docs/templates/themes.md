@@ -32,8 +32,12 @@ replaces `--color-secondary` and `--color-on-secondary`. An `accent` seed
 replaces `--color-accent` and `--color-on-accent`. A seed role is skipped,
 and the theme color kept, when the brand color would be below 3:1 against the
 theme's `background` or `card`, or when its `on_*` text would be below 4.5:1
-on it. Every other role keeps the theme value. A theme with no palette keeps
-the design-system colors, and brand seeds work as they always did.
+on it. The ring is checked on its own, because the ring that comes with a
+`primary` seed belongs to the product type and not to the brand: when it would
+be below 3:1 against the theme's `background` or `card`, the theme keeps its own
+ring and still takes the brand's primary. Every other role keeps the theme value.
+A theme with no palette keeps the design-system colors, and brand seeds work as
+they always did.
 
 ## Use a theme
 
@@ -249,7 +253,7 @@ second the same for site pages.
 | --- | --- | --- | --- |
 | `page` | `body` | 201 | 201 |
 | `content` | `main` | 201 | 201 |
-| `hero` | the page heading block: `main > header`, `header[class$="-heading"]`, `-header`, `-masthead`, `[class$="-hero"]` | 201 | 201 |
+| `hero` | the page heading block: `main > header`, `header[class$="-heading"]`, `-header`, `-masthead`, `[class$="-hero"]` | 200 | 200 |
 | `section` | `main section` | 201 | 201 |
 | `card` | `main :is([class*="-card"], article)` | 147 | 147 |
 | `heading` | `main :is(h1, h2, h3, h4)` | 201 | 201 |
@@ -279,6 +283,10 @@ Reading the table:
 - Site chrome (`header.site-layout-header`, the site navigation, the footer)
   sits outside `main`. Reach it with `nav`, `footer` or a literal selector
   such as `.site-layout-header`.
+- `hero` skips `product-delivery-catalog`. Its `book-masthead` is a sticky
+  toolbar in a `div`, not a heading block, so a masthead counts as a hero only
+  when it is a `header`. A hero decoration on a sticky bar would make it scroll
+  away or let the text behind it show through.
 
 The page counts were re-measured on 2026-12-01 with `template_selectors`, which
 agrees with Edge on every slot: `button` misses only `product-delivery-catalog`,
@@ -483,7 +491,14 @@ Rules that need review, because no check can see them:
 
 - Print: the page must stay readable on paper. Decorations are already
   screen-only. Put any decorative backgrounds, shadows and fixed colors of the
-  theme CSS in `@media not print`, or reset them in `@media print`.
+  theme CSS in `@media not print`, or reset them in `@media print`. A rule that
+  resets the palette tokens needs the theme attribute twice,
+  `:root[data-design-theme="<id>"][data-design-theme]`: the palettes of a
+  switchable site are one attribute deeper than the plain root rule and would win.
+- Presentation options: a page may set `data-presentation-width` or
+  `data-presentation-density` on `main`. Leave the width of such a page alone, and
+  read `--presentation-gap`, `--presentation-page-padding` and
+  `--presentation-panel-padding` before the theme's own values.
 - Touch targets stay at least 44px, as the templates already guarantee.
 - Do not hide content (`display: none`, `visibility: hidden`) and do not move
   reading order with `order` or absolute positioning.
@@ -586,7 +601,7 @@ The module has five parts, in this order. Copy the order, not the values.
 4. **`_CSS_SOURCE`**, grouped by concern with a one-line comment per group: tokens, page, display type, heroes, sections, links and navigation, buttons, cards, figures, forms, tables, colour blocks, print, reduced motion.
 5. `THEME = Theme(...)` and `register_theme(THEME)` as the last line. `template_themes.py` gets one `import template_theme_atelier` line.
 
-Sizes: `Theme.css` is 22.4 KB of the 24 KB budget, and the whole theme layer is 53.8 KB of the 64 KB budget for one mode (palette 0.6 KB, typography 24.7 KB, decorations 6.1 KB, the theme's CSS 22.4 KB; 55.9 KB for a switchable site, which carries both palettes). Budget the CSS early. A selector group that is repeated ten times costs ten times, so the colour-block list is applied in one block (see below) instead of as a `:not()` on every rule.
+Sizes: `Theme.css` is 22.9 KB of the 24 KB budget, and the whole theme layer is 54.3 KB of the 64 KB budget for one mode (palette 0.6 KB, typography 24.7 KB, decorations 6.0 KB, the theme's CSS 22.9 KB; 56.4 KB for a switchable site, which carries both palettes). Budget the CSS early. A selector group that is repeated ten times costs ten times, so the colour-block list is applied in one block (see below) instead of as a `:not()` on every rule.
 
 ### Palette
 
@@ -625,11 +640,11 @@ The preset is `editorial-serif`: a transitional serif for headings and an old-st
 
 ### Layout
 
-- **Width and gutter.** `inline-size: min(100% - 2 * gutter, 76rem)` on every `main`, gutter `clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem)`, and generous block padding. The templates ranged from 1100px to 1232px; atelier makes them one width.
+- **Width and gutter.** `inline-size: min(100% - 2 * gutter, 76rem)` on every `main`, gutter `clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem)`, and generous block padding. The templates ranged from 1100px to 1232px; atelier makes them one width. A page that sets `presentation.width` keeps the width it asks for, and at `reading` (736px) its `h1` takes the smaller size of the narrow pages, so long words do not break.
 - **Narrow pages keep their column.** Seven templates narrow their `main` on purpose (a sign-in panel, reading columns). `_NARROW_PAGES` lists them, and the theme leaves their width alone and falls back to a stacked masthead there. A test checks every name is a real template.
 - **Asymmetric masthead.** From 62rem, the three masthead blocks that share an `h1`, `p`, `a` structure (`.report-design > .report-masthead`, `.editorial-layout > .editorial-header`, `main > .commerce-heading`) become a two-column grid: the display heading on the left spanning two rows, the deck and the call to action on the right. It reaches 112 templates. The selector is the direct-child form on purpose: 150 templates have one of the three blocks, but some sit inside a half-width column. The first version matched every masthead and set the heading at 5rem in that column, which broke words mid-letter in 18 templates.
 - **Sections are ruled, not boxed.** `main > section` and `section[data-section-kind]` lose background, border and radius. The `heading-rule` decoration on their `h2` is the rule.
-- **Rhythm tokens.** `--atelier-flow` (`clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem)`) is written into `--presentation-gap`, and `--atelier-gap` into the report, workspace, editorial and dashboard gap tokens, so the templates' own grids take the theme's spacing.
+- **Rhythm tokens.** `--atelier-flow` (`clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem)`) is written into `--presentation-gap` on the root, and `--atelier-gap` into the report and workspace gap tokens, so the templates' own grids take the theme's spacing. A page that sets `presentation.density` gets the gaps, page padding and section padding of that density instead. They are the same values as on an unthemed page, so even `spacious` is tighter than atelier's default. Colour blocks and mastheads keep their own padding.
 
 ### Components
 
@@ -653,7 +668,7 @@ The general rules open everything (heroes and sections lose their fill, cards ge
 
 - the block gets its background and text colour, 2px corners and padding, and `--deco-accent: currentColor`, so the `heading-rule` tick takes the text colour and does not vanish on terracotta;
 - paragraphs and cards inside it take `color: inherit` and a transparent fill;
-- a button inside it inverts (paper on terracotta);
+- a button inside it inverts (paper on terracotta). On hover a button on a primary block swaps to the block's own pair, `--color-on-primary` on `--color-primary` with an outline, because a brand primary is checked at 4.5:1 only against that text colour;
 - in print a block becomes an outlined box.
 
 The alternative, a `:not(slab)` on every general rule, repeated the long group about ten times and pushed `Theme.css` over its budget. The rule of thumb for any theme: never set `color` on a descendant in a general rule. Use `inherit`, `currentColor` or `color-mix()` from `currentColor`, and a block that changes the text colour will still work.
@@ -682,12 +697,12 @@ Notes for the next theme:
 
 ### Tokens the templates define
 
-A template family defines its own tints, lines and hues, usually on `main` and sometimes on an inner container. The theme layer beats the base layer on the same element, but not on a more inner one, so the theme sets them on `main` **and** on `.editorial-layout`. The editorial lane gave each of its 13 characters a different hue (`--editorial-hue`); atelier points them all at `--color-primary`, so no editorial page leaves the palette. The overridden families: `--report-*`, `--workspace-*`, `--landing-*`, `--public-*`, `--desk-*`, `--editorial-*`, `--commerce-*`, `--fieldwork-reading-*`, `--edition-*`, `--dashboard-*`, `--presentation-gap`, and on the delivery book `--book-panel`, `--book-trim` and `--book-lime` (which was a lime highlight). Find a family's tokens by listing every custom property declared outside `:root` in a rendered page.
+A template family defines its own tints, lines and hues, usually on `main` and sometimes on an inner container. The theme layer beats the base layer on the same element, but not on a more inner one, so the theme sets them on `main` **and** on `.editorial-layout` (`--presentation-gap` stays on the root, so the density rule on `main` can replace it). The editorial lane gave each of its 13 characters a different hue (`--editorial-hue`); atelier points them all at `--color-primary`, so no editorial page leaves the palette. The overridden families: `--report-*`, `--workspace-*`, `--landing-*`, `--public-*`, `--desk-*`, `--editorial-*`, `--commerce-*`, `--fieldwork-reading-*`, `--edition-*`, `--dashboard-*`, `--presentation-gap`, and on the delivery book `--book-panel`, `--book-trim` and `--book-lime` (which was a lime highlight). Find a family's tokens by listing every custom property declared outside `:root` in a rendered page.
 
 ### Motion and print
 
 - **Motion** is hover and focus only: the link underline and the button colours. `@media (prefers-reduced-motion: reduce)` repeats the same selector groups (`%link%`, `%cta%`, `nav a`) with `transition: none`; a test checks that every transitioning selector has a matching reset. There are no keyframes.
-- **Print.** A `@media print` block sets `color-scheme: light` and points the canvas, card and text tokens at `Canvas` and `CanvasText`, so a dark page prints as ink on paper (with `color-scheme: dark` the system colours would be dark too). It removes the top bar and the veil, outlines the colour blocks and the buttons, and relies on decorations being screen-only.
+- **Print.** A `@media print` block sets `color-scheme: light` and points the canvas, card and text tokens at `Canvas` and `CanvasText`, so a dark page prints as ink on paper, also on a switchable site (with `color-scheme: dark` the system colours would be dark too). It removes the top bar and the veil, outlines the colour blocks and the buttons, and relies on decorations being screen-only.
 
 ### What the review found
 
@@ -803,8 +818,9 @@ Notes:
   fine. Blanking the box made the inset look like a misaligned heading.
 - **A decoration on a list was removed** (`bounce-bullet`): it draws on the list's `::before` and replaced the timeline's
   own markers.
-- Size: material 12.9 KB, `Theme.css` 3.2 KB, whole layer 59.8 KB (typography 26.7 KB; the joy set places `confetti-sprinkle`
-  on the first hero and `star-doodles` on the first section title, each once per page), 62.0 KB for a switchable site. This is the
+- Size: material 12.8 KB, `Theme.css` 3.2 KB, whole layer 61.8 KB (typography 26.7 KB; the joy set places `confetti-sprinkle`
+  on the first hero, `star-doodles` on the first section title and `houseplant-corner` on the first card, each once per
+  page), 63.9 KB for a switchable site. This is the
   tightest of the three.
 
 ### prism: frosted glass over coloured light
@@ -836,7 +852,7 @@ Notes:
   `backdrop-filter` is put on a section, so an open section never shows a blurred patch.
 - **Opaque way out.** `@supports not (backdrop-filter: blur(1px))` and `prefers-reduced-transparency: reduce` make every
   surface the card colour.
-- Size: material 13.0 KB, `Theme.css` 3.2 KB, whole layer 44.1 KB (typography 24.1 KB, its own decorations and the quiet
+- Size: material 13.0 KB, `Theme.css` 3.2 KB, whole layer 44.0 KB (typography 24.1 KB, its own decorations and the quiet
   set's `quote-mark`), 46.2 KB for a switchable site.
 
 ### What the review found (all three)
