@@ -98,9 +98,9 @@ beside that of the applicant. The hours of a week (`- Monday to Thursday: from 7
 A line between the settings and the headline of an invitation or a memorial card, such as `With great sadness we announce the death of`, stands above the name. On other pages it is the first sentence.
 
 A notice says above the headline whose it is, from `name:`. When only one number can be called, the name stands above that number too. One about a lost or found animal has a place for its photo and no drawn animal, which would show the wrong one. A lost one is announced in a
-signal colour. A notice about a cut of water or power shows a tap or a plug with a sign that crosses it out. A line `Day: Saturday 20 February` above a timetable stands with the date, not among the hours.
+signal colour, and so is something stolen. A notice about a cut of water or power shows a tap or a plug with a sign that crosses it out. A line `Day: Saturday 20 February` above a timetable stands with the date, not among the hours.
 
-On a CV the years of a job stand beside it, wherever its line names them: `- Hallam Fixings, warehouse: 2014 to 2021. Started as a picker.`, `- Staff nurse, Leeds (2021 - 2026)` or `- Since 2019, City Hospital: nurse`.
+On a CV the years of a job stand beside it, wherever its line names them: `- Hallam Fixings, warehouse: 2014 to 2021. Started as a picker.`, `- Staff nurse, Leeds (2021 - 2026)` `- January to March 2027: work placement` or `- Since 2019, City Hospital: nurse`.
 The telephone number and the mail address stand below the name. Short lists, such as languages and skills, stand in a column at the side when they fill it; otherwise the CV has one column with the headings beside it. A CV shows a photo when there is one, never a drawing. A page in memory of somebody is quiet: two twigs above the name, one line for each sentence, a maiden name in brackets smaller than the name, no
 drawing unless the notes ask for one, no coloured button and no line of dots. It is grey-blue or black unless the notes name a colour. A line such as `On behalf of the family` stands at the end, like a signature.
 
@@ -251,7 +251,7 @@ command says which language to write in.
 | `text`, `eyebrow`, `buttons`, `note` | The rest of the first screen |
 | `contact` | On a `person` page only: the lines below the name, such as `["Phone", "0161 496 0123"]` |
 | `picture` | One of the 51 drawings, `pattern`, or the file name of a photo (JPEG, PNG or WebP) on this computer, which is then embedded. A picture from the web is never fetched. `"none"` leaves it out. A `numbers` page starts with its figures and shows no picture; a photo there goes into a `gallery` section |
-| `look.color` | One of 12 colour sets, a plain word such as `green`, or a hex colour. Shades are worked out so that text stays readable. `black and white` has no hue at all, for whoever prints without colour |
+| `look.color` | One of 12 colour sets, a plain word such as `green` or `autumn`, or a hex colour. Without it, a drawing that the notes name brings its own colour. Shades are worked out so that text stays readable. `black and white` has no hue at all, for whoever prints without colour |
 | `look.type` | `friendly`, `plain`, `classic` or `poster`, all from fonts already installed on the reader's device |
 | `look.mode` | `light`, `dark` or `auto`, which follows the reader's device |
 | `sections` | Any section types, in any order; `--starters` shows one line for each |

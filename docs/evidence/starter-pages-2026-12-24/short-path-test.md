@@ -4,6 +4,8 @@ The [first test](small-model-test.md) said that a small model writes 3.5 to 7.5 
 were "about the same". The owner's question was where the saving went. This test answers it, and measures the way that came out of it: the model writes only the
 facts, once, in one command (`render_page.py --layout KIND --facts -`).
 
+**Read this first:** the comparisons down to "The independent review" gave only the tool's side the rule to invent nothing. The fair rounds and the conclusion stand at the end.
+
 ## How it was measured
 
 - Model: Claude Haiku 5.5, one agent per page, each in its own empty folder. Six run at a time. A new round has new agents.
@@ -196,7 +198,7 @@ blind judge has seen them yet:**
 | The button of the lost dog called the second number, because the first had a remark behind it | The first number is the button, and the remark stands beside it with its name |
 | An invitation with its date only in the last line | Date and address above the headline |
 | A long programme beside an empty half of the sheet | The headline across the top, the parts in two columns |
-| Candles and party flags on the page of an apple cake | A plain cake. The candles belong to birthdays (47 drawings now) |
+| Candles and party flags on the page of an apple cake | A plain cake. The candles belong to birthdays (47 drawings at that time) |
 | "Nov 21%" under a chart, which nobody had asked for | A share only for the point that the headline names, and that point is the marked one |
 | A chart on a phone with the value of one column only | All the numbers stand open below it |
 | A bill that hid `9 Std. x 46 EUR` in brackets | A column of its own beside the amount, and addresses in lines as on a letter |
@@ -216,14 +218,73 @@ finished with the first command and without a layout fault. They were looked at 
 the author. The product is now written with the signs the author uses. After that the bills and proposals of the table above gave the same results as before, 1,493 more random sets were free of
 wrong sums (141 bills added up again), and of the 208 older sets three changed, in the way that was meant. It is a warning as well: the scripts had passed before, and a mix nobody had thought of was still wrong.
 
+## The independent review, and a fairer comparison (2026-12-25)
+
+A session of its own then checked the repairs that nobody outside had looked at, judged finished pages, and measured the way anew with 16 requests of its own. Its main findings:
+
+- **The earlier comparison was not fair.** The guide tells the model to invent nothing and to mark what is missing in `[brackets]`. The prompt for the pages without the tool did not say so.
+  With the old prompts the blind judges chose the page of the tool in 26 of 32 votes. With the same rule on both sides it was 11 of 32. **The 34 of 50 above is therefore too kind to the tool**,
+  above all in what was invented.
+- The saving in writing held: medians of 2,974 tokens against 4,702, 14 s against 18 s, and 8,969 passed against 10,358 as in a chat. Where file and answer go out in one step, the page without
+  the tool passed 5,325.
+- Bills were right in 15 of 21 with the tool and in 21 of 21 without. All six wrong ones had a discount for one line only, which the model had written in a way that the tool did not count.
+  Without such a discount 11 of 11 were right.
+- No layout fault in 48 views.
+
+What it found was repaired: a discount can be written for one line in many ways, and what is not counted is named with the line to write. Ten new bills with discounts, two of round 1 below and eight more, all had the right total
+after that. From here on both sides have the same rule about missing facts. Every round below has new requests, new agents, and the code as it stood after the repairs of the round before:
+
+| Round, both sides with the same rule | Written, tool / without | As in a chat, tool / without | Seconds | Votes for the tool | Look | Use |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1: 12 requests of all kinds | 2,818 / 3,868 | 8,810 / 8,850 | 14 / 16 | 14 of 24 | 3.67 / 3.33 | 3.79 / 3.79 |
+| 2: 6 for printed or sent pages | 2,818 / 4,053 | 8,953 / 9,214 | 15 / 17.5 | 4 of 12 | 3.42 / 3.58 | 3.42 / 3.92 |
+| 3: 6 more | 3,019 / 3,664 | 9,522 / 8,472 | 14 / 15 | 4 of 12 | 3.33 / 3.58 | 3.25 / 3.67 |
+| 4: 6 more | 2,735 / 3,801 | 9,025 / 8,803 | 13.5 / 15.5 | 3 of 12 | 3.42 / 3.83 | 3.42 / 3.92 |
+| 5: 6 more, after the new design below | 3,073 / 3,843 | 10,283 / 8,991 | 16.5 / 16 | 4 of 12 | 3.42 / 3.42 | 3.25 / 3.75 |
+| 6: 6 more, after its second half | 4,215 / 4,265 | 14,533 / 9,842 | 19 / 17.5 | 6 of 12 | 3.58 / 2.92 | 3.25 / 3.25 |
+
+Medians. Without the tool, file and answer in one step passed 6,936, 4,744, 4,949, 4,434, 8,733 and 4,968 tokens; in round 5 four of its six pages took more than one step.
+
+Over the six rounds the judges named 14 wrong facts with the tool against 14 without, 11 invented against 32, and 39 left out against 17. Both judges of a request are counted.
+
+So the tool was about level over all kinds (14 of 24 votes after the repairs, 11 of 32 before them), and **clearly worse where somebody prints a sheet or sends a card**: a notice, an invitation, a card in memory of somebody, a CV. The judges said why:
+half of the sheet empty, the number far below or in small type, the same name and number twice, a large empty frame for a photo above the headline, columns of very different length, coloured buttons
+on a death notice, a card that was colourful on the screen and white on paper.
+
+## The printed pages, designed anew
+
+These four kinds got a design of their own instead of single repairs:
+
+| The judges' reason | Now |
+| --- | --- |
+| A sheet half empty, or small type on a poster | Type, photo and drawing grow with the free room, which is worked out for the width of the sheet, and the rest is spread evenly |
+| "Lost" does not catch the eye | One or two words before the colon are as wide as the sheet |
+| The number stands below, or twice | One large box with whose number it is and when to call, below the animal or at the end |
+| "Anna" three times, "Phone" above a number of the water company | Each name once, and above its number |
+| An empty frame for a photo on the printed sheet | The place for a photo stands on the screen only |
+| The invitation is white on paper | The colours of the screen, printed light |
+| A death notice looks like a leaflet | Grey-blue or black, a line above the name, one sentence to a line, the family's signature at the end, no button |
+| A CV with one long and one short column, and a circle with initials | A column at the side only where it is filled, the facts below the name, and a picture only when there is a photo |
+
+Round 6 had three lost requests with clear causes, and two of them were faults of the tool. "Januari sampai Maret 2027" on a CV was torn into two pieces, and `color: black and white` was obeyed but
+reported as missing, which cost one agent four more steps. A sentence of the guide also sounded as if green and black and white were the only colours. **All three were repaired after the round**, and
+the same six requests were run once more with the tool only: 3,431 tokens written, 11,054 passed, 16.5 s, five of six in two steps, no layout fault. That is a repeat on known requests, and no judge has seen
+these pages.
+
+3,044 sets of notes from all rounds were rendered with the code before and after each half: no error, and no fact went. Only "Phone" above a number that now has its owner's name and the initials
+on a CV are gone. 117 notices, invitations and memorial cards were measured on paper: the median fills 0.89 of its sheet, and 14 need a second one. Twelve of these are long texts, and
+two miss the first sheet by less than ten pixels.
+
 ## What this shows, and what it does not
 
 - One small model was tested, Claude Haiku 5.5. The people this is for often have a smaller one. None was available.
-- **Where the saving went:** into thinking and into the second step. The notes of the last 24 pages have 640 to 2,570 characters, a few hundred tokens. The rest of
-  what the model writes on the short way is thinking, which no tool can shorten. So the saving is large where the model thinks little.
-- Over all rounds the judges preferred the short way to no tool in 26 of 38 requests with normal effort, and in 34 of 50 with those of low effort. In the last two rounds
-  it lost the same three requests both times, the invoice, the report with three decisions and the lost dog, and it left out more facts: 17 against 8 and 29 against 11.
-- In the bare count of tokens, with file and answer in one step, a page without the tool stays cheaper.
+- **The fair result is mixed.** With the same rule on both sides the judges chose the tool in 46 of 116 votes: 11 of 32 in the review, 14 of 24 in the round of all kinds, and 21 of 60 for printed
+  and sent pages. In the last round of these it was 6 of 12, with a better look (3.58 against 2.92) and fewer facts left out (2 against 7). That is one round of six requests, so it is no proof.
+- The older figures, 26 of 38 and 34 of 50, come from the unfair prompt and should not be quoted.
+- **It writes less, and that is most of the saving.** In the six rounds the model wrote 1 to 30% less with it. In all that passes through the model, as in a chat, it is level in the first
+  two rounds and 3 to 48% dearer in the other four. Where file and answer go out in one step, a page without the tool passed fewer tokens in every round.
+- What the model writes on the short way is mostly thinking, which no tool can shorten. So the saving is large where the model thinks little.
+- **What the tool is good for:** it invents less (11 against 32), its layout did not break (0 faults in 84 views of the pages of the six rounds against 6 in 84, at 1100 and 390 px), its pages print, and it adds up bills and says what is missing.
+  What it is weak at is leaving out facts (39 against 17).
 - The judges are language models as well. They see layout and compare facts carefully, but they are no customers and no native readers.
-- Between two rounds on the same requests the medians move by about 10%. A smaller difference means nothing.
-- A page made without the tool holds more analysis and leaves out less. A page made with it invents less, never broke its layout in this test, prints, and marks what is missing.
+- Between two rounds on the same requests the medians move by about 10%, and in the last pair by 19%, where one agent had taken six steps. A smaller difference means nothing.

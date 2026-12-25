@@ -1,8 +1,8 @@
-Local quick gates on the working tree of feat/next, on top of a2074ee, 2026-12-24. The last lines of each check.
+Local quick gates on 94f3073 of feat/next with the corrected documents, 2026-12-25. The last lines of each check.
 
 $ git diff --check
 The file will have its original line endings in your working directory
-warning: LF will be replaced by CRLF in src/ui-ux-pro-max/scripts/render_page.py.
+warning: LF will be replaced by CRLF in docs/templates/starters.md.
 The file will have its original line endings in your working directory
 exit 0
 
@@ -27,7 +27,7 @@ Assets are in sync.
 exit 0
 
 $ node --test scripts/tests/sync-release-version.test.mjs
-✔ restores every original and removes staging files if a replacement fails (170.7467ms)
+✔ restores every original and removes staging files if a replacement fails (268.2325ms)
 ℹ tests 14
 ℹ suites 0
 ℹ pass 14
@@ -35,23 +35,23 @@ $ node --test scripts/tests/sync-release-version.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1929.6197
+ℹ duration_ms 2135.5129
 exit 0
 
 $ python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p test_core*.py
-Ran 60 tests in 13.804s
+Ran 60 tests in 12.792s
 
 OK
 exit 0
 
 $ python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p test_refactor_search_baseline.py
-Ran 3 tests in 6.384s
+Ran 3 tests in 6.373s
 
 OK
 exit 0
 
 $ python -B -m unittest discover -s src/ui-ux-pro-max/scripts/tests -p test_module_layers.py
-Ran 9 tests in 4.031s
+Ran 9 tests in 5.316s
 
 OK
 exit 0

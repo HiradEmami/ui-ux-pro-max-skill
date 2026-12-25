@@ -384,7 +384,9 @@ frozen value, on purpose: the installer now ships the theme system.
   `template_starter*.py` modules are new, and the content of `render_page.py` and `template_describe.py` changed. No page of a
   library template changed. The value came from the same model, and the hosted checks of `b5641d2` confirmed it.
 - The first review fixes of pull request #6 (2026-12-25) moved the hash to `a3e277df…`, still 309 files: the content of five
-  `template_starter*.py` modules changed (notes that somebody wrote are kept, and a payment in another currency is not subtracted).
+  `template_starter*.py` modules changed (notes that somebody wrote are kept, and a payment in another currency is not subtracted). Its hosted checks confirmed it.
+- The new design of the printed starter pages and the repairs of the independent review (2026-12-25) moved the hash to `5f8bb946…`,
+  still 309 files: the content of twelve `template_starter*.py` modules changed. No page of a library template changed.
 - `relevance-thresholds.json`: the runtime fingerprint went from `4ec66e62…` to `f975167d…`, because the synonym lookup in
   `core.py` became faster. The search results are the same, and no floor changed.
 - `refactor-m943717d3-site.json`, `refactor-search-baseline.json`,
