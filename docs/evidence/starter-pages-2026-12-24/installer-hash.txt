@@ -1,4 +1,4 @@
-Output of docs/evidence/upstream-merge-2026-12-23/installer_hash.py for main (a2074ee) and for the tree of the starter pages (e72e3a2, not committed yet).
+Output of docs/evidence/upstream-merge-2026-12-23/installer_hash.py for main (a2074ee) and for the tree of the starter pages (e548176, not committed yet).
 
 a2074ee  count 294  hash 1a96c6e9299c11d0c3bc47e39c58fb6b9d615987c4ee08218da00fb23499511f
-e72e3a23b66c4eb7874bf0f0806b8aebffdec7a7  count 309  hash fb960506687297be2fb1a1456a056282339fec5be9b3aea75ee5571c01d40e82
+e548176ece11fc263a31203138c626748f54013b  count 309  hash a3e277dfa65870621fdeff24c7a3bcb1e9f8d6390097906b4b0e6663015a135a
