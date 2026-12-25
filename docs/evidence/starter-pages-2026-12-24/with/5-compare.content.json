@@ -1,0 +1,38 @@
+{
+ "page": "compare",
+ "language": "en",
+ "brief": "Laser or inkjet printer for our small office? We print about 400 pages a month, almost all black and white text. I need a page I can show my boss.",
+ "look": {"color": "teal", "type": "plain", "mode": "light"},
+ "site": {"name": "[office name]", "date": "[date]"},
+ "title": "For 400 black-and-white pages a month, a laser printer is the better fit",
+ "text": "Our office prints about 400 pages a month, almost all black and white text. We compared a laser and an inkjet printer for that job.",
+ "sections": [
+  {
+   "type": "compare",
+   "title": "Side by side",
+   "columns": ["Laser", "Inkjet"],
+   "pick": "Laser",
+   "rows": [
+    ["Suited to about 400 pages a month", true, false],
+    ["Prints black-and-white text quickly", true, false],
+    ["Good for colour photos", false, true],
+    ["Cost per black-and-white page", "[ask suppliers]", "[ask suppliers]"],
+    ["Price of the printer itself", "[quote needed]", "[quote needed]"]
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "Choose inkjet only if",
+   "items": [
+    {"title": "You print a lot of colour", "text": "Colour photos or brochures are a big part of your work."},
+    {"title": "Volume is much lower", "text": "You print well under [number] pages a month."}
+   ]
+  },
+  {
+   "type": "note",
+   "title": "What we still need to know",
+   "tone": "warn",
+   "text": "Monthly budget: [budget]. Number of people printing: [number]. Is any colour printing needed: [yes or no]. Figures above are general, not quotes for these models."
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakery Sales: Last Week</title>
+<style>
+  :root {
+    --cream: #fbf5ec;
+    --paper: #fffdf8;
+    --crust: #b5651d;
+    --crust-dark: #7a3f12;
+    --butter: #f2c96b;
+    --sage: #5d7a5a;
+    --ink: #3b2a1e;
+    --muted: #8a7666;
+    --line: #eadccb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 24px 64px; }
+  header { text-align: center; margin-bottom: 36px; }
+  .eyebrow {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--crust); margin: 0 0 8px;
+  }
+  h1 { font-size: 40px; font-weight: normal; margin: 0 0 8px; color: var(--crust-dark); }
+  .sub { color: var(--muted); margin: 0; font-style: italic; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 18px; text-align: left;
+  }
+  .kpi .label {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  }
+  .kpi .value { font-size: 28px; color: var(--ink); margin-top: 6px; }
+  .kpi .note { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; color: var(--sage); margin-top: 4px; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px; margin-bottom: 28px;
+  }
+  .card h2 { font-size: 20px; font-weight: normal; margin: 0 0 4px; color: var(--crust-dark); }
+  .card .hint { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+  svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { color: var(--crust-dark); font-weight: 600; }
+  tfoot td { border-bottom: none; font-weight: 700; color: var(--ink); padding-top: 14px; }
+  .bestseller {
+    display: flex; align-items: center; gap: 22px;
+    background: linear-gradient(135deg, #fff6e0, #fbe7c2);
+    border: 1px solid var(--butter); border-radius: 16px; padding: 24px 28px;
+  }
+  .bun {
+    flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #d99a55, var(--crust) 60%, var(--crust-dark));
+    box-shadow: inset -6px -8px 0 rgba(0,0,0,0.12);
+  }
+  .bestseller .title { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--crust); }
+  .bestseller .name { font-size: 24px; color: var(--crust-dark); margin: 2px 0; }
+  .bestseller .count { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; font-style: italic; margin-top: 12px; }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 30px; }
+    .bestseller { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Weekly Sales Report</p>
+    <h1>Last Week at the Bakery</h1>
+    <p class="sub">Monday to Sunday, in euros</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">Week total</div>
+      <div class="value">&euro;4,335</div>
+      <div class="note">+&euro;325 vs. week before</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Change</div>
+      <div class="value">+8.1%</div>
+      <div class="note">from &euro;4,010</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Best day</div>
+      <div class="value">Saturday</div>
+      <div class="note">&euro;1,130</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Daily average</div>
+      <div class="value">&euro;619</div>
+      <div class="note">across 7 days</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Sales by day</h2>
+    <p class="hint">Euros per day, last week</p>
+    <svg viewBox="0 0 700 310" role="img" aria-label="Bar chart of daily sales: Monday 410, Tuesday 395, Wednesday 520, Thursday 480, Friday 760, Saturday 1130, Sunday 640 euros">
+      <!-- gridlines -->
+      <line x1="20" y1="260" x2="680" y2="260" stroke="#eadccb" stroke-width="1.5"/>
+      <line x1="20" y1="150" x2="680" y2="150" stroke="#f1e7d8" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="20" y1="40" x2="680" y2="40" stroke="#f1e7d8" stroke-width="1" stroke-dasharray="4 4"/>
+      <!-- bars: height = value / 1130 * 220 -->
+      <rect x="40"  y="180" width="60" height="80"  rx="8" fill="#e0a96d"/>
+      <rect x="130" y="183" width="60" height="77"  rx="8" fill="#e0a96d"/>
+      <rect x="220" y="159" width="60" height="101" rx="8" fill="#d08a4a"/>
+      <rect x="310" y="167" width="60" height="93"  rx="8" fill="#d08a4a"/>
+      <rect x="400" y="112" width="60" height="148" rx="8" fill="#b5651d"/>
+      <rect x="490" y="40"  width="60" height="220" rx="8" fill="#7a3f12"/>
+      <rect x="580" y="135" width="60" height="125" rx="8" fill="#b5651d"/>
+      <!-- values -->
+      <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#3b2a1e" text-anchor="middle" font-weight="600">
+        <text x="70"  y="172">410</text>
+        <text x="160" y="175">395</text>
+        <text x="250" y="151">520</text>
+        <text x="340" y="159">480</text>
+        <text x="430" y="104">760</text>
+        <text x="520" y="32">1,130</text>
+        <text x="610" y="127">640</text>
+      </g>
+      <!-- day labels -->
+      <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#8a7666" text-anchor="middle">
+        <text x="70"  y="288">Mon</text>
+        <text x="160" y="288">Tue</text>
+        <text x="250" y="288">Wed</text>
+        <text x="340" y="288">Thu</text>
+        <text x="430" y="288">Fri</text>
+        <text x="520" y="288">Sat</text>
+        <text x="610" y="288">Sun</text>
+      </g>
+    </svg>
+  </section>
+
+  <section class="bestseller">
+    <div class="bun" aria-hidden="true"></div>
+    <div>
+      <div class="title">Best seller of the week</div>
+      <div class="name">Cardamom Bun</div>
+      <div class="count">188 sold</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:28px">
+    <h2>Daily figures</h2>
+    <p class="hint">Sales per day, with each day's share of the week</p>
+    <table>
+      <thead>
+        <tr><th>Day</th><th class="num">Sales</th><th class="num">Share of week</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Monday</td><td class="num">&euro;410</td><td class="num">9.5%</td></tr>
+        <tr><td>Tuesday</td><td class="num">&euro;395</td><td class="num">9.1%</td></tr>
+        <tr><td>Wednesday</td><td class="num">&euro;520</td><td class="num">12.0%</td></tr>
+        <tr><td>Thursday</td><td class="num">&euro;480</td><td class="num">11.1%</td></tr>
+        <tr><td>Friday</td><td class="num">&euro;760</td><td class="num">17.5%</td></tr>
+        <tr class="best"><td>Saturday</td><td class="num">&euro;1,130</td><td class="num">26.1%</td></tr>
+        <tr><td>Sunday</td><td class="num">&euro;640</td><td class="num">14.8%</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>Total</td><td class="num">&euro;4,335</td><td class="num">100%</td></tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <footer>Week before: &euro;4,010. Saturday was the strongest day, and the Friday to Sunday weekend brought in &euro;2,530.</footer>
+
+</div>
+</body>
+</html>

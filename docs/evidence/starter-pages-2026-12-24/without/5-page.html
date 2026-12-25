@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laser or Inkjet for Our Office</title>
+<style>
+  :root {
+    --ink: #1d2330;
+    --muted: #5b6474;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --line: #e3e0d8;
+    --accent: #1f5e8c;
+    --accent-soft: #e6f0f8;
+    --good: #2e7d4f;
+    --good-soft: #e7f4ec;
+    --warn: #9a5b13;
+    --warn-soft: #fbf1e3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 32px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; color: var(--accent); font-weight: 700; margin: 0 0 8px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; font-weight: 700; }
+  .lede { color: var(--muted); font-size: 18px; margin: 0; }
+
+  .recommendation {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--good);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+  }
+  .recommendation h2 { margin: 0 0 8px; font-size: 22px; }
+  .recommendation p { margin: 0; }
+  .tag {
+    display: inline-block; background: var(--good-soft); color: var(--good);
+    font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+  }
+
+  h2.section { font-size: 20px; margin: 40px 0 14px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 8px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+  }
+  .stat .num { font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat .label { color: var(--muted); font-size: 14px; }
+
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    font-size: 15px;
+  }
+  th, td { padding: 14px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: #f3f1eb; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td.win { color: var(--good); font-weight: 600; }
+  td.lose { color: var(--warn); font-weight: 600; }
+
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 10px; font-size: 17px; }
+  .card ul { margin: 0; padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+  .card.laser h3 { color: var(--good); }
+  .card.inkjet h3 { color: var(--warn); }
+
+  .note {
+    background: var(--accent-soft); border-radius: 10px; padding: 18px 22px; margin-top: 16px; color: #173f5e;
+  }
+  .note strong { color: var(--accent); }
+
+  .ask {
+    background: var(--warn-soft); border-radius: 10px; padding: 18px 22px; margin-top: 16px;
+  }
+  .ask h3 { margin: 0 0 8px; font-size: 16px; color: var(--warn); }
+  .ask ol { margin: 0; padding-left: 20px; }
+  .ask li { margin-bottom: 4px; }
+
+  footer { margin-top: 44px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 680px) {
+    .stats, .columns { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    th, td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Office equipment decision</p>
+    <h1>Laser or Inkjet for Our Small Office?</h1>
+    <p class="lede">Roughly 400 pages a month, almost all black-and-white text.</p>
+  </header>
+
+  <section class="recommendation">
+    <span class="tag">Recommendation</span>
+    <h2>Choose a laser printer</h2>
+    <p>For mostly black-and-white text at about 400 pages a month, a laser printer is the better fit. It costs less per page, stays ready when it sits idle, and is built for steady office volume. Inkjet makes sense mainly when color photos or the occasional glossy print matter more.</p>
+  </section>
+
+  <h2 class="section">Why laser fits this use</h2>
+  <div class="stats">
+    <div class="stat">
+      <div class="num">400</div>
+      <div class="label">pages per month, a steady office load</div>
+    </div>
+    <div class="stat">
+      <div class="num">Lower</div>
+      <div class="label">cost per black-and-white page with toner</div>
+    </div>
+    <div class="stat">
+      <div class="num">Fewer</div>
+      <div class="label">clogs and dried-out heads after idle days</div>
+    </div>
+  </div>
+
+  <h2 class="section">Side by side</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Factor</th>
+        <th>Laser</th>
+        <th>Inkjet</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Black-and-white text</td><td class="win">Fast, sharp, consistent</td><td class="lose">Good, slower on bulk</td></tr>
+      <tr><td>Cost per page (mono text)</td><td class="win">Usually lower</td><td class="lose">Usually higher</td></tr>
+      <tr><td>Color photos and graphics</td><td class="lose">Acceptable for charts</td><td class="win">Better for photos</td></tr>
+      <tr><td>Idle periods</td><td class="win">Handles them well</td><td class="lose">Heads can dry and clog</td></tr>
+      <tr><td>Upfront price</td><td class="lose">Often higher</td><td class="win">Often lower</td></tr>
+      <tr><td>Paper variety (envelopes, labels)</td><td class="lose">Check the model's tray support</td><td class="win">Generally more flexible</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">Pros and cons</h2>
+  <div class="columns">
+    <div class="card laser">
+      <h3>Laser: pros</h3>
+      <ul>
+        <li>Lower running cost for text-heavy printing</li>
+        <li>Fast output and steady quality at volume</li>
+        <li>Reliable after days or weeks unused</li>
+      </ul>
+      <h3 style="margin-top:14px;">Laser: cons</h3>
+      <ul>
+        <li>Higher purchase price</li>
+        <li>Weaker for photos and glossy color work</li>
+      </ul>
+    </div>
+    <div class="card inkjet">
+      <h3>Inkjet: pros</h3>
+      <ul>
+        <li>Lower purchase price</li>
+        <li>Strong color and photo output</li>
+      </ul>
+      <h3 style="margin-top:14px;">Inkjet: cons</h3>
+      <ul>
+        <li>Higher cost per black-and-white page</li>
+        <li>Clogging risk when used infrequently</li>
+        <li>Slower on large text jobs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Bottom line:</strong> If nearly every page is text and the office prints steadily, buy the laser. Confirm the model's monthly duty cycle and toner yield before buying.
+  </div>
+
+  <div class="ask">
+    <h3>Facts that would sharpen this advice</h3>
+    <ol>
+      <li>Do you print any color regularly, such as charts, photos or brochures?</li>
+      <li>How many people share the printer, and is it used daily or in short bursts?</li>
+      <li>Do you need scanning, copying, faxing, or wireless printing from laptops and phones?</li>
+      <li>What is the upfront budget, and do you want the lowest price or the lowest cost per page?</li>
+      <li>Do you print envelopes, labels, or heavy card stock?</li>
+    </ol>
+  </div>
+
+  <footer>
+    Prepared for an internal discussion. Model prices and toner yields change often, so check current figures before purchase.
+  </footer>
+
+</div>
+</body>
+</html>

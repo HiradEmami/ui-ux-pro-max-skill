@@ -1,0 +1,35 @@
+{
+ "page": "numbers",
+ "language": "en",
+ "brief": "Last week's sales for my bakery, to show my partner: daily takings Monday to Sunday, the week total, and the best-selling cardamom bun",
+ "look": {"color": "honey", "type": "plain", "mode": "light"},
+ "site": {"name": "[Bakery name]", "date": "[Dates of last week]"},
+ "title": "Last week brought in 4,335 euros, up 8% on the week before",
+ "text": "Saturday alone brought in 1,130 euros, and the cardamom bun was the best seller with 188 sold.",
+ "sections": [
+  {
+   "type": "numbers",
+   "items": [
+    {"label": "Sales last week", "value": "€4,335", "change": "325 more than the week before (€4,010)", "trend": "good"},
+    {"label": "Cardamom buns sold", "value": "188", "change": "Best seller"}
+   ]
+  },
+  {
+   "type": "chart",
+   "title": "Sales by day",
+   "text": "Saturday was the best day, Monday the quietest.",
+   "kind": "columns",
+   "unit": "€",
+   "highlight": "Sat",
+   "points": [
+    ["Mon", 410],
+    ["Tue", 395],
+    ["Wed", 520],
+    ["Thu", 480],
+    ["Fri", 760],
+    ["Sat", 1130],
+    ["Sun", 640]
+   ]
+  }
+ ]
+}
