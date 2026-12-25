@@ -36,6 +36,7 @@ _USAGE = {
 }
 _FLAGS = {
     False: (
+        "\"BRIEF\" alone: a finished starter page and a JSON file with its words; --starters lists its 18 kinds, sections and looks",
         "--layout KEY --output FILE: render one template; --data-dir DIR --output FILE renders a data folder",
         "--content FILE, --language TAG, --rtl or --ltr, --brand-color HEX or ROLE=HEX, --brand-profile FILE",
         "--palette-mode light|dark, --palette-id ID, --force (replace an existing output)",

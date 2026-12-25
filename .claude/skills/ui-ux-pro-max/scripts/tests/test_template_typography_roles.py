@@ -53,13 +53,17 @@ _SCANNED = (
     "site_*.py",
 )
 
+# The typography lane itself, and the starter pages: they carry their own type and refuse --design-theme
+# (test_template_starter.py, test_options_of_the_library_templates_are_refused), so no preset ever reaches them.
+_NOT_THEMED = ("template_typography", "template_starter")
+
 
 def scan_font_variables():
     """Return {variable: sorted source files} for every font custom property in use."""
     found = {}
     for pattern in _SCANNED:
         for path in sorted(SCRIPTS.glob(pattern)):
-            if path.name == "template_typography_roles.py" or path.name.startswith("template_typography"):
+            if path.name.startswith(_NOT_THEMED):
                 continue
             text = path.read_text(encoding="utf-8")
             for name, value in _DECLARATION.findall(text):
@@ -196,7 +200,7 @@ class RoleCssTests(unittest.TestCase):
             path.read_text(encoding="utf-8")
             for pattern in _SCANNED
             for path in SCRIPTS.glob(pattern)
-            if not path.name.startswith("template_typography")
+            if not path.name.startswith(_NOT_THEMED)
         )
         css = roles.role_css(PRESET_SERIF)
         classes = set()

@@ -4,10 +4,22 @@ import argparse
 import json
 import math
 import re
+import sys
 from copy import deepcopy
 from dataclasses import asdict
 from html import escape
 from pathlib import Path
+
+
+def _from_facts():
+    """Say whether the command line asks for a page from notes."""
+    return any(re.match(r"--facts(?:=|\Z)", word) for word in sys.argv[1:])
+
+
+if __name__ == "__main__" and _from_facts():       # before the imports below, which take a second and are not needed
+    from template_starter_facts import main as _make_from_facts
+    _make_from_facts()
+    sys.exit()
 
 from design_system import _write_persisted_file, generate_design_system
 from palette_specimens import DASHBOARD_STYLE, dashboard_specimen
@@ -502,11 +514,20 @@ def render_page_data(data_dir, *, brand_profile=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if _from_facts():
+        from template_starter_facts import main as make_from_facts
+        return make_from_facts()
+    from template_starter import KINDS as STARTERS, help_text as starters_text, run as make_starter
+
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "Quick start: render_page.py --facts notes.md makes a finished page from notes in simple Markdown (- reads them from the standard input). "
+        'render_page.py "what the page is about" picks a starter page and writes it with example words in a JSON file. '
+        "--starters lists the starter pages and everything they can hold."))
     layouts = (*_LAYOUTS, *TEMPLATES)
     parser.add_argument("brief", nargs="?", help="Product or page brief used by the design-system generator")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--layout", choices=layouts, metavar="TEMPLATE", help="Render one template")
+    action.add_argument("--layout", choices=(*STARTERS, *layouts), metavar="TEMPLATE",
+                        help="Render one starter page or template; omit it to let the brief choose a starter page")
     action.add_argument("--data-dir", type=Path, help="Read config.json, content.json and local assets from this folder")
     action.add_argument("--list", dest="list_templates", action="store_true", help="List available templates")
     action.add_argument("--example", choices=layouts, metavar="TEMPLATE", help="Print editable example JSON")
@@ -516,9 +537,12 @@ def main():
                         help="List the motion profiles for --motion-profile")
     action.add_argument("--describe", action="store_true",
                         help="Describe the templates, themes, motion profiles, decoration sets and materials")
+    action.add_argument("--starters", action="store_true",
+                        help="List the starter pages with their section types, colours and drawings")
     parser.add_argument("--json", action="store_true",
                         help="Print a JSON list with --list, --list-themes or --list-motion-profiles, or JSON with --describe")
-    parser.add_argument("--content", type=Path, help="UTF-8 JSON values; omit for the built-in example")
+    parser.add_argument("--content", help="Path of a UTF-8 JSON file with the page's words; omit it for the built-in example")
+    parser.add_argument("--facts", metavar="FILE", help="Make a finished starter page from a text file with notes, or - for the standard input")
     parser.add_argument("--output", type=Path, help="Destination HTML file")
     parser.add_argument("--language", help="Page language tag, such as ar, de-DE, or ja")
     direction = parser.add_mutually_exclusive_group()
@@ -535,12 +559,17 @@ def main():
     parser.add_argument("--motion-profile", metavar="PROFILE",
                         help="Add a motion profile (see --list-motion-profiles); none also turns off a theme's default")
     parser.add_argument("--force", action="store_true", help="Replace an existing HTML output")
-    args = parser.parse_args()
+    args, extra = parser.parse_known_args()
+    if extra:
+        if args.brief and args.layout not in layouts and args.data_dir is None and not any(word.startswith("-") for word in extra):
+            parser.exit(2, f'Not written: put the whole sentence in quotes, such as "{" ".join([args.brief, *extra])}".\n')
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if args.json and not (args.list_templates or args.list_design_themes or args.list_motion_profiles or args.describe):
         parser.error("--json requires --list")
-    if args.list_templates or args.example or args.list_design_themes or args.list_motion_profiles or args.describe:
+    if (args.list_templates or args.example or args.list_design_themes or args.list_motion_profiles or args.describe
+            or args.starters):
         read_mode = (
-            "--describe" if args.describe else "--list" if args.list_templates else "--list-themes" if args.list_design_themes
+            "--starters" if args.starters else "--describe" if args.describe else "--list" if args.list_templates else "--list-themes" if args.list_design_themes
             else "--list-motion-profiles" if args.list_motion_profiles else "--example"
         )
         if any((args.brief is not None, args.content, args.output, args.rtl is not None,
@@ -548,6 +577,9 @@ def main():
                 args.palette_mode, args.palette_id, args.design_theme, args.motion_profile,
                 args.decoration_set is not None, args.force)):
             parser.error(f"{read_mode} does not accept rendering options. Use --layout to render HTML.")
+    if args.starters:
+        print(starters_text(sys.argv[0]))
+        return
     if args.describe:
         print(describe_json(site=False) if args.json else describe_text(site=False))
         return
@@ -585,6 +617,25 @@ def main():
                 args.language is not None, args.brand_color, args.palette_mode, args.palette_id,
                 args.design_theme is not None, args.motion_profile is not None, args.decoration_set is not None)):
             parser.error("--data-dir supplies page settings. It accepts --output, --brand-profile, and --force.")
+    elif args.layout in STARTERS or (args.layout is None and (args.brief or args.content)):
+        try:
+            if not args.brief and not args.content:
+                raise ValueError("Say what the page is about, or give its --content file.")
+            if args.content is None and args.brief.strip().lower().endswith(".json"):
+                raise ValueError(f'"{args.brief}" is a file of words, not a sentence. To make the page from it, put --content in front of it.')
+            print("\n".join(make_starter(args, sys.argv[0])))
+        except FileExistsError as error:
+            parser.exit(2, f"Not written: {error.filename2 or error.filename} already exists and may hold your changes. "
+                           "Use --force to replace it, or --output for another file.\n")
+        except PermissionError as error:
+            parser.exit(2, f"Not written: this computer does not allow writing to {error.filename2 or error.filename}. "
+                           "Close the file if a program has it open, or use --output for another place.\n")
+        except (OSError, ValueError, RecursionError) as error:
+            parser.exit(2, f"Not written: {error}\n")
+        return
+    elif args.layout is None and not args.brief:
+        parser.exit(2, 'Say in one sentence what the page is about, in quotes: render_page.py "a page for my bakery". '
+                       "--starters shows what a page can hold, and --list the library templates.\n")
     elif not all((args.brief, args.layout, args.output)):
         parser.error("Rendering requires a brief, --layout and --output. Use --list to find templates.")
     try:
@@ -598,9 +649,10 @@ def main():
         else:
             content = None
             if args.content is not None:
-                if args.content.resolve() == args.output.resolve():
+                source = Path(args.content)
+                if source.resolve() == args.output.resolve():
                     raise ValueError("The HTML output must be separate from the JSON input.")
-                content = json.loads(args.content.read_text(encoding="utf-8-sig"))
+                content = json.loads(source.read_text(encoding="utf-8-sig"))
                 if not isinstance(content, dict):
                     raise ValueError("content must be an object")
             page = render_page(
