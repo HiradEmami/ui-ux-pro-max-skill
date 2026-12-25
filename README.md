@@ -506,7 +506,27 @@ results instead of mixing framework generations.
 
 ### HTML pages and sites
 
-The skill also renders editable, offline HTML. `render_page.py` writes one
+The skill also renders editable, offline HTML. Write down the facts once, as plain notes, and
+one command makes a finished page that works offline, on a phone and on paper:
+
+```bash
+python src/ui-ux-pro-max/scripts/render_page.py --layout invitation --facts - <<'END'
+name: The Rahman family
+picture: party
+# Mia turns seven, and you are invited
+- Saturday 6 March: 3 to 6 pm
+- Where: 12 Palm Road
+
+## The afternoon
+- 15:00: Games in the garden
+- 16:30: Cake
+END
+```
+
+Without notes, one sentence gives a page with example words to change:
+`render_page.py "birthday invitation for my daughter"`.
+
+See [starter pages](docs/templates/starters.md). For the full template system, `render_page.py` also writes one
 page from a template, `render_site.py` exports several pages with shared
 assets, and the local dashboard, visual editor and MCP server edit a site on
 your machine without hosting it. The full reference is in

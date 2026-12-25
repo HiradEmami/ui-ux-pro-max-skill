@@ -42,11 +42,19 @@ What each layer is for:
   renderers), plus three material themes, `template_theme_intaglio`, `template_theme_clay` and
   `template_theme_prism`. See [templates/decoration-sets.md](templates/decoration-sets.md) and
   [templates/materials.md](templates/materials.md).
+  The starter pages (2026-12-24) are fifteen more: `template_starter` (kinds, page assembly, content reader, command),
+  `template_starter_examples`, `template_starter_examples_fa` and `template_starter_examples_ms` (finished examples in English,
+  Persian and Malay), `template_starter_sections`,
+  `template_starter_charts`, `template_starter_figures` (reading and writing numbers), `template_starter_look`,
+  `template_starter_art` and `template_starter_words`, and for the way from notes `template_starter_facts` (chooses the sections, command line
+  of `--facts`), `template_starter_notes` (reads the notes), `template_starter_bill` and `template_starter_bill_words` (bills) and `template_starter_times` (days and times). They share only
+  the locale and the file writer with the library templates, so neither route changes the other. See
+  [templates/starters.md](templates/starters.md).
 - **L4 sites.** Exports several pages with shared CSS and JavaScript, and owns the site-level features: navigation, layout, themes, shared sections and data, the maintenance and 404 documents, and the ready-made site presets.
 - **L5 local tools.** Keeps immutable local versions of a site, serves the dashboard and visual editor, exposes editing over MCP, and serves an exported maintenance site for verification. Nothing in this layer hosts a site.
 
-The `template_*` modules are the largest group (99 of 130 top-level modules).
-Modules also import 43 distinct private names from one another, in 32
+The `template_*` modules are the largest group (113 of 144 top-level modules).
+Modules also import 53 distinct private names from one another, in 35
 `from ... import` statements (for example `_write_persisted_file`, `_path_parts`
 and `_READ_FLAGS`). Treat them as shared internals before you rename one. Both
 counts are rows S2 and S3 in [evidence.md](evidence.md).
@@ -69,7 +77,7 @@ script's `--help` text or module docstring.
 | `search.py "<query>"` | L2 | BM25 search of a domain (`--domain`) or a stack (`--stack`), RTL filtering (`--rtl`), and design-system generation (`--design-system`) with persistence, tokens, palettes, preview and the variance, motion and density dials. |
 | `design_system.py "<query>"` | L2 | Generates a design system for a query. `-p` sets the project name and `-f` picks ascii or markdown output. |
 | `validate_data.py` | L1 | Data integrity check for the CSV databases and stacks. It prints one `OK` line on success. |
-| `render_page.py` | L3 | Renders an editable offline HTML page from a brief or a data folder. `--list` and `--example` show templates and their input. |
+| `render_page.py` | L3 | `--layout KIND --facts FILE` makes a finished starter page from notes. A sentence alone makes one with an example's words and its content JSON (`--starters` prints the guide). With `--layout` or `--data-dir` it renders a library template from a brief or a data folder; `--list` and `--example` show templates and their input. |
 | `render_site.py` | L4 | Exports template pages with one set of shared site assets. Input is `--layout`, `--pages`, `--data-dir` or `--preset`. `--apply-theme` recolors an export. |
 | `site_workflow.py` | L5 | Subcommands `build`, `preview`, `publish`, `rollback` and `active` over immutable local versions of a static site. |
 | `site_dashboard.py` | L5 | Serves the template management dashboard and visual editor on a local loopback address. |
@@ -372,6 +380,13 @@ frozen value, on purpose: the installer now ships the theme system.
 - The review fixes of pull request #5 (2026-12-24) moved the hash to `1a96c6e9…`, still 294 files: the content of
   `core.py` and of the theme, decoration, motion and site modules changed. The value comes from
   `docs/evidence/upstream-merge-2026-12-23/installer_hash.py`, which models the installer from Git objects.
+- The starter pages (2026-12-24, [templates/starters.md](templates/starters.md)) moved it to 309 files with hash `fb960506…`: the fifteen
+  `template_starter*.py` modules are new, and the content of `render_page.py` and `template_describe.py` changed. No page of a
+  library template changed. The value came from the same model, and the hosted checks of `b5641d2` confirmed it.
+- The first review fixes of pull request #6 (2026-12-25) moved the hash to `a3e277df…`, still 309 files: the content of five
+  `template_starter*.py` modules changed (notes that somebody wrote are kept, and a payment in another currency is not subtracted). Its hosted checks confirmed it.
+- The new design of the printed starter pages and the repairs of the independent review (2026-12-25) moved the hash to `5f8bb946…`,
+  still 309 files: the content of twelve `template_starter*.py` modules changed. No page of a library template changed.
 - `relevance-thresholds.json`: the runtime fingerprint went from `4ec66e62…` to `f975167d…`, because the synonym lookup in
   `core.py` became faster. The search results are the same, and no floor changed.
 - `refactor-m943717d3-site.json`, `refactor-search-baseline.json`,

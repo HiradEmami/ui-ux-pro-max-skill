@@ -15,7 +15,9 @@ folder.
 
 | Command | What it does | Read |
 | --- | --- | --- |
-| `render_page.py` | Renders one self-contained HTML page from a template, or from a data folder. `--list` and `--example` show the templates and their input. `--describe` lists the templates, themes, motion profiles, decoration sets and materials. | [pages.md](pages.md) |
+| `render_page.py --layout KIND --facts -` | Makes a finished page from notes in simple Markdown: 18 kinds, from a shop to a quiz. Start here for one page. | [starters.md](starters.md#from-notes) |
+| `render_page.py "one sentence"` | Makes a page of the same kinds with example words, and a JSON file to change them in. `--starters` prints the guide. | [starters.md](starters.md) |
+| `render_page.py --layout …` | Renders one self-contained HTML page from a template, or from a data folder. `--list` and `--example` show the templates and their input. `--describe` lists the templates, themes, motion profiles, decoration sets and materials. | [pages.md](pages.md) |
 | `render_site.py` | Exports several pages with shared CSS and JavaScript, from a template list, a `--pages` file, a data folder, or the `operations-dashboard` preset. `--describe` lists the same choices for a site. | [sites.md](sites.md) |
 | `site_workflow.py` | `build`, `preview`, `publish`, `rollback` and `active` over immutable local site versions. | [local-tools.md](local-tools.md) |
 | `site_dashboard.py` | Local loopback dashboard with a visual editor. | [local-tools.md](local-tools.md) |
@@ -31,6 +33,7 @@ version inside the local workspace.
 
 | File | Sections |
 | --- | --- |
+| [starters.md](starters.md) | Starter pages: notes to a finished page; bills; one sentence to a page; kinds of page; the content file; options; maintaining the examples |
 | [pages.md](pages.md) | Editable HTML pages from templates; HTML template library; Layouts matched to page purpose; Page presentation options; Build a Product Delivery Catalog; Motion profiles; Design themes, decoration sets and defaults; Describe the template system |
 | [sites.md](sites.md) | Export a site with shared assets; Build from a data folder; Reusable section presets; Navigation, empty states, and recovery; Overlay presets; Connecting interactive presets; Light and dark site themes; Top navigation and dashboard sidebar; Modular site layout; Shared sections and project data; Motion profiles; Design themes, decoration sets and defaults |
 | [local-tools.md](local-tools.md) | Review changes and select a local version; Manage local projects in the dashboard; Annotate a local preview; Edit a local preview visually; Edit a local site through MCP |

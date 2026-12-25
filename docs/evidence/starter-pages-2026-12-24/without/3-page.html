@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آتشفشان چطور فوران می‌کند؟ | علوم پنجم</title>
+<style>
+  :root {
+    --ink: #2b2118;
+    --muted: #6b5a4c;
+    --paper: #fbf6ef;
+    --card: #ffffff;
+    --rock: #6d5a4b;
+    --magma: #e8431c;
+    --lava: #ff9a3c;
+    --ash: #8c8680;
+    --sky: #dcecf7;
+    --green: #3f8a5a;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.9;
+    font-size: 17px;
+  }
+  header {
+    background: linear-gradient(135deg, #3a2a20 0%, #7a2e16 55%, #e8431c 100%);
+    color: #fff;
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header h1 { margin: 0 0 8px; font-size: 34px; }
+  header p { margin: 0; opacity: .9; }
+  .wrap { max-width: 920px; margin: -32px auto 48px; padding: 0 18px; }
+  section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 22px rgba(60, 35, 20, .08);
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 24px;
+    color: #7a2e16;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    display: inline-grid;
+    place-items: center;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--magma);
+    color: #fff;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  p { margin: 0 0 10px; }
+  .diagram { width: 100%; height: auto; display: block; margin: 10px 0 4px; }
+  .caption { text-align: center; color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 58px 14px 16px;
+    margin-bottom: 12px;
+    background: #fff7f1;
+    border-right: 5px solid var(--lava);
+    border-radius: 12px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--magma);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+  }
+  .steps strong { color: #7a2e16; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box {
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 2px solid transparent;
+  }
+  .box h3 { margin: 0 0 6px; font-size: 19px; }
+  .box.effusive { background: #fff3df; border-color: #f5b55c; }
+  .box.explosive { background: #fde5e0; border-color: #e8643f; }
+  .box.effusive h3 { color: #a35a00; }
+  .box.explosive h3 { color: #a52a12; }
+  .part-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .part {
+    background: #f4efe9;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .part b { color: var(--rock); }
+  .tip {
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+  }
+  .tip b { color: #1d5a80; }
+  .quiz ol { padding-right: 22px; margin: 0; }
+  .quiz li { margin-bottom: 8px; }
+  details { margin-top: 8px; background: #f7f2ec; border-radius: 10px; padding: 8px 14px; }
+  summary { cursor: pointer; font-weight: bold; color: var(--green); }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 10px 0 30px; }
+  @media (max-width: 640px) {
+    .grid, .part-list { grid-template-columns: 1fr; }
+    header h1 { font-size: 26px; }
+    section { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>آتشفشان چطور فوران می‌کند؟</h1>
+  <p>درس علوم پنجم · زمین و سیاره‌ی ما</p>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">۱</span>آتشفشان چیست؟</h2>
+    <p>آتشفشان کوهی است که از درون زمین، مادّه‌ی داغ و مذاب به نام <strong>ماگما</strong> از آن بیرون می‌آید. وقتی ماگما به سطح زمین برسد، به آن <strong>گدازه</strong> (لاوا) می‌گوییم.</p>
+    <svg class="diagram" viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="برش یک آتشفشان با اجزای آن">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cfe6f5"/>
+          <stop offset="1" stop-color="#fbf6ef"/>
+        </linearGradient>
+        <linearGradient id="magmaG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff9a3c"/>
+          <stop offset="1" stop-color="#c8301a"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="800" height="380" rx="14" fill="url(#sky)"/>
+      <!-- ground layers -->
+      <path d="M0 300 L800 300 L800 380 L0 380 Z" fill="#8a6f5c"/>
+      <path d="M0 340 L800 340 L800 380 L0 380 Z" fill="#6d5a4b"/>
+      <!-- volcano body -->
+      <path d="M170 300 L360 70 L440 70 L630 300 Z" fill="#9a7b63"/>
+      <path d="M360 70 L440 70 L470 110 L330 110 Z" fill="#7a5f4c"/>
+      <!-- conduit and chamber -->
+      <rect x="385" y="110" width="30" height="130" fill="url(#magmaG)"/>
+      <ellipse cx="400" cy="300" rx="90" ry="38" fill="url(#magmaG)"/>
+      <!-- lava and ash -->
+      <path d="M330 110 Q300 150 270 170 L300 180 Q335 150 345 110 Z" fill="#ff7a2e"/>
+      <path d="M470 110 Q500 150 530 170 L500 180 Q465 150 455 110 Z" fill="#ff7a2e"/>
+      <ellipse cx="400" cy="58" rx="60" ry="22" fill="#b9b2ab" opacity=".9"/>
+      <ellipse cx="365" cy="40" rx="34" ry="18" fill="#cfc9c3" opacity=".8"/>
+      <ellipse cx="438" cy="32" rx="40" ry="20" fill="#d9d3cd" opacity=".75"/>
+      <!-- labels -->
+      <g font-family="Tahoma, Arial, sans-serif" font-size="18" fill="#2b2118">
+        <line x1="478" y1="36" x2="600" y2="36" stroke="#2b2118" stroke-width="1.5"/>
+        <text x="606" y="42">ابر خاکستر</text>
+        <line x1="460" y1="90" x2="600" y2="90" stroke="#2b2118" stroke-width="1.5"/>
+        <text x="606" y="96">دهانه (کráter)</text>
+        <line x1="415" y1="180" x2="600" y2="180" stroke="#2b2118" stroke-width="1.5"/>
+        <text x="606" y="186">مجرای آتشفشان</text>
+        <line x1="400" y1="300" x2="600" y2="300" stroke="#2b2118" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="606" y="306" fill="#fff">اتاقک ماگما</text>
+        <line x1="270" y1="170" x2="140" y2="170" stroke="#2b2118" stroke-width="1.5"/>
+        <text x="20" y="176">گدازه (لاوا)</text>
+      </g>
+    </svg>
+    <p class="caption">برش یک آتشفشان: ماگما از اتاقک زیر زمین بالا می‌آید و از دهانه بیرون می‌ریزد.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">۲</span>اجزای یک آتشفشان</h2>
+    <div class="part-list">
+      <div class="part"><b>اتاقک ماگما:</b> جایی در اعماق زمین که ماگما جمع می‌شود.</div>
+      <div class="part"><b>مجرا:</b> راه باریکی که ماگما از آن بالا می‌آید.</div>
+      <div class="part"><b>دهانه (کráter):</b> سوراخ بالای آتشفشان که مادّه از آن بیرون می‌ریزد.</div>
+      <div class="part"><b>لایه‌های سنگی:</b> بدنه‌ی آتشفشان که از لایه‌های سنگ و خاکستر ساخته شده است.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">۳</span>فوران در چند مرحله</h2>
+    <ol class="steps">
+      <li><strong>جمع شدن ماگما:</strong> ماگمای داغ در اتاقک زیر زمین جمع می‌شود و کم‌کم سبک‌تر از سنگ‌های اطراف، بالا می‌رود.</li>
+      <li><strong>ساخته شدن فشار:</strong> ماگما گاز تولید می‌کند. گازها مثل بادکنک پر از هوا، فشار را بالا می‌برند.</li>
+      <li><strong>باز شدن راه:</strong> وقتی فشار از مقاومت سنگ‌های بالای مجرا بیشتر شود، ترک‌ها باز می‌شوند و ماگما به سمت بالا راه می‌افتد.</li>
+      <li><strong>بیرون ریختن:</strong> ماگما از دهانه بیرون می‌آید و به آن گدازه می‌گوییم. گازها، خاکستر و تکه‌سنگ‌ها هم همراه آن بیرون می‌ریزند.</li>
+      <li><strong>سرد شدن:</strong> گدازه روی زمین سرد و سخت می‌شود و سنگ تازه می‌سازد. به مرور زمان، این سنگ‌ها خاک حاصلخیزی می‌سازند.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="num">۴</span>دو نوع فوران</h2>
+    <div class="grid">
+      <div class="box effusive">
+        <h3>فوران آرام</h3>
+        <p>ماگما خیلی گاز ندارد و آرام از دهانه بیرون می‌ریزد. گدازه مثل رودخانه‌ای داغ به پایین جاری می‌شود.</p>
+      </div>
+      <div class="box explosive">
+        <h3>فوران انفجاری</h3>
+        <p>ماگمای غلیظ و پر از گاز است. گازها ناگهان بیرون می‌زنند و خاکستر و سنگ را تا آسمان پرتاب می‌کنند.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="quiz">
+    <h2><span class="num">۵</span>پرسش‌های کوتاه</h2>
+    <ol>
+      <li>ماگما و گدازه چه تفاوتی دارند؟</li>
+      <li>چرا گازهای ماگما باعث افزایش فشار می‌شوند؟</li>
+      <li>دهانه‌ی آتشفشان کجاست و چه کاری انجام می‌دهد؟</li>
+    </ol>
+    <details>
+      <summary>پاسخ‌ها را ببینید</summary>
+      <p>۱) ماگما زیر زمین است و وقتی به سطح برسد به آن گدازه می‌گوییم.</p>
+      <p>۲) گازها فضای بیشتری می‌خواهند؛ مثل بادکنکی که پر می‌شود، فشار را بالا می‌برند.</p>
+      <p>۳) دهانه در بالای آتشفشان است و ماگما، گاز و خاکستر از آن بیرون می‌ریزند.</p>
+    </details>
+  </section>
+
+  <div class="tip">
+    <b>نکته‌ی مهم:</b> آتشفشان‌ها معمولاً در مرز صفحه‌های زمین ساخته می‌شوند؛ جایی که لایه‌های سخت زمین به هم برخورد یا از هم دور می‌شوند.
+  </div>
+
+</main>
+
+<footer>برای کلاس علوم پنجم · بدون نیاز به اینترنت</footer>
+
+</body>
+</html>

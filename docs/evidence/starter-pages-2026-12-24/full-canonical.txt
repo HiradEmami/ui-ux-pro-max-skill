@@ -1,0 +1,6 @@
+Canonical Python suite on 94f3073 of feat/next (the commits after it change documents and the installer baseline only), 2026-12-25.
+One unittest process per test file, the slow files split into shards, four processes at a time. The runner compares
+the number of tests that ran with the number that `unittest discover` finds.
+
+OK: ran 1885 of 1885 discovered, skipped 1, failed shards [], 106 shards, 255s wall
+slowest files: test_template_library 101s, test_template_themes 82s, test_template_starter 56s, test_refactor_site_baseline 51s, test_theme_defaults_plumbing 36s, test_template_theme_intaglio 32s, test_template_theme_prism 31s, test_template_theme_atelier 31s

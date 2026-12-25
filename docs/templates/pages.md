@@ -4,6 +4,8 @@ Reference for `render_page.py`, which writes one self-contained HTML page from a
 template. Commands run from the repository root. An installed skill ships
 `render_page.py` beside `search.py`.
 
+For one good page from a few notes or one sentence, begin with the [starter pages](starters.md).
+
 Related: [sites](sites.md) for several pages with shared assets,
 [palettes](palettes.md) for the palette flags, and the
 [template and site reference](README.md).

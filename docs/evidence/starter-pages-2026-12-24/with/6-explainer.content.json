@@ -1,0 +1,61 @@
+{
+ "page": "explainer",
+ "language": "en",
+ "brief": "Make a page for my grandfather that explains how to spot scam text messages and what to do if he gets one.",
+ "look": {"color": "cobalt", "type": "friendly", "mode": "light"},
+ "site": {"name": "Staying safe with text messages"},
+ "title": "A text that rushes you is almost always a scam: stop, do not click, and call to check",
+ "text": "Scam texts want you to act fast, before you have time to think. If a text makes you worried or excited, pause first.",
+ "sections": [
+  {
+   "type": "questions",
+   "title": "How to spot a scam text",
+   "items": [
+    [
+     "It says you must act now",
+     "Words like urgent, today only, or your account will be closed are a warning sign."
+    ],
+    [
+     "It asks for money, passwords or codes",
+     "A bank, the post office or the tax office will never ask for your password, PIN or a code sent to your phone."
+    ],
+    [
+     "It has a strange link",
+     "A link that is misspelled, or does not match the name of the company, can lead to a fake website."
+    ],
+    [
+     "It says you have won or owe something",
+     "Prizes, refunds and fines sent by text out of the blue are usually false."
+    ]
+   ]
+  },
+  {
+   "type": "big",
+   "value": "Stop",
+   "text": "If in doubt, do nothing. You are never in trouble for not answering a text."
+  },
+  {
+   "type": "steps",
+   "title": "What to do if he gets one",
+   "text": "Work through these steps in order. You do not need to finish all of them.",
+   "items": [
+    {"title": "Do not click any link", "text": "Do not tap links or call numbers given in the text."},
+    {"title": "Do not reply or send anything", "text": "Replying, even with no, tells the scammer that the number works."},
+    {"title": "Check with the real company", "text": "Call the number printed on your bank card or statement, not a number from the text. Ask whether the message is real."},
+    {"title": "Delete the message and block the number", "text": "Your phone's menu has a block or report option for unknown senders."},
+    {"title": "Tell someone you trust", "text": "Ask [family member name] or [trusted friend name] to look at any text you are not sure about."}
+   ]
+  },
+  {
+   "type": "steps",
+   "title": "If he already clicked or gave information",
+   "text": "Act quickly. Most of these steps take only a few minutes.",
+   "items": [
+    {"title": "Call the bank straight away", "text": "Use the number on the card. Ask them to block the card or account. Phone: [bank phone number]."},
+    {"title": "Change passwords", "text": "Change the password for any account that was mentioned, starting with email and banking."},
+    {"title": "Report it", "text": "You can report scam texts by forwarding them to [number your country uses for spam reports] and to the consumer authority: [local authority name and website]."}
+   ]
+  }
+ ],
+ "picture": "phone"
+}

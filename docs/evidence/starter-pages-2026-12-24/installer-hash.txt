@@ -1,0 +1,7 @@
+Output of docs/evidence/upstream-merge-2026-12-23/installer_hash.py for main (a2074ee), for the first two pushed states of pull request #6,
+which the hosted checks confirmed, and for 94f3073 with the redesigned printed pages (commits after it change documents and the baseline only).
+
+a2074ee  count 294  hash 1a96c6e9299c11d0c3bc47e39c58fb6b9d615987c4ee08218da00fb23499511f
+b5641d2  count 309  hash fb960506687297be2fb1a1456a056282339fec5be9b3aea75ee5571c01d40e82
+c503e3a  count 309  hash a3e277dfa65870621fdeff24c7a3bcb1e9f8d6390097906b4b0e6663015a135a
+94f3073  count 309  hash 5f8bb946e688499215fcd4b1369a905f08a04d538494a6620ce42a4c3bc23389

@@ -57,13 +57,15 @@ sections 5 and 6 in our own words; and the design of the template visual upgrade
 - **Consolidation (pull request #5, 2026-12-24):** joins the third upstream merge, the slide search fix of pull
   request #4 (hyphenated keywords) and the template visual upgrade for `main`, together with the fixes from the reviews of
   the whole pull request (section 13 of [evidence.md](evidence.md)).
-- **Waiting for the owner:** 15 of the 18 decisions, D1 to D18. D9, D11 and D18 are decided.
+- **Starter pages** (branch `feat/next`, 2026-12-24): notes in simple Markdown, or one sentence, give a finished page in 18 kinds
+  (section 13).
+- **Waiting for the owner:** 16 of the 19 decisions, D1 to D19. D9, D11 and D18 are decided.
 - **Next:** the owner's decisions; the browser regressions listed in sections 3
   to 6; the follow-up pull requests in section 9.
 
 ## 2. Owner decisions
 
-15 of the 18 are pending. Details and recommendations are in
+16 of the 19 are pending. Details and recommendations are in
 [decisions.md](decisions.md).
 
 | # | Topic | Status | What waits on it |
@@ -86,6 +88,7 @@ sections 5 and 6 in our own words; and the design of the template visual upgrade
 | D16 | Embed font files in templates | Pending decision | Exact rendering of the design library's Google Font pairings (section 12) |
 | D17 | Make a design theme the default | Pending decision | New frozen baselines; until then `boring-default` stays the default (section 12) |
 | D18 | Scroll reveals on by default with a theme | Done: decided 2026-12-02, every theme defaults to `still` and motion is opt-in; applied the same day | Nothing (section 12) |
+| D19 | Change the default look of the library templates where the design review found faults | Pending decision | Section 13; moves the frozen site baseline |
 
 ## 3. Refactor milestone m943717d3 and the validation findings
 
@@ -279,3 +282,29 @@ profiles.
 | Decorations that misbehave on some slots | Planned | Found while curating the sets: `star-rain` scatters over hero text, the bullet decorations drop ordered-list numbers, `asterism` and `ornament-rule` are cut off on a site footer, and a pseudo-element decoration inherits stray properties from a template's own `::before` or `::after`. No set uses the affected placements |
 
 Embedding font files and making a theme the default wait for the owner (D16 and D17 in section 2). D18 is decided: every theme defaults to the `still` motion profile.
+
+## 13. Design review and starter pages (2026-12-24)
+
+A review of all 201 library templates ([design-review.md](evidence/starter-pages-2026-12-24/design-review.md)) found that they are
+clean but plain (mean 2.9 of 5), that no command leads from a sentence to a page, and that a small model does better with a
+finished page to adapt than with a list of templates. The starter pages answer that; the reference is
+[templates/starters.md](templates/starters.md). Nothing about the library templates changed.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| One command from a sentence to a finished page and its words (review S1) | Done | `template_starter.py`; `test_template_starter.py` |
+| Finished examples for 18 kinds in English, Persian and Malay, 23 in each language (review S2) | Done | `template_starter_examples.py` and its `_fa` and `_ms` modules; every example renders without a note; layout checked at 1280 and 390 px |
+| Charts, prices, tables with states, menus, quizzes and 24 section types in all | Done | `template_starter_sections.py`, `template_starter_charts.py` |
+| 51 drawings and 12 colour sets, chosen from the sentence | Done | `template_starter_art.py`, `template_starter_look.py`; contrast tested in light and dark and for any hex colour |
+| Tested with a small model in eight rounds, and corrected from what it got wrong | Done | [small-model-test.md](evidence/starter-pages-2026-12-24/small-model-test.md) |
+| Reviewed four times by a separate session (mean 3.78, then 3.93 of 5), and searched for faults by independent readers six times | Done | [starter-review.md](evidence/starter-pages-2026-12-24/starter-review.md) |
+| The short way: the facts once, as notes, in one command | Done | `render_page.py --facts`; `template_starter_facts.py`, `template_starter_notes.py`, `template_starter_bill.py`, `template_starter_bill_words.py`, `template_starter_times.py` and their tests. Nothing of an example is on such a page |
+| Reading, writing, steps and time measured apart, with and without the tool, and the pages judged blind: 38 held-out requests, then 42 with the same rule on both sides | Done | [short-path-test.md](evidence/starter-pages-2026-12-24/short-path-test.md) |
+| An independent review of the last repairs: the recognition of the language, the rewritten bill reader and what changed on finished pages after the last measured round | Done | It found wrong totals with discounts and an unfair comparison. Both are corrected: [short-path-test.md](evidence/starter-pages-2026-12-24/short-path-test.md), section "The independent review" |
+| A design of their own for the printed and sent kinds: notice, invitation, memorial card and CV | Done | `CardAndCvDesignTests`; look 3.42 against 3.83 in the last blind round before it, 3.42 against 3.42 and 3.58 against 2.92 in the two after it, six requests each |
+| Tell agents about it in the installed skill document | Pending decision | D6. The draft teaches the short way now |
+| Faults of the library templates that change their default look (review S5 to S12, and the new default examples of S3) | Pending decision | D19 |
+| List the hidden preset blocks in `--describe`, with optional fields in `landing` and `dashboard` (review S3, S4) | Planned | Changes no page by default |
+| Have the Persian and Malay examples read by people who speak them | Planned | They were written by a model |
+| Finished examples in more languages | Planned | Arabic, Spanish and Indonesian first; needs a reader of each language |
+| Test with models smaller than Haiku 5.5, on a local machine | Planned | None was available for the test |

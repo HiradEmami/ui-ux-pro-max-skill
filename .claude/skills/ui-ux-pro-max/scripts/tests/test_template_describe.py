@@ -120,5 +120,15 @@ class DescribeContentTests(unittest.TestCase):
             self.assertFalse(describe.describe_text(site=site).endswith("\n"))
 
 
+class StarterPointerTests(unittest.TestCase):
+    def test_the_page_description_names_the_starter_pages_first(self):
+        from template_starter import KINDS
+
+        flags = describe.describe(site=False)["flags"]
+        self.assertIn("--starters", flags[0])
+        self.assertIn(f"{len(KINDS)} kinds", flags[0])
+        self.assertNotIn("--starters", describe.describe_text(site=True))
+
+
 if __name__ == "__main__":
     unittest.main()
