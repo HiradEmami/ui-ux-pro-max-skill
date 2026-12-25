@@ -92,17 +92,19 @@ def reach_word(name, language):
     return row[names.index(name.strip().casefold())] if row and name.strip().casefold() in names else name
 
 
-# "To" and "Deposit paid" stand in the guide, so agents write them in English on a bill in any language.
+# "To", "Deposit paid" and "Discount" stand in the guide, so agents write them in English on a bill in any language.
 _BILL_WORDS = {
-    "fa": ("برای", "پیش‌پرداخت دریافت‌شده"), "ar": ("إلى", "عربون مدفوع"), "he": ("לכבוד", "מקדמה ששולמה"), "ur": ("بنام", "پیشگی ادا شدہ"), "zh": ("客户", "已付定金"), "ja": ("宛先", "内金（入金済み）"), "ko": ("받는 분", "계약금 입금"), "hi": ("प्रति", "अग्रिम भुगतान प्राप्त"),
-    "vi": ("Kính gửi", "Đã đặt cọc"), "de": ("An", "Anzahlung erhalten"), "es": ("Para", "Anticipo pagado"), "fr": ("À", "Acompte versé"), "pt": ("Para", "Sinal pago"), "it": ("A", "Acconto versato"), "id": ("Kepada", "Uang muka dibayar"), "ms": ("Kepada", "Deposit dibayar"),
-    "tr": ("Sayın", "Ödenen kapora"), "ru": ("Кому", "Внесённый аванс"), "nl": ("Aan", "Aanbetaling voldaan"), "pl": ("Dla", "Zaliczka wpłacona"),
+    "fa": ("برای", "پیش‌پرداخت دریافت‌شده", "تخفیف"), "ar": ("إلى", "عربون مدفوع", "خصم"), "he": ("לכבוד", "מקדמה ששולמה", "הנחה"), "ur": ("بنام", "پیشگی ادا شدہ", "رعایت"), "zh": ("客户", "已付定金", "折扣"),
+    "ja": ("宛先", "内金（入金済み）", "割引"), "ko": ("받는 분", "계약금 입금", "할인"), "hi": ("प्रति", "अग्रिम भुगतान प्राप्त", "छूट"),
+    "vi": ("Kính gửi", "Đã đặt cọc", "Giảm giá"), "de": ("An", "Anzahlung erhalten", "Rabatt"), "es": ("Para", "Anticipo pagado", "Descuento"), "fr": ("À", "Acompte versé", "Remise"), "pt": ("Para", "Sinal pago", "Desconto"),
+    "it": ("A", "Acconto versato", "Sconto"), "id": ("Kepada", "Uang muka dibayar", "Diskon"), "ms": ("Kepada", "Deposit dibayar", "Diskaun"),
+    "tr": ("Sayın", "Ödenen kapora", "İndirim"), "ru": ("Кому", "Внесённый аванс", "Скидка"), "nl": ("Aan", "Aanbetaling voldaan", "Korting"), "pl": ("Dla", "Zaliczka wpłacona", "Rabat"),
 }
 
 
 def bill_word(name, language):
-    """Return "To" and "Deposit paid" in the language of the bill, and any other name as it is."""
-    names, row = ("to", "deposit paid"), _BILL_WORDS.get(primary(language))
+    """Return "To", "Deposit paid" and "Discount" in the language of the bill, and any other name as it is."""
+    names, row = ("to", "deposit paid", "discount"), _BILL_WORDS.get(primary(language))
     return row[names.index(name.strip().casefold())] if row and name.strip().casefold() in names else name
 
 
@@ -575,7 +577,7 @@ _VARIANTS = {
         ("event", _WEAK_WORDS["invitation"]),
     ),
     "notice": (
-        ("lost", "lost|missing|have you seen|ran away|گم|مفقود|ضائع|perdid|se busca|extravi|perdu|vermisst|entlaufen|procura-se|desaparecid|hilang|kayıp|zagin|smarrit|vermist|пропал|разыскив|寻猫|寻狗|寻人|走失|走丢|丢了|迷子|いなくな|찾습니다|잃어버|गुमशुदा|लापता|खो ग|गुम हो|se perdió|ha perdido|j'ai perdu|ho perso|perdi |kaybol|потерял"),
+        ("lost", "lost|missing|stolen|robado|robada|me robaron|nos robaron|gestohlen|geklaut|volé |volée |roubad|furtad|dicuri|çalındı|دزدیده|سرقت|مسروق|سرق|украден|украли|угнали|rubat|gestolen|skradzion|ukradzion|被盗|被偷|盗まれ|चोरी|도난|bị trộm|have you seen|ran away|گم|مفقود|ضائع|perdid|se busca|extravi|perdu|vermisst|entlaufen|procura-se|desaparecid|hilang|kayıp|zagin|smarrit|vermist|пропал|разыскив|寻猫|寻狗|寻人|走失|走丢|丢了|迷子|いなくな|찾습니다|잃어버|गुमशुदा|लापता|खो ग|गुम हो|se perdió|ha perdido|j'ai perdu|ho perso|perdi |kaybol|потерял"),
     ),
 }
 _PRIVATE = ("thank|congratulations|get well|farewell|تشکر|قدردانی|agradecimiento|remerci*|dankes*|terima kasih|teşekkür|благодарност*|お礼|감사|धन्यवाद|आभार|birthday|baby shower|anniversary|تولد|عيد ميلاد|cumpleaños|anniversaire|geburtstag|aniversário|ulang tahun|hari jadi|doğum günü|compleanno|verjaardag|urodziny|sinh nhật|день рождения|生日|誕生日|생일|जन्मदिन")
@@ -594,17 +596,23 @@ CALM_PICTURES, CALM_COLORS = ("candle", "sea", "mountain", "plant", "books", "mu
 # Subject words choose the picture and the colour set together. The first list wins a tie.
 _SUBJECTS = (
     ("nowruz", "forest", "nowruz|norouz|haft.?sin|persian new year|نوروز|هفت.?سین|عید باستانی"),
-    ("lantern", "violet", "ramadan|ramzan|eid|iftar|hari raya|aidilfitri|lebaran|idul fitri|رمضان|عید فطر|عيد الفطر|عيد الأضحى|عيد الاضحى|عيد مبارك|عيد سعيد|افطار|إفطار|ramazan|bayram|ईद|रमज़ान|开斋"),
+    ("ramadan", "violet", "ramadan|ramzan|eid|iftar|hari raya|aidilfitri|lebaran|idul fitri|رمضان|عید فطر|عيد الفطر|عيد الأضحى|عيد الاضحى|عيد مبارك|عيد سعيد|افطار|إفطار|ramazan|bayram|ईद|रमज़ान|开斋"),
+    ("tap", "ocean", "water (?:cut|outage|shut.?off|supply|main)|no water|without water|water (?:is|will be|goes|turned|shut) (?:cut |turned |shut )?off|burst pipe|قطع آب|قطعی آب|آب قطع|انقطاع المياه|انقطاع الماء|قطع المياه|corte de agua|corte del agua|sin agua|coupure d'eau|coupure de l'eau|wasser abgestellt|wasserabstellung|kein wasser|"
+     "corte de água|falta de água|sem água|bekalan air|gangguan air|air mati|air dipotong|su kesintisi|su kesik|sular kesi|sular kesil|отключение воды|не будет воды|нет воды|停水|断水|단수|पानी बंद|पानी नहीं|brak wody|mancanza d'acqua|senza acqua|geen water|waterstoring|cúp nước"),
+    ("plug", "honey", "power cut|power outage|power failure|no power|no electricity|without power|blackout|load.?shedding|electricity (?:is|will be|goes) off|power (?:is|will be|goes) off|قطع برق|قطعی برق|برق قطع|انقطاع الكهرباء|قطع الكهرباء|corte de luz|corte de energía|sin luz|apagón|coupure de courant|coupure d'électricité|coupure électrique|"
+     "stromausfall|strom abgestellt|kein strom|stromabschaltung|falta de luz|corte de energia|sem energia|bekalan elektrik|pemadaman|listrik padam|mati listrik|elektrik kesintisi|elektrik kesi|отключение света|отключение электр|нет света|не будет света|停电|停電|정전|बिजली बंद|बिजली नहीं|बिजली कट|brak prądu|senza corrente|stroomstoring|geen stroom|cúp điện|mất điện"),
     ("water", "ocean", "water cycle|rain|clouds|weather|climate|river|flood|چرخه آب|چرخهٔ آب|باران|آب و هوا|دورة الماء|المطر|ciclo del agua|cycle de l'eau|wasserkreislauf|ciclo da água|siklus air|kitaran air|su döngüsü|круговорот воды|水循环|水の循環|जल चक्र"),
     ("volcano", "brick", "volcano|earthquake|lava|آتشفشان|زلزله|بركان|volcán|volcan|vulkan|vulcão|gunung berapi|gunung api|yanardağ|вулкан|火山|ज्वालामुखी"),
     ("planets", "violet", "planet|solar system|in space|outer space|space station|space mission|spaceship|astronaut*|astronom|moon|stars|galaxies|the galaxy|milky way|سیاره|منظومه|فضا |فضانورد|فضاپیما|فضایی |نجوم|کره ماه|کرهٔ ماه|كوكب|الفضاء|النظام الشمسي|planeta|sistema solar|espacio|système solaire|espace|sonnensystem|weltraum|tata surya|sistem suria|angkasa|gezegen|uzay|солнечн|космос|планет|太阳系|太空|宇宙|惑星|सौर मंडल|अंतरिक्ष"),
     ("rocket", "cobalt", "rocket|launch|startup|موشک|استارتاپ|صاروخ|cohete|fusée|rakete|foguete|roket|ракет|火箭|ロケット"),
+    ("flowers", "berry", "naming ceremony|naming day|namkaran|naamkaran|mother.?s day|florist*|flower shop|flower stall|bouquet*|نامگذاری|روز مادر|گل ?فروشی|عيد الأم|محل زهور|día de la madre|floristería|florería|fête des mères|fleuriste|muttertag|blumenladen|blumengeschäft|dia das mães|dia da mãe|floricultura|hari ibu|kedai bunga|toko bunga|anneler günü|çiçekçi|день матери|цветочный|母亲节|花店|母の日|花屋|नामकरण|dzień matki|kwiaciarni|festa della mamma|fiorista|moederdag|bloemenwinkel|ngày của mẹ|어버이날|꽃집"),
+    ("bonfire", "brick", "bonfire|campfire|camp fire|autumn fair|autumn festival|autumn party|harvest festival|چهارشنبه سوری|چهارشنبه‌سوری|آتش بازی|fogata|hoguera|feu de camp|feu de joie|lagerfeuer|osterfeuer|herbstfest|erntefest|erntedank|fogueira|api unggun|kamp ateşi|костёр|костер|праздник урожая|篝火|たき火|अलाव|ognisk|dożynk|święto ziemniaka|święto pieczonego ziemniaka|falò|kampvuur|lửa trại|모닥불"),
     ("birthday", "berry", "birthday|تولد|عيد ميلاد|cumpleaños|anniversaire|geburtstag|aniversário|ulang tahun|hari jadi|doğum günü|день рождения|生日|誕生日|जन्मदिन|urodziny|compleanno|verjaardag|sinh nhật|생일|سالگرہ"),
     ("cake", "berry", "cake|کیک|كعكة|es:pastel|gâteau|kuchen|bolo|kek|kue|tr:pasta|торт|ケーキ"),
     ("candle", "honey", "candles|candle maker|candle shop|شمع|velas|bougie|kerzen|lilin|свеч|蜡烛|キャンドル|मोमबत्ती"),
     ("wedding", "plum", "wedding|engagement party|our engagement|engagement of|bride|anniversary|marriage|عروسی|ازدواج|نامزدی|زفاف|خطوبة|boda|mariage|hochzeit|casamento|pernikahan|kahwin|perkahwinan|düğün|nişan|свадьб|婚礼|結婚|शादी|ślub|wesele|matrimonio|bruiloft|đám cưới|결혼|شادی"),
     ("graduation", "ocean", "graduat|diploma|scholarship|university|college|فارغ.?التحصیل|دانشگاه|تخرج|جامعة|graduación|universidad|diplôme|université|abschluss|universität|formatura|wisuda|konvokesyen|mezuniyet|üniversite|выпускн|университет|毕业|大学|卒業"),
-    ("party", "violet", "party|celebrat|festival|carnival|جشن|مهمانی|حفل|fiesta|fête|feier|festa|pesta|parti|kutlama|праздник|вечеринк|派对|パーティ|पार्टी"),
+    ("party", "violet", "festa junina|festas juninas|arraiá|arraial|quermesse|party|celebrat|festival|carnival|جشن|مهمانی|حفل|fiesta|fête|feier|festa|pesta|parti|kutlama|праздник|вечеринк|派对|パーティ|पार्टी"),
     ("dog", "forest", "dog|puppy|pet |pets|veterin|سگ|حیوان خانگی|دامپزشک|كلب|بيطري|perro|es:perra |es:perrit|cadela|hündin|cagnolin|mascota|chien|vétérinaire|hund|tierarzt|cachorro|pt:cachorra |cão|anjing|köpek|veteriner|собак|ветеринар|狗|宠物|犬|ペット|कुत्ता|pl:pies |pl:psa |it:cane|honden|nl:hond|con chó|강아지"),
     ("cat", "plum", "en:cat |cats|kitten|گربه|قطة|قطط|gato|fr:chat |chaton|katze|kucing|kedi|кошк|кот |кота |коту |котом |коты |котов |котик|котен|котён|猫|बिल्ली|pl:kot |pl:kota |gatto|gatta |gattin|es:gata |pt:gata |fr:chatte |mèo|고양이"),
     ("bread", "honey", "bakery|bread|baker|sourdough|pastry|croissant|نانوایی|نان |شیرینی|مخبز|خبز|panadería|es:pan |boulangerie|fr:pain|bäckerei|brot|padaria|pão|roti|kedai roti|fırın|ekmek|пекарн|хлеб|面包|パン|बेकरी|piekarni|panetteria|bakkerij|tiệm bánh|빵"),
@@ -973,6 +981,11 @@ _FOUND_OR_LOST = re.compile(
     r"|pierdut\w*|găsit\w*|elveszett|eltűnt|talált|kadonnut|löydetty|lạc|bị mất|tìm thấy|nhặt được)\b|найден|нашл|зник|загуб|пропал|знайд|پیدا (?:شد|کرد)|یافت شد|عثر|وجدنا|נמצא|אבד|נעלם|נעדר|मिला|मिली|捡到|拾到|发现|保護|見つけ|발견|보호 중", re.IGNORECASE)
 _FOR_ANIMALS = re.compile(r"\b(?:vets?|veterin\w*|clinic|klinik|clínica|clinique|clinica|tier(?:arzt|ärzt)\w*|animal hospital|dierenarts\w*|weteryn\w*|pet ?shop|groom\w*|kennels?|zoohandlung)\b|ветерин|ветклин|دامپزشک|بيطر|پت.?شاپ|动物医院|宠物店|動物病院|ペットショップ|동물병원", re.IGNORECASE)
 _ANIMALS = re.compile(r"\b(?:dogs|cats|pets|animals|hunde|katzen|perros|gatos|chiens|chats|cani|gatti)\b", re.IGNORECASE)
+
+
+def drawing_color(name):
+    """The colour set that goes with a drawing. Balloons go with any colour."""
+    return next((color for picture, color, _ in _SUBJECTS if picture == name and name != "party"), "")
 
 
 def one_animal(title, words, lost):

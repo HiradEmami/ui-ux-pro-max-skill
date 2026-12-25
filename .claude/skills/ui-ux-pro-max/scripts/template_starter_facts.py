@@ -19,6 +19,7 @@ with a time a timetable, and so on. Nothing on the page comes from an example: w
 
 import argparse
 from collections import Counter
+from html import unescape
 import os
 from pathlib import Path
 import re
@@ -26,18 +27,18 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from template_starter import (
-    KINDS, _VARIANT_VOICES, _decoded, _example_name, _first_look, _page_path, _quoted, _shown, _stamp, _untouched, render_starter,
+    KINDS, _VARIANT_VOICES, _decoded, _example_name, _first_look, _own_notes, _page_path, _quoted, _shown, _stamp, _untouched, render_starter,
 )
 from template_starter_art import ART
 from template_starter_figures import (
     as_read_there, ends_in_its_sum, holds_words, is_money, is_percent, is_total, plain_digits, read_number, show_number, to_native, totals_among, units, uses_native_digits,
 )
-from template_starter_bill import BillReader, read_bill, read_options
+from template_starter_bill import BillReader, read_bill, read_costs, read_options
 from template_starter_bill_words import beside_costs, comes_again, is_budget, is_left, is_rate
 from template_starter_notes import ANSWER, RIGHT, WHY, Item, Part, capital, first_sentence, has_amount, multiplied, priced_end, quiz_notes, read_facts, result_first, split_amount, split_name, split_price
 from template_starter_sections import BARE_SITE, MISSING, NO, NO_CALL, YES, way_to_reach, without_number
-from template_starter_times import HOURS, is_time
-from template_starter_words import CALM_PICTURES, LANGUAGE_NAMES, bill_word, guess_language, label, language_code, match_brief, one_animal, primary, reach_word
+from template_starter_times import AROUND, CLOCK, HOURS, MONTHS, WHEN_IN_TEXT, is_day, is_time
+from template_starter_words import CALM_PICTURES, LANGUAGE_NAMES, bill_word, guess_language, label, language_code, drawing_color, match_brief, one_animal, primary, reach_word
 
 
 # Choosing how a part looks ----------------------------------------------------------------------------------
@@ -49,9 +50,11 @@ _WAIT = re.compile(r"\W*(?:in progress|started|pending|open|waiting|soon|to ?do|
                    r"|devam ediyor|bekliyor|yapılacak|قيد التنفيذ|معلق|لم يبدأ|बाकी|चल रहा है|в работе|не начато|in corso|da fare|bezig|w toku|do zrobienia|đang làm|进行中|未开始)\W*\Z", re.IGNORECASE)
 _LATE = re.compile(r"\W*(?:late|overdue|unpaid|not paid|cancelled|canceled|blocked|missing|failed|عقب ?افتاده|لغو ?شده?|پرداخت ?نشده|lewat|tertunggak|belum (?:di)?bayar|atrasado|impagado|cancelado|en retard|impayé|annulé|überfällig|unbezahlt|abgesagt|atrasada|gecikti|ödenmedi|iptal|متأخر|غير مدفوع|ملغى|просрочено|отменено|in ritardo|te laat|逾期)\W*\Z", re.IGNORECASE)
 # "(2017 – 2021)" or "| Mar 2021 – Present" behind the name of a job.
-_SPAN = (r"(?P<years>(?:(?:from|since|von|vom|seit|ab|de|du|des|dès|desde|depuis|dari|sejak|dal|da|di|van|sinds|od|с|от|از|من|منذ|से)\s+)?(?:[^\W\d_]{3,12}\.? )?(?:19|20|1[34])\d\d(?:\s*(?:–|—|-|to|bis|a|à|hingga|sampai|تا|إلى|से)\s*(?:(?:[^\W\d_]{3,12}\.? )?(?:(?:19|20|1[34])\d\d|[^\W\d_]{3,12}))?)?)")
+_SPAN = (rf"(?P<years>(?:(?:from|von|vom|de|du|dari|dal|da|di|van|od|с|от|از|من)\s+)?(?:{MONTHS})\.?\s*(?:–|—|-|to|until|bis|a|à|au|hingga|sampai|s/d|tot|do|до|تا|إلى|से)\s*(?:{MONTHS})\.? (?:19|20|1[34])\d\d|(?:(?:from|since|von|vom|seit|ab|de|du|des|dès|desde|depuis|dari|sejak|dal|da|di|van|sinds|od|с|от|از|من|منذ|से)\s+)?(?:[^\W\d_]{{3,12}}\.? )?(?:19|20|1[34])\d\d(?:\s*(?:–|—|-|to|bis|a|à|hingga|sampai|تا|إلى|से)\s*(?:(?:[^\W\d_]{{3,12}}\.? )?(?:(?:19|20|1[34])\d\d|[^\W\d_]{{3,12}}))?)?)")
+# "Weekends, since 2023: helping in my father's shop"
+_AT_WEEKENDS = re.compile(r"(?:on |at |am |les |en |los |nos |aos |setiap |tiap |آخر )?(?:weekends?|week-ends?|wochenenden?|fin(?:es)? de semana|fi(?:m|ns|nais) de semana|(?:akhir|ujung) (?:pekan|minggu)|hujung minggu|hafta sonları?|weekendy|выходные|هفته(?:\u200c?ها)?|عطلة نهاية الأسبوع|evenings|school holidays|holidays|summers)[ ,،|·(–—-]*", re.IGNORECASE)
 _YEARS = re.compile(rf"(?:\A|[\s,|·(–—-])\s*{_SPAN}\)?\Z", re.IGNORECASE)
-_YEARS_LONG = re.compile(r"\b(?:19|20|1[34])\d\d\s*(?:–|—|-|to|bis|a|à|hingga|sampai|تا|إلى|से)\s*(?:(?:[^\W\d_]{3,12}\.? )?(?:19|20|1[34])\d\d|[^\W\d_]{3,12})|\b(?:since|seit|depuis|desde|dal|sinds|sejak|od|с|از|منذ)\s+(?:[^\W\d_]{3,12}\.? )?(?:19|20|1[34])\d\d\b", re.IGNORECASE)       # from one year to another: a job or a school
+_YEARS_LONG = re.compile(rf"\b(?:{MONTHS})\.?\s*(?:–|—|-|to|until|bis|a|à|au|hingga|sampai|s/d|tot|do|до|تا|إلى|से)\s*(?:{MONTHS})\.? (?:19|20|1[34])\d\d|" r"\b(?:19|20|1[34])\d\d\s*(?:–|—|-|to|bis|a|à|hingga|sampai|تا|إلى|से)\s*(?:(?:[^\W\d_]{3,12}\.? )?(?:19|20|1[34])\d\d|[^\W\d_]{3,12})|\b(?:since|seit|depuis|desde|dal|sinds|sejak|od|с|از|منذ)\s+(?:[^\W\d_]{3,12}\.? )?(?:19|20|1[34])\d\d\b", re.IGNORECASE)       # from one year to another: a job or a school
 _CALLED_PRESSURE = re.compile(r"blood|\bbp\b|mm\s?hg|systol|diastol|فشار|ضغط الدم|tekanan|blutdruck|tensi[oó]n|presi[oó]n|press[ãa]o|pressione|tansiyon|давлен|血圧|血压|血壓|혈압|रक्तचाप|बीपी|bloeddruk|ciśnieni|huyết áp|بلڈ ?پریشر|לחץ דם|tablet|\bpills?\b|doctor|medicine", re.IGNORECASE)
 _YEARS_FIRST = re.compile(rf"\(?{_SPAN}\)?\s*(?P<end>[.;:,،؛])\s+(?=\S)", re.IGNORECASE)
 # "152/94", "152/94 mmHg (with a cold)"
@@ -87,6 +90,10 @@ _ABOUT_SUM = re.compile(r"\W*(?:per |each\b|(?:daily |weekly |monthly |the )?ave
                         r"|durchschnitt|bester|schlechtester|por pessoa|por dia|média|melhor|pior|a persona|al giorno|miglior|peggior|kişi başı|günlük ortalama|ortalama|en iyi|en kötü|на человека|в день|средн|лучш|худш|نفری|هر نفر|سهم هر|میانگین|بهترین|بدترین|روزانه|لكل|للشخص|المتوسط|متوسط|أفضل|أسوأ|प्रति|औसत|सबसे|每人|平均|最高|最低|一人|1人)", re.IGNORECASE)
 
 
+_PER_HEAD = re.compile(r"[?？؟]\s*\Z|\b(?:(?:per|a) (?:head|person)|each|per persoon|pro (?:kopf|person|nase)|por (?:persona|cabeza|pessoa|cabeça)|cada uno|cada um|par (?:personne|tête)|chacun|a testa|a persona|ciascuno|na (?:głowę|osobę)|kişi başı\w*|seorang|per orang|на (?:человека|каждого)|mỗi người)\b"
+                       r"|نفری|هر نفر|لكل شخص|للشخص|प्रति व्यक्ति|每人|一人(?:当たり|あたり)|1인당", re.IGNORECASE)
+
+
 def _kinds(lines):
     """Say how much alike the cells of each line are: a line of prices, one of days or one of yes and no counts as 1."""
     shares = []
@@ -114,7 +121,25 @@ def _no_costs(names, numbers):
         budget = {0}       # "We have: 500" is all the costs and what is left
     if not budget:       # a reserve is a cost, unless the money it comes from stands there as well
         left = {index for index in left if not _RESERVE.search(names[index])}
-    return budget | left | {index for index, name in enumerate(names) if beside_costs(name)}
+    share = {index for index, name in enumerate(names) if numbers[index] and _PER_HEAD.search(name)}
+    if len(share) == 1:       # "What is it per head? 538", when the lines above it make four times as much
+        one = numbers[min(share)]
+        times = sum(number for index, number in enumerate(numbers) if number and index not in share | budget | left and not is_total(names[index]) and not beside_costs(names[index])) / one
+        share = share if times > 1.5 and abs(times - round(times)) * abs(one) < 0.5 else set()
+    else:
+        share = set()
+    return budget | left | share | {index for index, name in enumerate(names) if beside_costs(name)}
+
+
+def _joined(name, rest):
+    """A line of notes as one line of the page. A question needs no colon behind it."""
+    return (" " if re.search(r"[?？؟]\Z", name) else ": ").join(filter(None, (name, rest)))
+
+
+def _told_behind(words, language):
+    """What the notes say behind a total: "4,700 visitors, an average of 392 a month. August was the busiest"."""
+    words = capital(words.strip(), language)
+    return words + "." if re.search(r"[.!?؟।]\s", words) and not re.search(r"[.!?؟।]\Z", words) else words
 
 
 def _for_all(price):
@@ -147,12 +172,15 @@ class _Maker:
         self.beside = ""        # what stands behind the name of a business, such as its street
         self.tips = []          # what the author may want to know, although the page is good
         self.headline, self.numbers = ({number for number in map(read_number, re.findall(r"\d(?:[\d.,٬٫ \u00a0\u202f'’]*\d)?", plain_digits(text))) if number} for text in (facts.title, f"{facts.title}\n{facts.body}"))
+        self.headline_money = set(_amounts(facts.title))
         name = facts.settings.get("name", "")
         if KINDS[kind].layout == "wide" and len(name) > 36 and ", " in name and not MISSING.search(name.split(", ")[0]):
             facts.settings["name"], self.beside = name.split(", ", 1)
 
     def add(self, section, title="", text=""):
         """Put a section on the page, with the heading and the sentences that belong to it."""
+        if title and isinstance(section.get("text"), str) and section["text"].casefold().startswith(f"{title.casefold()}:"):       # "Payment: half in advance" below "Payment"
+            section["text"] = capital(section["text"][len(title) + 1:].strip(), self.language)
         if section["type"] == "note":
             section.update({key: capital(section[key], self.language) for key in ("title", "text") if key in section})
         for item in section.get("items", ()):
@@ -191,7 +219,7 @@ class _Maker:
     def quiz(self, items, title):
         if self.kind != "quiz" and not (all(item.under for item in items) and any(RIGHT.search(under.text) for item in items for under in item.under)):
             return None
-        asked = []
+        asked, warned = [], [item.warn for item in items if item.warn]
         for item in items:
             question, why, answer = item.text, [], ""
             options = [re.sub(r"\A(?:\(?[A-Za-z][.)]|[آابپتجدهـ][.)-])\s+", "", under.text) for under in item.under]
@@ -215,10 +243,10 @@ class _Maker:
                 self.remarks.append(f'the question "{question[:60]}" does not say which answer is right. Put a * behind the right one')
                 answer = clean[0]
             asked.append({"question": without_number(question.strip("* ")), "options": clean, "answer": answer, **({"why": " ".join(why)} if why else {})})
-        return {"type": "quiz", "items": asked}
+        return {"type": "quiz", **({"text": "\n".join(warned)} if warned else {}), "items": asked}
 
     def checklist(self, items, title):
-        if sum(item.ticked is not None for item in items) * 2 < len(items) or not any(item.ticked is not None for item in items):
+        if self.kind == "notice" or sum(item.ticked is not None for item in items) * 2 < len(items) or not any(item.ticked is not None for item in items):
             return None
         rows = []
         for item in items:
@@ -253,10 +281,29 @@ class _Maker:
             rows.append({key: value for key, value in row.items() if value})
         return {"type": "links", "items": rows}
 
+    def way(self, name, rest):
+        """The number or address in a line. An invitation or a notice names no large sums, so "Lupita: 33 5555 0162" is one there too."""
+        found = [] if KINDS[self.kind].layout != "card" or not name or len(name) > 30 else list(_phones(plain_digits(rest), True))
+        return way_to_reach(name, rest) or (rest if found == [(0, len(rest))] else "")
+
+    def ways(self, said):
+        """The name, the rest and the way of a line. "Janet: 07700 900555, office@maplecourt.example" holds two ways, and each gets a row."""
+        name, rest = _way_named(said, self.language)
+        halves = _TWO_WAYS.fullmatch(rest)
+        phone, mail = (halves[1], halves[2]) if halves and "@" in halves[2] else (halves[2], halves[1]) if halves else ("", "")
+        if halves and _dialled("", phone) and "@" not in phone and re.fullmatch(r"[^\s@]+@[^\s@]+\.\w+", mail):
+            second = reach_word("Email" if halves[2] == mail else "Phone", self.language)
+            return [(name, halves[1], halves[1]), (second, halves[2], halves[2])]
+        return [(name, rest, self.way(name, rest))]
+
     def contact(self, items, title):
-        reached = [(name, rest, way_to_reach(name, rest)) for name, rest in (_way_named(item.said, self.language) for item in items)]
-        if not any(way for _, _, way in reached) or sum(split_price(rest) is not None for _, rest, _ in reached) * 2 > len(items):
+        reached = [row for item in items for row in self.ways(item.said)]
+        if not any(way for _, _, way in reached) or _told(items) or sum(split_price(rest) is not None for _, rest, _ in reached) * 2 > len(items):
             return None
+        if KINDS[self.kind].layout == "card" and self.kind != "links":       # "Mass streamed on: stbrigids.example" among the hours is one more fact
+            ways = [way for *_, way in reached if way]
+            if len(ways) * 2 < len(reached) and not any("@" in way or re.search(r"[0-9]{3}", plain_digits(way)) for way in ways):
+                return None
         if self.kind == "invoice":       # a bill has no buttons
             return {"type": "facts", "items": [_plain_way(*row) for row in reached]}
         rows = [[name, rest] if not way or way == rest else {"label": name, "value": rest, "link": way} for name, rest, way in reached]
@@ -271,9 +318,25 @@ class _Maker:
     def times(self, items, title):
         """Lines that begin with a day, a year or a time of day."""
         rows = [split_name(item.said) for item in items]
-        if len(items) < 2 or sum(is_time(name) for name, _ in rows) * 3 < 2 * len(items) or sum(has_amount(item) for item in items) * 2 > len(items):
+        if len(rows) > 2 and _DAY_OF.fullmatch(rows[0][0]) and 3 < len(rows[0][1]) < 50 and _A_DAY.search(plain_digits(rows[0][1])) and not items[0].under and all(CLOCK.match(plain_digits(name)) for name, _ in rows[1:]):
+            section = self.times(items[1:], title)
+            if section and section["type"] == "timeline":
+                if self.kind in ("invitation", "notice") and not self.facts.settings.get("date"):
+                    self.facts.settings["date"] = capital(rows[0][1], self.language)       # it stands above the headline
+                else:
+                    section["text"] = capital(rows[0][1], self.language)
+                return section
+        clocks = [bool(CLOCK.match(plain_digits(name))) for name, _ in rows]
+        first = clocks.index(True) if True in clocks else 0
+        if 0 < first < 3 and len(rows) > first + 1 and all(clocks[first:]) and not any(is_time(name) or _AFTERWARDS.match(name) or not name or not rest or item.under for (name, rest), item in zip(rows[:first], items)):
+            section = self.times(items[first:], title)       # "Place: the school hall" is no hour of the day
+            if section and section["type"] == "timeline" and "text" not in section:
+                section["text"] = "\n".join(f"{name}: {rest}" if re.search(r"[*`[]", rest) else f"{name}: **{rest}**" for name, rest in rows[:first])
+                return section
+        alone = self.kind == "memorial" and len(items) == 1 and clocks[0] and bool(rows[0][1])       # the wake on one day and the mass on the next look alike
+        if any(is_time(name) for name, _ in rows) and len(items) < 2 and not alone or sum(is_time(name) or bool(_AFTERWARDS.match(name)) and any(is_time(other) for other, _ in rows) for name, _ in rows) * 3 < 2 * len(items) or len(items) < 2 and not alone or sum(has_amount(item) for item in items) * 2 > len(items):
             return None
-        if sum(bool(HOURS.match(plain_digits(rest))) and len(rest) < 36 for _, rest in rows) * 2 > len(items):       # opening hours
+        if sum(bool(HOURS.match(_FROM_HOUR.sub("", plain_digits(rest)))) and len(rest) < 36 for _, rest in rows) * 2 > len(items):       # opening hours
             return {"type": "facts", "items": [[name, rest] for name, rest in rows]}
         drawn = self.pressure(rows)
         if drawn:
@@ -287,7 +350,12 @@ class _Maker:
                 comma = re.match(r"([^,،\n]{3,60})[,،]\s+([^,،]+)(.*)\Z", rest, re.DOTALL) if not sentence and len(rest) > 70 else None
                 if comma and len(comma[1].split()) > 2 and len(comma[2].split()) > 2:       # but not "Meet Anna, Ben, Cleo and the drivers"
                     sentence = comma[1], comma[2] + comma[3]
+                work = re.match(r"([^,،\n]{3,60})[,،]\s+(?!(?:Ltd|Inc|LLC|GmbH|Corp|S\.?[AL]|jr|sr)\b)(\S.*)\Z", rest, re.DOTALL | re.IGNORECASE) if self.kind == "person" else None
+                sentence = (work[1], work[2]) if work else sentence       # one job must not look unlike the next, only because its line is longer
                 head, more = (sentence[0], capital(sentence[1], self.language)) if sentence else (rest, "") if len(rest) <= 70 else ("", rest)
+            place = re.match(r"([^,،]+)[,،]\s+([^\d]+)\Z", name) if self.kind == "person" else None
+            if place and (is_time(place[1]) or _YEARS.search(place[1])) and not is_time(place[2]):       # "2019 - 2022, Trattoria da Gino: waiter"
+                name, more = place[1], "\n".join(filter(None, (f"**{place[2]}**" if more else place[2], more)))
             entry = {"when": name, "title": head, "text": more, "points": [under.said for under in item.under]}
             entries.append({key: value for key, value in entry.items() if value})
         return {"type": "timeline", "items": entries}
@@ -311,6 +379,11 @@ class _Maker:
         priced = [split_price(rest) for _, rest in rows]
         if all(price is None or MISSING.search(price[0]) for price in priced):       # nothing but [brackets] is no price list
             priced = [None] * len(rows)
+        costs = read_costs(items, self.language) if self.kind in ("numbers", "plan", "project", "report", "trip") and _COSTS.search(f"{title} {self.facts.title}") else None
+        if costs:
+            self.remarks += costs.fixes
+            self.tips += costs.tips
+            return costs.section()
         whole = self.whole_cost(rows, priced, title)
         if whole:
             return whole
@@ -320,6 +393,8 @@ class _Maker:
         if self.kind in ("menu", "business", "product") and sum(map(bool, priced)) * 3 >= 2 * len(items) or self.kind not in ("numbers", "report", "project", "plan", "invoice", "compare") and len(items) > 1 and all(priced):
             return self.prices(items, rows, priced)
         found = [split_amount(rest) for _, rest in rows]
+        if self.kind in ("menu", "business", "product") and len(items) > 1 and sum(map(bool, found)) * 3 >= 2 * len(items) and _PRICED.search(title):       # "6.000 per kg" below "Prices"
+            return self.prices(items, rows, found)
         if not all(name for name, _ in rows) or sum(map(bool, found)) * 5 < 4 * len(items):
             return None
         if self.kind in ("invitation", "notice", "memorial", "recipe", "person", "invoice") or not all(found):
@@ -361,7 +436,8 @@ class _Maker:
         named = self.kind in ("numbers", "plan", "project", "report", "trip") and _COSTS.search(title) and not any(_EACH.search(name) for name, _ in paid) and not unknown
         places = [index for index, own in enumerate(good) if own]
         counted = {places[index] for index in range(len(paid)) if index not in below and (index not in found or abs(amounts[index] - whole) < 0.006)}       # "Total for all eight" below the total for one stays as well
-        other = [": ".join(filter(None, row)) for index, row in enumerate(rows) if index not in counted]
+        other = [_joined(*row) for index, row in enumerate(rows) if index not in counted]
+        other += [_told_behind(paid[index][1][2], self.language) for index in found if places[index] in counted and "\u00d7" not in paid[index][1][2] and re.search(r"[^\W\d_]{2}", paid[index][1][2])]
         paid = [pair for index, pair in enumerate(paid) if index not in found and index not in below]
         amounts = [amount for index, amount in enumerate(amounts) if index not in found and index not in below]
         drawn = self.kind in ("numbers", "plan", "project", "report") and len(paid) > 2 and not strange and not any(price[2] for _, price in paid)       # a chart, which adds up as well
@@ -420,14 +496,15 @@ class _Maker:
             return None
         points = [[names[index], values[index]] for index in rest]
         shares = all(is_percent(value) for _, value in points)
-        section = {"type": "chart", "points": points, **({"text": "\n".join(f"{names[index]}: {values[index]}" for index in beside)} if beside else {})}
+        behind = [_joined(names[index], values[index]) for index in beside] + [_told_behind(remarks[index], self.language) for index in whole if remarks and re.search(r"[^\W\d_]{2}", remarks[index])]
+        section = {"type": "chart", "points": points, **({"text": "\n".join(behind)} if behind else {})}
         if shares and abs(sum(numbers[index] for index in rest) - 100) <= 1 and len(points) <= 7:
             section["kind"] = "share"
         elif not all(is_time(name) for name, _ in points):
             section["kind"] = "bars"
         total = sum(numbers[index] for index in rest)
         if not shares and min(numbers[index] for index in rest) >= 0 and any(numbers) and (whole or self.adds_up(points, [numbers[index] for index in rest], title)):
-            near = next((number for number in self.headline if 0.93 * total < number < 1.07 * total and abs(number - total) > 0.006 and number not in numbers), None)
+            near = next((number for number in self.headline if 0.93 * total < number < 1.07 * total and abs(number - total) > 0.006 and number not in numbers and (number not in self.headline_money or is_money(points[0][1]))), None)       # "Keep the £4,500" says nothing about 4,700 visitors
             if near is None:
                 section["total"] = True
             else:       # two sums for one thing confuse, and only the author knows what lies between them
@@ -510,20 +587,27 @@ class _Maker:
         length = sum(len(rest) for _, rest in rows) / len(rows)
         jobs = self.kind == "person" and sum(bool(_YEARS_LONG.search(plain_digits(f"{name} {rest}"))) for name, rest in rows) * 2 > len(rows) or not all(rest or item.under for (_, rest), item in zip(rows, items))
         facts = items[0].mark == ":" or not jobs and (length <= 44 and self.kind not in ("business", "product", "explainer") or length <= 24)
-        if facts and items[0].mark != "#" and not any(item.under for item in items):
+        narrow = KINDS[self.kind].layout == "card" and length <= 90 and all(rest for _, rest in rows) and len(rows) > 1
+        if (facts or narrow) and items[0].mark != "#" and not any(item.under for item in items):
             return {"type": "facts", "items": [[name, rest] for name, rest in rows]}
         if self.kind == "person":
             entries = []
             for (name, rest), item in zip(rows, items):
                 plain, line = plain_digits(name), plain_digits(rest).split("\n")[0]
                 when, years = "", _worked(plain) or _YEARS.fullmatch(line)
-                if years and years.string == plain:
+                if years and years.string == plain and rest and _AT_WEEKENDS.fullmatch(name[:years.start("years")]):
+                    when, (name, rest) = name, first_sentence(rest, most=70) or re.split(r"[,،]\s+", rest, maxsplit=1) if first_sentence(rest, most=70) or len(re.split(r"[,،]\s+", rest, maxsplit=1)) == 2 else (rest, "")
+                    rest = capital(rest, self.language)
+                elif years and years.string == plain:
                     when, name = name[years.start("years"):years.end("years")], name[:years.start()].rstrip(" ,|·–—-(")
                     name += ")" * (name.count("(") - name.count(")"))       # "Diploma (UPSI, 2016)"
                     if not name and rest:       # "2014 to 2021: Osei & Sons, carpenter. Built 120 kitchens."
                         name, rest = first_sentence(rest, most=70) or (rest.split("\n", 1) if "\n" in rest else (rest, ""))
                 elif years:
                     when, rest = rest[years.start("years"):years.end("years")], rest[len(line):].strip()
+                elif _YEARS_FIRST.match(plain + " "):       # "Since 2019, Hallam Fixings: warehouse"
+                    years = _YEARS_FIRST.match(plain + " ")
+                    when, name = name[years.start("years"):years.end("years")], capital(name[years.end():], self.language) or rest
                 else:
                     years = _YEARS_FIRST.match(plain_digits(rest))
                     when = rest[years.start("years"):years.end("years")] if years else ""
@@ -631,11 +715,11 @@ class _Maker:
     # The page
     def reached(self, items):
         """Keep ways to reach somebody for the end of the page. Returns the other lines."""
-        ways = [(name, rest, way_to_reach(name, rest)) for name, rest in (_way_named(item.said, self.language) for item in items)]
-        if self.kind == "invoice" or not any(way for *_, way in ways):
+        ways = [self.ways(item.said) for item in items]
+        if self.kind == "invoice" or not any(way for rows in ways for *_, way in rows) or _told(items):
             return items
-        keep = [index for index, (_, rest, way) in enumerate(ways) if not way and (self.kind not in _WIDE or split_price(rest) is not None)]
-        self.reach += [ways[index] for index in range(len(items)) if index not in keep]
+        keep = [index for index, ((_, rest, way), *_) in enumerate(ways) if not way and (self.kind not in _WIDE or split_price(rest) is not None)]
+        self.reach += [row for index, rows in enumerate(ways) if index not in keep for row in rows]
         return [items[index] for index in keep]
 
     def top(self, content):
@@ -668,11 +752,16 @@ class _Maker:
                     continue
                 if all(name and len(more) <= 160 for name, more in (split_name(item.said) for item in rest)) and not any(item.under for item in rest) and not all(is_time(split_name(item.said)[0]) for item in rest):
                     pairs = [split_name(item.said) for item in rest]
-                    self.add({"type": "facts", "items": [_plain_way(name, more, way_to_reach(name, more)) if self.kind == "invoice" else [name, more] for name, more in pairs]})
+                    self.add({"type": "facts", "items": [_plain_way(name, more, way_to_reach(name, more)) if self.kind == "invoice" else [name, more] for name, more in pairs], **({"top": True} if self.kind == "person" else {})})
                     continue
                 self.add(self.list(rest))
             else:
                 self.block(kind, value)
+        if self.kind == "memorial" and len(texts) == 1 and "\n" not in texts[0] and len(texts[0]) <= 340:
+            left, lines = texts[0], []
+            while cut := first_sentence(left, most=200):
+                lines, left = [*lines, cut[0] + "."], cut[1]
+            texts = ["\n".join([*lines, left])] if len(lines) < 5 else texts
         if texts:
             content["text"] = texts[0] if len(texts) == 1 else texts
 
@@ -702,15 +791,20 @@ class _Maker:
             return
         if kind == "list":
             section = self.list(value, title)
-            if section["type"] == "contact":
-                section, title = self.last_word(section), title or (self.facts.settings.get("name", "") if self.kind in _WIDE else "")
+            if section["type"] == "points" and len(section["items"]) == 1 and isinstance(section["items"][0], str) and KINDS[self.kind].layout == "card":       # a dot under a heading in the middle looks lost
+                section = {"type": "text", "text": section["items"][0]}
+            main = section["type"] == "contact" and self.last_word(section, title)
+            if main and self.kind in _WIDE:
+                title = title or self.facts.settings.get("name", "")
             self.add(section, title, text)
+            if main:
+                self.met = self.sections[-1]
         elif kind == "table":
             self.add(self.table(value, title), title, text)
         elif kind == "bill":
             self.add(value.section(), title, text)
         elif kind == "note":
-            head, rest = split_name(value) if not value.startswith("- ") else ("", "")
+            head, rest = split_name(value) if not value.startswith("- ") and re.match(r"[^:：=\n]{1,60}[:：]", value) else ("", "")
             note = {"title": head, "text": rest} if head and rest and len(head) <= 60 else {"text": value}
             self.add({"type": "note", **({"tone": "warn"} if self.kind == "notice" else {}), **note}, title, text)
         elif kind == "quote":
@@ -734,7 +828,7 @@ class _Maker:
             if texts and split_amount(part.title) and len(part.title) <= 16 and len(texts) == 1:
                 self.add({"type": "big", "value": part.title, "text": texts[0]})
             elif texts:
-                self.add({"type": "text", "title": part.title, "text": texts if len(texts) > 1 else texts[0]})
+                self.add({"type": "text", "text": texts if len(texts) > 1 else texts[0]}, part.title)
             elif part.title:
                 self.remarks.append(f'the heading "{part.title}" has nothing under it, so it is left out')
             return
@@ -774,17 +868,100 @@ class _Maker:
         if text:
             self.add({"type": "text", "text": text}, title)
 
-    def last_word(self, section):
-        """Join what the top of the page said about reaching somebody with the section that is about it."""
+    def last_word(self, section, title):
+        """Join what the top of the page said about reaching somebody with the first section that is about it. What stands under a later heading is about somebody else, such as the undertaker or a reference."""
+        if getattr(self, "met", None) or self.kind == "person" and _REFEREES.search(title):
+            return False
         rows = [row if isinstance(row, dict) else {"label": row[0], "value": row[1]} for row in section["items"]]
         known = {plain_digits(row["value"]) for row in rows}
-        rows += [{"label": name, "value": rest, "link": way} for name, rest, way in self.reach if plain_digits(rest) not in known]
-        self.reach = [(row["label"], row["value"], row.get("link") or way_to_reach(row["label"], row["value"])) for row in rows]
-        self.met = section
-        return section
+        above = [{"label": name, "value": rest, "link": way} for name, rest, way in self.reach if plain_digits(rest) not in known]
+        rows = above + rows if self.kind == "person" else rows + above
+        self.reach = [(row["label"], row["value"], row.get("link") or self.way(row["label"], row["value"])) for row in rows]
+        return True
+
+    def called(self):
+        """The phone numbers in the sentences of a page, with the name before each, when no line of its own gives one."""
+        found, unnamed = [], reach_word("Phone", self.language)
+        unnamed = "" if unnamed == "Phone" and primary(self.language) != "en" else unnamed
+        for line in self.facts.body.split("\n"):
+            plain, end = plain_digits(line), 0
+            for start, stop in _phones(plain, KINDS[self.kind].layout == "card"):
+                before = _BEFORE_NUMBER.sub("", line[end:start])
+                end = stop
+                words = re.findall(r"[^\W\d_]+|[^\w\s]", before)[-3:]
+                name = []       # "Ring us: Ellie 07700 …" is about Ellie, and "Ring 07700 …" about nobody
+                while len(words) > 1 and words[-1][:1].isupper() and len(words[-1]) > 1 and len(name) < 2 and words[-2] not in ".!?":
+                    name.insert(0, words.pop())
+                if plain[start:stop] not in [way for *_, way in found]:
+                    found.append((" ".join(name) or unnamed, line[start:stop], plain[start:stop]))
+        return found if len(found) < 4 else []
+
+    def call(self, content):
+        """A line of a notice that says only whom to call becomes the box with the large number, with what stands behind the number below it."""
+        lede = content.get("text") or ""
+        above = lede if isinstance(lede, list) else lede.split("\n") if isinstance(lede, str) else []
+        lines = [(place, section.get("text")) for place, section in enumerate(self.sections) if section["type"] == "text"]
+        for place, said in ([(-1, above[-1])] if len(above) > 1 else []) + lines:
+            if not isinstance(said, str) or len(said) > 100 or "\n" in said:
+                continue
+            said = re.sub(r"\[([^\]]+)\]\(tel:[^)]*\)", r"\1", said)
+            found = list(_phones(plain_digits(said), True))
+            if len(found) != 1:
+                continue
+            start, stop = found[0]
+            before, after = _BEFORE_NUMBER.sub("", said[:start]).strip(" *"), said[stop:].strip(" ,;،.()–—-*")
+            asked = re.fullmatch(r"([^?؟]{3,40}[?؟])\s+(\S.*)", before)       # "Questions? Call Ruth on 01632 960 555"
+            title = self.sections[place].get("title") if place >= 0 else None
+            title, before = (asked[1], asked[2]) if asked and not title else (title, before)
+            if len(before) <= 34 and len(after) <= 44 and not re.search(r"[.!?؟。]\s|[.!?؟。]\Z", before):
+                self.reach.append((before, f"{said[start:stop]}, {after}" if after else said[start:stop], said[start:stop]))
+                self.met = {"type": "contact", **({"title": title} if title else {})}
+                if place >= 0:
+                    self.sections[place] = self.met
+                else:
+                    self.sections.append(self.met)
+                    content["text"] = above[:-1] if isinstance(lede, list) and len(above) > 2 else "\n".join(above[:-1])
+                return
+
+    def reward(self):
+        """The reward for something lost is the largest word of its notice. Returns the section, and takes a line of its own out of its place."""
+        for part in (self.facts.top, *self.facts.parts):
+            for place, (kind, value) in enumerate(part.blocks):
+                for line in value if kind == "list" else [value] if kind in ("note", "text") else []:
+                    said = line.said if kind == "list" else line
+                    named, amounts = _REWARD.search(said), _sums_in(said)
+                    if not named or len(amounts) != 1:
+                        continue
+                    name, rest = split_name(said)
+                    if kind == "text" and part is not self.facts.top and len(part.blocks) == 1 and len(said) <= 160 and _REWARD.search(part.title):       # a part about nothing else
+                        part.blocks.pop(place)
+                        return {"type": "big", "value": amounts[0], "text": said}
+                    if kind == "text" and len(part.blocks) > 1 and len(said) <= 80 and not re.search(r"[.!?]\s+\S", said):       # "Es gibt 50 Euro Finderlohn." and nothing else
+                        part.blocks.pop(place)
+                        only = set(re.findall(r"[^\W\d_]+", said.replace(amounts[0], " ").casefold())) - set(re.findall(r"[^\W\d_]+", named[0].casefold())) <= _SMALL_WORDS
+                        return {"type": "big", "value": amounts[0], "text": capital(named[0], self.language) if only else said.rstrip(".")}
+                    if kind == "text" or len(said) > 160:       # it stays in its sentence, and is shown by itself too
+                        return {"type": "big", "value": amounts[0], "text": capital(named[0], self.language)}
+                    if len(said) <= 60 and set(re.findall(r"[^\W\d_]+", said.replace(amounts[0], " ").casefold())) - set(re.findall(r"[^\W\d_]+", named[0].casefold())) <= _SMALL_WORDS:       # "Récompense de 150 euros" below "150 euros" says it twice
+                        said, name, rest = capital(named[0], self.language), "", ""
+                    if kind == "note" or len(value) == 1:
+                        part.blocks.pop(place)
+                    else:
+                        value.remove(line)
+                    return {"type": "big", "value": amounts[0], "text": " ".join([name, rest[len(amounts[0]):].strip(" .,;")]).strip() if name and rest.startswith(amounts[0]) else said}
+        return None
 
     def finish(self, content):
         """Buttons for the ways to reach somebody, and the section that holds them."""
+        card = KINDS[self.kind].layout == "card" and self.kind != "links"
+        lost = self.kind == "notice" and match_brief(f"{self.facts.title} {content.get('text', '')}", "notice").variant == "lost"
+        if self.kind == "notice" and not any(way for *_, way in self.reach):
+            self.call(content)
+        if self.kind in ("notice", "business", "product", "menu") and not any(way for *_, way in self.reach):
+            called = self.called()
+            if self.kind == "notice" and len(called) > 1 and any(_JUST_PHONE.fullmatch(name) for name, *_ in called):       # nobody knows whose the second number is, and its sentence says it
+                called = called[:1] if lost else []
+            self.reach += called
         ways = [(name, rest, way) for name, rest, way in self.reach if way]
         section = getattr(self, "met", None)
         if section is None and self.reach:
@@ -794,18 +971,33 @@ class _Maker:
             section = self.sections[-1]
         if section is None:
             return
-        section = next(part for part in self.sections if part["type"] == "contact")
+        section = next((part for part in self.sections if part is section), None) or next(part for part in self.sections if part["type"] == "contact")
+        if self.kind == "person" and self.reach and len(self.reach) < 6 and not section.get("text") and all(len(name) <= 24 and len(rest) <= 48 for name, rest, _ in self.reach):
+            self.sections.remove(section)
+            homes = [part for part in self.sections if part["type"] == "facts" and part.get("top") and len(part["items"]) + len(self.reach) < 9 and all(isinstance(item, list) and len(item[1]) <= 40 for item in part["items"])]
+            self.sections = [part for part in self.sections if part not in homes]
+            content["contact"] = [{"label": name, "value": rest, "link": _whatsapp(name, way, self.language)} if way else [name, rest] for name, rest, way in self.reach] + [item for part in homes for item in part["items"]]
+            return
         if self.beside:
             section["text"] = "\n".join(filter(None, [self.beside, section.get("text", "")]))
         # A short number or address is a button and then needs no line of its own, but "only at night" has to stand beside its number.
         room = 24 if self.kind == "person" else 34
         said = lambda rest, way: rest.replace(way, "", 1).strip(" ,;،()–—-")
-        short = [(name, rest, way) for name, rest, way in ways if len(name) + len(way) <= room and not _numbers(said(rest, way))][:2]
-        buttons = [{"label": f"{name}: {way}" if name else way, "link": _whatsapp(name, way, self.language)} for name, rest, way in short]
+        short = [(name, rest, way) for name, rest, way in ways if (max(len(name), len(way)) if card else len(name) + len(way)) <= room and not _numbers(said(rest, way))][:2]
+        who = self.facts.settings.get("name", "")
+        if self.kind == "notice" and 0 < len(who) <= 34 and not MISSING.search(who) and len(short) == 1 and _JUST_PHONE.fullmatch(short[0][0]) and (lost or section.get("title") in (None, "", who)):       # "City Water" above the number, and not "City Water" and "Phone"
+            self.reach = [(who, *row[1:]) if row == short[0] else row for row in self.reach]
+            ways, short = [(who, *row[1:]) if row == short[0] else row for row in ways], [(who, *short[0][1:])]
+            section.pop("title", None)
+        below = {way: capital(said(rest, way), self.language) for name, rest, way in short if card and 0 < len(said(rest, way)) <= 44}       # a card shows it in the box of the number
+        buttons = [{"label": f"{name}: {way}" if name else way, "link": _whatsapp(name, way, self.language), **({"note": below[way]} if way in below else {})} for name, rest, way in short]
         if any(_WHATSAPP.search(button["label"]) and "wa.me" not in button["link"] and _whatsapp("WhatsApp", button["link"], "") == button["link"] and re.search(r"\d{4}", plain_digits(button["link"])) for button in buttons):
             self.tips.append("the WhatsApp button only opens a chat when the number begins with its country code, such as +60 12-555 0134. Now it makes a call")
-        remarks = [said(rest, way) and capital(f"{name}: {said(rest, way)}" if name and len(ways) > 1 and not holds_words(said(rest, way), name) else said(rest, way), self.language) for name, rest, way in short]
-        rows = [[name, _numbers(rest) or rest] if way and _numbers(said(rest, way)) else {"label": name, "value": rest, "link": way} if way and way != rest else [name, rest] for name, rest, way in self.reach if (name, rest, way) not in short]
+        remarks = [said(rest, way) and capital(f"{name}: {said(rest, way)}" if name and len(ways) > 1 and not holds_words(said(rest, way), name) else said(rest, way), self.language) for name, rest, way in short if way not in below]
+        first = next((index for index, row in enumerate(self.reach) if row[2]), 0)       # what to do stands above the number, and not below it
+        told = [row for index, row in enumerate(self.reach) if index < first and (not row[0] or card and len(row[1]) > 40)]
+        remarks = [f"**{name}:** {rest}" if name else rest for name, rest, _ in told] + remarks
+        rows = [[name, _numbers(rest) or rest] if way and _numbers(said(rest, way)) else {"label": name, "value": rest, "link": way} if way and way != rest else [name, rest] for name, rest, way in self.reach if (name, rest, way) not in short and (name, rest, way) not in told]
         if any(remarks):
             section["text"] = "\n".join(filter(None, [section.get("text", ""), *remarks]))
         section.pop("items", None)
@@ -813,11 +1005,25 @@ class _Maker:
             section["button"] = buttons
         if rows:
             section["items"] = rows
-        lost = self.kind == "notice" and match_brief(f"{self.facts.title} {content.get('text', '')}", "notice").variant == "lost"
         if buttons and (KINDS[self.kind].layout == "wide" or lost):
             content["buttons"] = buttons[:1]
+        if buttons and lost:       # the number stands once, and large, right below the words about the cat
+            section.pop("button")
+            if buttons[1:]:
+                section["button"] = buttons[1:]
+            elif not rows and section.get("text"):
+                section["type"] = "text"
+                if section.get("title") == self.facts.settings.get("name"):
+                    section.pop("title", None)
+            elif not rows:
+                self.sections.remove(section)
 
 
+# "07700 900555, office@maplecourt.example"
+_TWO_WAYS = re.compile(r"(\S(?:.*?\S)?)\s*(?:[,،;/|·]|\s(?:or|and|o|ou|oder|und|e|y|et|atau|dan|یا|و|أو|veya|of|en|или|и|lub)\s)\s*(\S+(?:[\d ()-]*\d)?)[.]?")
+_BEFORE_NUMBER = re.compile(r"\s*[:,،(]?\s*(?:(?:on|at|under|unter|al|au|no\.?|di(?: talian| nomb?or)?|pada|op|på|na|по|با شماره)\s*)?\Z")
+_JUST_PHONE = re.compile(r"|(?:tele)?phone|tel\.?|call|ring|mobile|cell|t[ée]l[ée]phone|tel[ée]fono?|telepon|hp|telefoon|cep|тел\w*|تلفن|هاتف|الهاتف|फ़?ोन|फोन|电话|電話|전화", re.IGNORECASE)
+_SMALL_WORDS = {"of", "de", "di", "da", "do", "von", "van", "a", "an", "the", "is", "for", "en", "w", "sebanyak", "sebesar", "un", "una", "une", "la", "el", "le", "der", "die", "das", "به", "مبلغ", "قدرها", "bir", "es", "gibt", "there", "we", "offer", "offered", "wir", "bieten", "il", "y", "nous", "offrons", "on", "offre", "se", "ofrece", "ofrecemos", "damos", "oferecemos", "kami", "tawarkan", "diberi"}
 # Where "@name" leads, when the line says which place it is.
 _PLACES = ((r"insta\w*|اینستا\w*|انستغرام|انستقرام|इंस्टाग्राम", "https://www.instagram.com/"), (r"tik ?tok|تیک ?تاک|تيك ?توك", "https://www.tiktok.com/@"), (r"youtube|یوتیوب|يوتيوب", "https://www.youtube.com/@"),
            (r"telegram|تلگرام|تيليجرام|تليجرام|телеграм\w*", "https://t.me/"), (r"threads", "https://www.threads.net/@"), (r"facebook|فیسبوک|فيسبوك", "https://www.facebook.com/"), (r"x|twitter|x \(twitter\)|توییتر|تويتر", "https://x.com/"),
@@ -850,6 +1056,12 @@ def _dialled(name, rest):
 
 _CONTACT = re.compile(r"\W*(?:(?:your )?contacts?(?: person)?|cont[ao]c?to|contatto|kontakt(?:person)?|ansprechpartner(?:in)?|contactpersoon|personne à contacter|iletişim|hubungi|kontak|liên hệ|контакт\w*|تماس|للتواصل|رابطہ|संपर्क|联系人?|連絡先|연락처|איש קשר)\W*", re.IGNORECASE)
 _WHO_CALLED = re.compile(r"([^\W\d][^\d\n,،:(]{1,40}?)\s*(?:[,،:–—-]\s*|\s)([+(]?\d[\d ()/.-]{5,20}\d)")
+
+
+def _told(items):
+    """Say whether numbered lines are steps, such as "1. Call us on 0800 123 4567", and no list of ways to reach somebody."""
+    names = [split_name(item.said) for item in items]       # "1. WhatsApp: 013-555 0142" is a way
+    return len(items) > 1 and items[0].mark == "1" and not any(way_to_reach(name, rest) and 0 < len(name) < 25 for name, rest in names)
 
 
 def _way_named(said, language="en"):
@@ -985,6 +1197,13 @@ def content_of(facts, kind, language):
             part.blocks = list(_spoken(part.blocks, language))
     _no_photo_line(facts, kind, language)
     maker, settings = _Maker(facts, kind, language), facts.settings
+    if kind == "invoice":
+        for part in (facts.top, *facts.parts):
+            for item in [item for name, value in part.blocks if name == "list" for item in value if item.more]:
+                told = next((place for place, line in enumerate(item.more) if re.search(r"[^\W\d_]{2}[.!]\Z", line) and len(line.split()) > 2), None)
+                if told is not None:       # "- To: Mrs Rossi" and right below it "Work starts on 20 January."
+                    part.blocks.append(("text", "\n".join(item.more[told:])))
+                    del item.more[told:]
     if kind == "invoice" and primary(language) != "en":
         for item in (item for part in (facts.top, *facts.parts) for name, value in part.blocks if name == "list" for item in value):
             name, rest = split_name(item.text)
@@ -1019,12 +1238,29 @@ def content_of(facts, kind, language):
             del settings[field]
     content = {"page": kind, "language": language}
     name = settings.get("name", "")
-    role = ""
+    role, day_said, opening = "", "", settings.pop("above", "")
+    if opening and kind not in ("memorial", "invitation"):       # there it is a sentence like any other
+        facts.top.blocks.insert(0, ("text", opening))
+        opening = ""
+    if kind in ("notice", "invitation"):       # "Lost: Tom: Saturday 8 May, about 9 pm" is a headline and a line above it
+        parted = re.match(r"(\S.{5,}?)\s?(?:[:,،]|\s[–—-])\s+(\S.*)\Z", facts.title)
+        while parted and not is_day(parted[2]) and re.search(r"[:,،]\s|\s[–—-]\s", parted[2]):
+            parted = re.match(rf"(.{{{len(parted[1]) + 2},}}?)\s?(?:[:,،]|\s[–—-])\s+(\S.*)\Z", facts.title)
+        if parted and is_day(parted[2]) and (kind == "invitation" or match_brief(parted[1], kind).variant == "lost"):
+            facts.title, day_said = parted[1], parted[2]
     if kind == "person" and name and not holds_words(facts.title, name):       # the name is the title of a CV, and the point of it stands below
         facts.title, role = name, facts.title
         del settings["name"]
+    elif kind == "person" and name and re.match(rf"{re.escape(name)}\s?(?:[,،:]|[–—-](?=\s))\s*\S", facts.title, re.IGNORECASE):       # "Ada Cole, cook"
+        facts.title, role = facts.title[:len(name)], capital(facts.title[len(name):].strip(" ,،:–—-"), language)
     if not facts.title:
         raise ValueError('The notes need a title in their first line, such as "# Sales up 8%, and Saturday did it".')
+    above = " ".join([facts.title, *(value for name, value in facts.top.blocks if name == "text")])
+    lost = kind == "notice" and match_brief(above, kind).variant == "lost" and one_animal(facts.title, f'{settings.get("name", "")} {above}', True)
+    reward = maker.reward() if lost else None
+    facts.parts = [part for part in facts.parts if part.blocks or not reward]
+    if reward:
+        maker.add(reward)
     maker.top(content)
     for part in _by_day(facts.parts):
         if getattr(part, "days", None):
@@ -1032,11 +1268,15 @@ def content_of(facts, kind, language):
         else:
             maker.part(part)
     maker.finish(content)
+    for section in maker.sections:
+        section.pop("top", None)
     if kind == "quiz" and not any(section["type"] == "quiz" for section in maker.sections):
         maker.remarks.append('the page has no question to answer. Write each question as "1. Question?" and its options below it as "   - Option", with * behind the right one')
     words = " ".join(filter(None, (settings.get("name", ""), facts.title, str(content.get("text", "")))))[:700]
     match = match_brief(words, kind)
     color, picture = _first_look(match, KINDS[kind], words)
+    if not match.grave and match.variant != "lost" and kind != "memorial":       # "picture: bonfire" wants the colours of a fire, unless the notes name others
+        color = drawing_color(settings.get("picture", "")) or color
     if kind not in _FITTING and not match.picture and picture not in (None, "none"):
         picture = "pattern"
     content["look"] = {"color": settings.get("color") or color, "type": settings.get("type") or _VARIANT_VOICES.get(_example_name(match), KINDS[kind].voice), "mode": settings.get("mode") or "light"}
@@ -1044,17 +1284,46 @@ def content_of(facts, kind, language):
     if site:
         content["site"] = site
     content["title"] = facts.title
-    if kind == "invitation" and site.get("date") and not MISSING.search(site["date"]):
-        first = " ".join([facts.title, str(content.get("text", "")), *(str(section.get("items", "")) for section in maker.sections[:1] if section["type"] == "facts")])
-        where = site.get("name", "") if re.search(r",.*\d|\d.*,", site.get("name", "")) else ""       # a name with its street
+    if kind in ("invitation", "notice", "memorial") and site.get("date") and not MISSING.search(site["date"]):
+        first = " ".join([facts.title, *(str(section.get("items", "")) for section in maker.sections[:1] if section["type"] == "facts"), str(content.get("text", "")) if kind == "notice" else ""])
+        where = site.get("name", "") if kind == "invitation" and re.search(r",.*\d|\d.*,", site.get("name", "")) else ""       # a name with its street
         above = [said for said in (site["date"], where) if said and not holds_words(first, said)]
-        if above:
-            content["eyebrow"] = "\n".join(above)
+        if above and kind == "invitation" and _names_all(f'{first} {" ".join(_all_texts(content.get("text", "")))}', site["date"]):       # the sentence below says the day and the hour, and there they are bold
+            above.remove(site.pop("date"))
+        served = next((section for section in maker.sections if section["type"] in ("facts", "timeline")), None) if kind == "memorial" else None
+        if above and served:
+            told, day = str(served["items"]), site["date"]
+            hour = re.search(r"[,،]?\s*(?:(?:at|um|à|a las|alle|às|om|saat|pukul|jam|ساعت|الساعة)\s+)?\d{1,2}\s?[:.h]\s?[0-5]\d(?:\s?[ap]\.?m\.?)?\s*(?:uhr)?\Z", plain_digits(day), re.IGNORECASE)
+            day = day[:hour.start()] if hour and re.sub(r"\D", "", hour[0]) in re.sub(r"(?<=\d)\D(?=\d)", "", plain_digits(told)) else day
+            if day.strip() and not holds_words(told, day):
+                served["text"] = "\n".join(filter(None, [capital(day.strip(), language), served.get("text", "")]))
+                site["date"] = day.strip()       # the last line of the page need not say it again
+        elif above:
+            content["eyebrow"] = capital("\n".join(above), language)
+            said = content.get("text")
+            if kind == "invitation" and isinstance(said, str) and site.get("date") in above:       # "Saturday 18 September, behind the fire station." below "Saturday 18 September, 15:00"
+                ends = [stop.end() for stop in re.finditer(r"[,،.]\s+(?=\S)|\s+(?=(?:at|in|behind|near|im|in|bei|hinter|en|au|chez|em|no|na|di|w|we|przy|в|на|در|في)\s)", said[:90]) if re.search(r"\d", said[:stop.start()]) and _names_all(site["date"], said[:stop.start()])]
+                content["text"] = capital(said[ends[-1]:], language) if ends else said
+    if day_said and not content.get("eyebrow") and not all(number in re.findall(r"\d+", plain_digits(f'{site.get("date", "")} {content.get("text", "")}')) for number in re.findall(r"\d+", plain_digits(day_said))):
+        content["eyebrow"] = capital(day_said, language)
+    if kind == "notice" and not lost and settings.get("name") and len(settings["name"]) <= 60 and not MISSING.search(settings["name"]) and not holds_words(f"{facts.title} {content.get('text', '')}", settings["name"]):
+        content["eyebrow"] = "\n".join(filter(None, [settings["name"], content.get("eyebrow")]))
+    if opening:       # "With great sadness we announce the death of", above the name
+        content["eyebrow"] = "\n".join(filter(None, [opening, content.get("eyebrow")]))
     asked = settings.get("picture")
-    if asked in ART and KINDS[kind].layout in ("paper", "board"):       # a report or an invoice begins with its words and figures
+    if asked == "lantern":       # its old name, which says nothing about Ramadan
+        asked = "ramadan" if match.picture == "ramadan" else None
+    if asked in ART and KINDS[kind].layout in ("paper", "board", "profile"):       # a report or an invoice begins with its words and figures, and a CV has a photo or none
         asked = "none"
     if asked in ART and match.grave and asked not in CALM_PICTURES:       # no smiling people on the page of a funeral
         asked = None
+    if kind == "notice":       # when it is cut off, nobody wants to see the journey of water or a wind turbine
+        asked = _CUT_OFF.get(asked or match.picture, asked)
+    if kind == "memorial" and (asked in ART and asked != "candle" or not asked):       # a drawing of school books hurts whoever has lost their teacher
+        asked = "none"
+    if lost and (asked in ART or not asked):       # nobody finds a tortoise by a pattern
+        asked = label("photo", language)
+        settings.setdefault("caption", asked)
     if kind == "notice" and {asked, match.picture} & {"cat", "dog", "paws"} and asked not in ("none", "no") and (not asked or asked in ART) and one_animal(facts.title, words, match.variant == "lost"):       # a drawn cat would show another cat
         asked = label("photo", language)
         settings.setdefault("caption", asked)
@@ -1078,13 +1347,73 @@ def content_of(facts, kind, language):
             for item in section["items"] if section["type"] == "facts" else ():
                 if isinstance(item, list) and re.search(r"\d", item[1]) and len(re.findall(r",\s", item[1])) > 1 and len(item[1]) < 130 and not re.search(r"[.!?]\s", item[1]):
                     item[1] = re.sub(r",\s+", "\n", item[1])
+    if kind == "memorial" and name:       # "On behalf of Truus, Marieke and Jeroen" is the last line of the card
+        those = set(re.findall(r"\w+", name.casefold()))
+        signed = next((section for section in maker.sections if section["type"] in ("text", "facts", "timeline") and isinstance(section.get("text"), str) and len(section["text"]) < 90 and those <= set(re.findall(r"\w+", section["text"].casefold()))), None)
+        if signed:
+            content.setdefault("site", {})["footer"] = signed.pop("text")
+            maker.sections = [section for section in maker.sections if len(set(section) - {"type", "title"})]
+    if kind in ("notice", "invitation"):
+        _show_when(content, maker.sections if kind == "notice" else [])
+    if settings.get("strips") and KINDS[kind].layout == "card":
+        number = next((str(way) for *_, way in maker.reach if len(re.findall(r"\d", plain_digits(str(way)))) > 6), "")
+        content["strips"] = settings["strips"] if re.search(r"\d{2}|@", plain_digits(settings["strips"])) else number or settings["strips"]
     content["sections"] = maker.sections
+    for section in [section for section in content["sections"] if section["type"] == "facts"]:       # "Bank details: [to be written in by hand]"
+        for item in [item for item in section["items"] if isinstance(item, list) and MISSING.fullmatch(item[1].strip()) and _BY_HAND.search(item[1])]:
+            item[1] = "_" * 12
+            if kind == "invoice" and _BANK.search(item[0]):       # an account number needs the width of the page
+                section["items"].remove(item)
+                content["sections"].append({"type": "text", "title": item[0], "text": "\n".join(["_" * 12] * 3)})
+                if not section["items"]:
+                    content["sections"].remove(section)
     if any(ord(char) > 0x7F and char.isdecimal() for char in facts.title + facts.body):       # 320 beside ۷۰۰ looks like a slip
         content = _own_digits(content, language)
-    order = ("page", "language", "look", "site", "eyebrow", "title", "role", "text", "buttons", "picture", "caption", "sections")
-    return {key: _legible(content[key], language) if key != "look" else content[key] for key in order if key in content}, maker
+    order = ("page", "language", "look", "site", "eyebrow", "title", "role", "text", "contact", "buttons", "picture", "caption", "sections", "strips")
+    content = {key: _legible(content[key], language) if key != "look" else content[key] for key in order if key in content}
+    if kind != "invoice":
+        content.update({key: _to_call(content[key], KINDS[kind].layout == "card") for key in ("text", "sections") if key in content})
+    return content, maker
 
 
+NBSP = "\u00a0"
+
+
+def _all_texts(value):
+    return value if isinstance(value, list) else [value]
+
+
+def _names_all(text, day):
+    """Say whether a text names a day with its hour, in any order: every word and number of it."""
+    words = lambda said: set(re.findall(r"[^\W_]+", plain_digits(said).casefold())) - AROUND
+    return bool(words(day)) and words(day) <= words(text)
+
+
+def _show_when(content, sections):
+    """On a notice the days and hours stand out, wherever its sentences name them."""
+    def strong(words):
+        plain = plain_digits(words)
+        found = [match for match in WHEN_IN_TEXT.finditer(plain) if not _is_amount(plain, match)] if isinstance(words, str) and not re.search(r"[*`\[~]|https?:|@", words) and len(plain) == len(words) else []
+        if not 0 < len(found) < 6 or sum(len(match[0]) for match in found) > 0.7 * len(words):
+            return words
+        for match in reversed(found):
+            end = match.end() - (match[0].endswith(".") and "." not in match[0][:-1])       # the full stop behind "7pm." ends the sentence
+            when = words[match.start():end]
+            words = f"{words[:match.start()]}**{when.replace(' ', NBSP) if len(when) < 26 else when}**{words[end:]}"       # a day on one line
+        return words
+    if content.get("text"):
+        content["text"] = strong(content["text"]) if isinstance(content["text"], str) else [strong(words) for words in content["text"]]
+    for section in sections:
+        if section["type"] not in ("text", "steps", "points", "note", "contact"):
+            continue
+        for key in ("text", "points"):
+            if key in section:
+                section[key] = [strong(item) if isinstance(item, str) else item for item in section[key]] if isinstance(section[key], list) else strong(section[key])
+        if isinstance(section.get("items"), list) and section["type"] != "contact":
+            section["items"] = [strong(item) if isinstance(item, str) else {**item, "text": strong(item["text"])} if isinstance(item, dict) and isinstance(item.get("text"), str) else item for item in section["items"]]
+
+
+_CUT_OFF = {"water": "tap", "energy": "plug"}
 # Money by its name behind the number. Only for writing it: "won" and "rand" mean other things too.
 _COIN = re.compile(r"\s?(?:shillings?|pesos?|francs?|dongs?|đồng|won|birr|cedis?|dirhams?|dinars?|riyals?|rials?|tenge|kwacha|rands?|pounds?|crowns?|schillings?)\b", re.IGNORECASE)
 _LONG = re.compile(r"(?<![\d.,٬٫/:-])\d{5,12}(?![\d/:-]|[.,٬٫]\d{3})")
@@ -1139,9 +1468,69 @@ def _legible(node, language):
     return _with_links(as_read_there(_with_thousands(node, language), language)) if isinstance(node, str) else node
 
 
+def _sums_in(text):
+    """The amounts of money in a sentence, as written: ["£50"] in "A reward of £50 is offered"."""
+    amounts = []
+    for number in re.finditer(r"(?<![\d.,٬٫])\d", plain_digits(text)):
+        sign = re.search(r"(?=\S)(?:(?<![^\W\d_])[^\W\d_]{1,3})?[^\w\s:,.;()\"'*-]{0,2}\s?\Z", text[:number.start()])
+        for start in filter(None, (number.start() + 1, sign and sign.start() + 1)):       # "200 €" in "de 200 €", and "Rp 500.000"
+            found = split_amount(text[start - 1:])
+            if found and is_money(found[0]):
+                amounts.append(found[0])
+                break
+        else:
+            named = re.match(rf"\d[\d.,٬٫]*{_COIN.pattern}", text[number.start():], _COIN.flags)       # "50.000 pesos"
+            amounts += [named[0]] if named else []
+    return amounts
+
+
+def _phones(plain, notice=False):
+    """The phone numbers among the words of a text in plain digits: those that begin as a number does that anybody can call.
+
+    A notice names no large sums, so "612 345 678" is one there too.
+    """
+    for found in _A_NUMBER.finditer(plain):
+        start = found.start() + (found[0][0] == "(" and ")" not in found[0])       # "Sharon (0705550199)"
+        if (re.match(r"\+|\(?0", found[0]) or notice and not found[0].endswith("000") and re.fullmatch(r"\(?\d{2,4}\)?(?:[ .-]\d{2,4}){2,4}", found[0])) and 9 <= sum(map(str.isdigit, found[0])) <= 13 and not NO_CALL.search(re.search(r"(?:\S+\s+){0,2}\S*\Z", plain[:found.start()])[0]) and way_to_reach("Phone", found[0]) and not is_time(found[0]):
+            yield start, found.end()
+
+
+def _to_call(node, notice=False, alone=False):
+    """Make the phone numbers in the sentences of a page links, so that a phone can call them. One that stands alone is a link already, but not among steps."""
+    if isinstance(node, dict):
+        alone = (alone or node.get("type") in ("steps", "points", "checklist", "timeline")) and not NO_CALL.search(str(node.get("title", "")))
+        return node if "link" in node else {key: value if key in ("language", "page", "picture", "look", "site", "buttons", "button", "eyebrow", "caption") else _to_call(value, notice, alone) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_to_call(value, notice, alone) for value in node]
+    if not isinstance(node, str) or "](" in node:
+        return node
+    plain, parts, end = plain_digits(node), [], 0
+    mails = [found.span() for found in re.finditer(r"[^\s@()<>,;:]+@[\w-]+(?:\.[\w-]+)+", plain)] if notice else []
+    for start, stop in sorted([*_phones(plain, notice), *mails]):
+        if (start, stop) in mails and (alone or stop - start + 3 < len(plain.strip())):
+            parts += [node[end:start], f"[{node[start:stop]}](mailto:{plain[start:stop]})"]
+            end = stop
+        elif (start, stop) not in mails and alone or (start, stop) not in mails and stop - start + 3 < len(plain.strip()):
+            parts += [node[end:start], f"[{node[start:stop]}](tel:{re.sub(r'[^0-9+]', '', plain[start:stop])})"]
+            end = stop
+    return "".join([*parts, node[end:]])
+
+
 def _with_links(text):
     """Web addresses among other words, to tap. One that stands alone is a link already."""
     return re.sub(r"(?<![\w@\[/])(?<!\]\()(?:https?://|www\.)[^\s<>()\[\]]*[^\s<>()\[\].,;:!?]", lambda found: found[0] if found[0] == text.strip() else f"[{found[0]}]({found[0]})", text)
+
+
+_AFTERWARDS = re.compile(r"(?:after(?:wards)?|then|before|later|nach(?:her)?|danach|dann|vor|después|luego|antes|après|ensuite|puis|avant|dopo|poi|prima|depois|setelah|selepas|kemudian|sebelum|lalu|sonra|ardından|önce|po|potem|przed|daarna|na|voor|после|затем|до|efter|sedan|før|sau khi|बाद)\b|بعد|سپس|قبل|پس از|ثم|之后|然后|その後|다음", re.IGNORECASE)
+_PRICED = re.compile(r"\b(?:prices?|price list|rates|fees|tariffs?|preise?|preisliste|precios?|tarifas?|prix|tarifs?|prezzi|listino|preços?|harga|tarif|fiyat\w*|prijzen|tarieven|cen[ay]|cennik|цен[аы]|тариф\w*|giá|priser)\b|قیمت|نرخ|أسعار|الأسعار|दाम|कीमत|价格|價格|料金|価格|가격", re.IGNORECASE)
+# What a list of hours may call the day they belong to, and what makes the words behind it a day.
+_DAY_OF = re.compile(r"(?:day|date|when|día|dia|fecha|cu[áa]ndo|data|quando|tag|datum|wann|jour|date|quand|giorno|dag|wanneer|tarih|gün|ne zaman|tarikh|tanggal|hari|bila|kapan|dzień|kiedy|дата|день|когда|روز|تاریخ|زمان|کی|التاريخ|اليوم|متى|日期|时间|日付|日時|तारीख|दिनांक|दिन|कब|날짜)", re.IGNORECASE)
+_A_DAY = re.compile(r"(?<!\d)(?:[0-2]?\d|3[01])(?![\d:])")
+_REFEREES = re.compile(r"refer|réf|rekomend|рекоменд|rujukan|tham khảo|معرّ?ف|مراجع|संदर्भ|推荐|推薦", re.IGNORECASE)
+_FROM_HOUR = re.compile(r"\s*(?:from|open|das|de|von|dari|van|dalle|du|od|ab|с|от|من|از)\s+", re.IGNORECASE)
+_REWARD = re.compile(r"\b(?:rewards?|finderlohn|belohnung|recompensa|récompense|ricompensa|ganjaran|sagu ?hati|hadiah|imbalan|ödül|вознаграждение|nagroda|beloning|vindersloon|hittelön|findeløn|finnerlønn|thưởng|hậu tạ)\b|مژدگانی|مكافأة|مکافأة|इनाम|انعام|酬谢|酬金|谢金|謝礼|사례", re.IGNORECASE)
+_BY_HAND = re.compile(r"\b(?:by hand|hand ?written|written? in|fill(?:ed)? in|von hand|handschriftlich|a mano|à la main|à mão|a mão|met de hand|elle|dengan tangan|tulis tangan|ręcznie|för hand|от руки)\b|با دست|دستی|بخط اليد|हाथ से|手写|手書き|손으로", re.IGNORECASE)
+_BANK = re.compile(r"bank|konto|cuenta|compte|conta|conto|iban|rekening|akaun|hesap|حساب|بانک|بنك|खाता|银行|口座|계좌|счёт|счет", re.IGNORECASE)
 
 
 # The command ------------------------------------------------------------------------------------------------
@@ -1200,9 +1589,27 @@ def _place(note, sections):
     return re.sub(r"sections\[(\d+)\](?: \(\w+\))?", named, note)
 
 
+_HOW_IT_LOOKS = re.compile(r"\s*(?:colou?r|picture|image|photo|type|font|mode|language|kind)\s*:")       # "color: black and white" is obeyed, and no sentence of the page
+
+
+def _left_out(body, html, told):
+    """The lines of the notes that are neither on the page nor named in the answer."""
+    words = lambda text: re.findall(r"[^\W\d_]{3,}", text.casefold())
+    seen = set(words(unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(style|svg)\b.*?</\1>|<wbr>|\u00ad", "", html, flags=re.DOTALL))) + " " + " ".join(told)))
+    lost = []
+    for line in body.split("\n"):
+        if _HOW_IT_LOOKS.match(line):
+            continue
+        said = words(re.sub(r"\]\([^()]*\)|https?://\S+|\S+@\S+|\[[^\]]*\]", " ", line))
+        gone = [word for word in said if word not in seen]
+        if len(gone) > 3 and len(gone) * 2 >= len(said):
+            lost.append(line.strip(" -*#!>|"))
+    return lost
+
+
 def _worked_out(html):
     """The totals and averages the page added by itself, so that the author need not open it."""
-    words = lambda text: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+    words = lambda text: re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", text))).strip()
     found = [f"{words(name)} {words(value)}" for block in re.findall(r'<dl class="sums">(.*?)</dl>', html, re.DOTALL) for name, value in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", block, re.DOTALL)]
     foot = re.search(r"<tfoot.*?</tfoot>", html, re.DOTALL)
     found += [words(row) for row in re.findall(r"<tr.*?</tr>", foot[0], re.DOTALL)] if foot else []
@@ -1276,24 +1683,39 @@ def run(args, script="render_page.py"):
         output = source.with_name(f"{kind if stem.lower() in ('facts', 'notes', 'page') else stem}.html")
     else:
         output, number = Path(f"{kind}.html"), 2
-        while output.exists() and not (_untouched(output) and _same_page(output.with_suffix(".facts.md"), facts)) or not output.exists() and output.with_suffix(".facts.md").exists():
+        while output.exists() and not (_untouched(output) and _own_notes(output, output.with_suffix(".facts.md")) and _same_page(output.with_suffix(".facts.md"), facts)) or not output.exists() and output.with_suffix(".facts.md").exists():
             output, number = Path(f"{kind}-{number}.html"), number + 1
     if output.exists() and not args.force and not _untouched(output):
         raise FileExistsError(17, "File exists", _shown(output))
+    beside = output.with_suffix(".facts.md")
+    notes, words, before = source or beside, "", None
+    if source is None and notes.exists() and not args.force and not _own_notes(output, notes):
+        raise ValueError(f"{_shown(notes)} already exists, and somebody may have changed the words in it. To make the page from them, use --facts {_quoted(notes)}. "
+                         "To keep them and make another page, use --output for another file. --force replaces them.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    notes = source or output.with_suffix(".facts.md")
     if source is None:
         written = [f"{name}: {value}" for name, value in (("kind", kind), ("language", language)) if name not in facts.settings]
-        _save(notes, "\n".join(written + [facts.body]) + "\n")
-    _save(output, _stamp(page.html))
+        words = "\n".join(written + [facts.body]) + "\n"
+        before = notes.read_bytes() if notes.exists() else b""
+        _save(notes, words)
+    elif _own_notes(output, beside):       # made again from the words that the command wrote, which stay its own
+        words = beside.read_text(encoding="utf-8")
+    try:
+        _save(output, _stamp(page.html, words))
+    except OSError:       # the page is open in another program: its notes stay as they were too
+        if before:
+            notes.write_bytes(before)
+        elif before is not None:
+            notes.unlink()
+        raise
 
     pretend = [note for note in page.notes if "leads nowhere" in note and re.search(r"example\.(?:com|org|net)", note)]       # as the person wrote it
     wrong = [_place(note, content["sections"]) for note in (*maker.remarks, *(note for note in page.notes if note not in page.hints and note not in pretend and note not in short))]
     worked = _worked_out(page.html)
-    lines = [f"Page: {_shown(output)} " + ("is written, but look at the lines that begin with Fix." if wrong else "is finished. You need not open or check it.")]
+    lines = [f"Page: {_shown(output)} " + ("is written, but look at the lines that begin with Fix." if wrong else "is finished. You need not open it.")]
     lines += [f"Fix: {note}" for note in wrong]
     if worked:
-        lines.append(f"The page worked out: {'; '.join(worked[:8])}")
+        lines.append(f"The page worked out: {'; '.join(worked[:8])}. Compare this with the numbers of the person. If it is wrong, correct the notes")
     if page.blanks:
         lines.append(f"Facts to ask the person for: {', '.join(page.blanks[:20])}")
     if content.get("picture") and MISSING.fullmatch(str(content["picture"]).strip()):
@@ -1301,6 +1723,9 @@ def run(args, script="render_page.py"):
     if pretend:
         lines.append("Note: an address on the page ends in example.com, which nobody can reach. Ask the person for the real one.")
     lines += [f"Note: {tip}" for tip in maker.tips]
+    lost = _left_out(facts.body, page.html, [*lines, *page.blanks])
+    if lost:
+        lines.append("Note: the page does not show " + ", ".join(f'"{line[:70]}{"…" if len(line) > 70 else ""}"' for line in lost[:3]) + ". If it matters, write it as a sentence under a heading of its own")
     if kind in ("business", "product") and not maker.reach and not page.blanks and not _numbers(facts.body) and not re.search(r'href="(?:mailto:|tel:|sms:|https?://)', page.html):
         lines.append("Note: the page names no way to reach the person. Ask for a phone number, an address or a link.")
     lines.append(f"Its words are in {_shown(notes)}. After a change there, run the command with --facts {_quoted(notes)}")

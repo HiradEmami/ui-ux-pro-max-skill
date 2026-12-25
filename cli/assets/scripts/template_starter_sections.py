@@ -22,7 +22,7 @@ from template_shop_media import MAX_IMAGE_BYTES, _dimensions
 from template_starter_art import ART, ICONS, art_svg, icon_svg, pattern_svg
 from template_starter_charts import _ems, longest_word, render_chart
 from template_starter_figures import (
-    CURRENCY, FREE, INCLUDED, PHONE_NAME, decimal_sign, ends_in_its_sum, is_discount, is_money, is_percent, is_reference, is_total, own_decimals, parse_number, plain_digits, read_number, show_number, to_native, once_and_again, subtotals, lost_minus, TAKEN_OFF, totals_among, units, with_taxes, write_like,
+    CURRENCY, FREE, INCLUDED, PHONE_NAME, another_money, under_heading, decimal_sign, ends_in_its_sum, is_discount, is_money, is_percent, is_reference, is_total, own_decimals, parse_number, plain_digits, read_number, show_number, to_native, once_and_again, subtotals, lost_minus, TAKEN_OFF, totals_among, units, with_taxes, write_like,
 )
 from template_starter_words import label, primary
 
@@ -88,7 +88,7 @@ MISSING = re.compile(
     r"|(?<![A-ZÁÉÍÓÚÑÊÇ] )(?<!\b[Dd]e )(?<!\b[Ee]n )(?<!\bcon )(?<!\bpor )(?<!\bsobre )(?<!\b[Pp]ara )(?<!\b[Ee]s )(?<!\blo )(?<!\b[ey] )(?<!\bd[ií]a )(?<!\ba[nñ]o )\bTODO\b"
     r"(?! (?:[A-ZÁÉÍÓÚÑÊÇ]+|list|app|el|la|lo|los|las|un|una|o|os|as|a \d|en|es|est[aá]|tipo|incluido|incluído|el mundo|dia|día|mes|mês|ano|año|tu|su|mi|nuestro|vuestro|para|por|con|sobre|que)(?!\w))"
     r"|\bXXX+\b(?! (?:[Aa]nivers|[Ee]di[cç]|[Cc]ongres|[Jj]ornad|[Cc]arrera|[Ff]eria|[Ff]estival|[Oo]limp|[Cc]oncurso|[Ss]emana|[Mm]arat|[Tt]orneo|[Tt]rofeo|[Cc]ertamen|[Cc]ampeonato|[Ee]n[ck]|[Gg]ala|[Ff]iesta|[Ff]esta|[Pp]remio|[Ss]imposi|[Ss]iglo))|\b[Ll]orem ipsum\b[^.\n]*"
-    r"|\A\s*(?:(?:[Yy]our|[Ii]nsert|[Ee]nter|[Aa]dd) (?!(?:through|by|at|from|via|into|on|in)\b)(?:[\w-]+ ){1,4}here|_{2,}|\.{2,}|…|\?{2,}|-{3,})\W*\Z")
+    r"|\A\s*(?:(?:[Yy]our|[Ii]nsert|[Ee]nter|[Aa]dd) (?!(?:through|by|at|from|via|into|on|in)\b)(?:[\w-]+ ){1,4}here|_{2,9}|\.{2,}|…|\?{2,}|-{3,})\W*\Z")
 # "Add your review here" is a good name for a button; "Your text here" and "Insert button text here" are none.
 HERE = re.compile(r"(?!\W*(?:insert|your)\b)(?!.*\b(?:text|label|title|button|heading|headline|caption|description|content|copy|placeholder|words?)\b)[\w\s'’-]+\bhere\W*", re.IGNORECASE)
 _ADDRESS = r"\+?\d[\d .()-]{4,24}\d|(?:[^()\s]|\([^()\s]*\)){1,400}"
@@ -296,6 +296,7 @@ class Context:
         On a right-to-left page such a number also keeps the order of its groups.
         """
         words = re.sub(r"(?<!\s) (?=[:;?!»][^\w\s]*(?:\s|$))|(?<=«) ", "\u00a0", words)       # French sets a space there, and no line may break at it
+        words = re.sub(r"(?<=[^\W\d_]):(?=\s)", "\u00a0:", words) if self.language == "fr" else words
         words = _AMOUNT_GAP.sub(lambda match: match[0].replace(" ", "\u00a0"), words)
         parts, start = [], 0
         for match in (_LEFT_TO_RIGHT if self.rtl else _ONE_LINE).finditer(words):
@@ -320,6 +321,10 @@ class Context:
             start = match.end()
         return "".join(parts) + escape(words[start:])
 
+    def _ruled(self, words):
+        """Lines to write on: "Signature: ____________". Alone, only a long one is; "____" is a gap that somebody has to fill in."""
+        return "".join('<span class="ruled"></span>' if part.startswith("___") else self._run(part) for part in re.split(r"(_{3,})", words))
+
     def _inner(self, value):
         """Bold or struck words with the blank at either end, which keeps them apart from their neighbours."""
         return " " * value[:1].isspace() + self.text(value) + " " * value[-1:].isspace()
@@ -338,7 +343,7 @@ class Context:
         words = self.words(value)
         parts, start = [], 0
         for match in _MARKUP.finditer(words):
-            parts.append(self._run(words[start:match.start()]))
+            parts.append(self._ruled(words[start:match.start()]))
             name, address, strong, code, gone, todo = match.groups()
             if name and _is_call(words, match):
                 parts.append(escape(match[0]))
@@ -355,7 +360,7 @@ class Context:
             else:
                 parts.append(f'<span class="todo">{escape(todo)}</span>')
             start = match.end()
-        parts.append(self._run(words[start:]))
+        parts.append(self._ruled(words[start:]))
         return re.sub(r"\s*\n\s*", "<br>", "".join(parts))
 
     def plain(self, value):
@@ -462,6 +467,14 @@ class Context:
         # Paper has no buttons, so there the address stands next to the words.
         shown = self.words(given) if MISSING.search(self.words(given)) else "" if href.startswith("#") else re.sub(r"^(?:mailto:|tel:|sms:|https?://)|[?].*$|/$", "", self.words(given), flags=re.IGNORECASE)
         paper = f' data-to="{escape(shown, quote=True)}"' if shown else ""
+        if self.page_kind in ("notice", "invitation", "memorial"):
+            below, way = node.take("note"), self.words(given).strip()
+            words = self.words(name).strip()
+            if way and plain_digits(words).endswith(plain_digits(way)) and re.match(r"(?:tel|mailto|https://wa\.me)", href):       # who it is, the number, and when to call
+                who, way = words[:-len(way)].rstrip(" :：،,"), words[-len(way):]       # "۰۲۱ ۵۵۵" in the words may be "021 555" in the address
+                small = lambda text: f"<small>{self.inside_link(text)}</small>" if text else ""
+                css += " call post" if "@" in way else " call"
+                return (f'<a class="btn{css}" href="{escape(href, quote=True)}"{paper} style="--long:{len(way)}">{small(who)}<b>{self.inside_link(way, given)}</b>{small(below)}</a>')
         inside = self.inside_link(name, given)
         inside = f"<span>{inside}</span>" if "<" in inside else inside       # or the parts of a button lose the blanks between them
         return f'<a class="btn{css}" href="{escape(href, quote=True)}"{paper}>{inside}</a>'
@@ -509,7 +522,7 @@ class Context:
             self.warn(f'there is no drawing "{name[:60]}", so the page shows a pattern'
                       + (f'; did you mean "{near[0]}"?' if near else "") + f' Drawings: {", ".join(ART)}. A photo file works too.')
             return pattern_svg(name)
-        return art_svg(key, described)
+        return art_svg(key, described, self.page_kind == "notice")       # crossed out where the water is off, and not on the page of a plumber
 
     def _photo(self, name, mime, described, css):
         try:
@@ -540,7 +553,7 @@ class Context:
         if picture and self.words(picture).lower() != "people":
             drawn = self.picture(picture, " face", name)
             return drawn if drawn.startswith("<img") else f'<span class="face" aria-hidden="true">{drawn}</span>'
-        words = [word for word in re.split(r"[\s\[\]().,]+", self.plain(name)) if word]
+        words = [word for word in re.split(r"[\s\[\]().,]+", re.split(r"(?<=\w)[,،:]\s|\s[–—-]\s", self.plain(name))[0]) if word]       # "Ada Cole, cook" is AC
         initials = "".join(word[0] for word in (words[:1] + words[-1:] if len(words) > 1 else words[:1])).upper()
         if self.rtl:
             initials = initials[:1]
@@ -747,7 +760,8 @@ def _timeline(section, ctx):
                     f'<div class="what">{_heading(_title(node), ctx)}'
                     + (f'<p>{ctx.text(node.take("place", "where", "company", "school"))}</p>' if node.take("place", "where", "company", "school") else "")
                     + ctx.paragraphs(_body(node)) + _bullets(node.take("points", "items"), ctx) + "</div></li>")
-    return f'<ol class="timeline">{"".join(rows)}</ol>'
+    bare = " bare" if all('<div class="when"></div>' in row for row in rows) else ""
+    return f'<ol class="timeline{bare}">{"".join(rows)}</ol>'
 
 
 def _numbers(section, ctx):
@@ -824,6 +838,7 @@ def _total_rows(rows, column, ctx):
 def _total(section, columns, rows, ctx):
     """Add up the column that ``sum`` names, so that no author has to calculate, and write it like its cells."""
     asked, tax, paid = section.take("sum", "total"), section.take("tax", "taxes"), section.take("paid", "deposit")
+    left_over = ctx.words(section.take("left"))       # what is still to pay, where the author has worked it out
     judged = section.take("counted")       # the bill reader has judged every line already, with more than its name and amount
     if not asked:
         if tax:
@@ -887,17 +902,26 @@ def _total(section, columns, rows, ctx):
     if not ctx.total and judged != "option":       # nobody pays option A and option B
         ctx.total, ctx.summed = lines[-1][1], (amounts[-1], bool(rates))
     settled = _settled(paid, sign, ctx) if paid else []
-    if settled:       # what came in already is taken off behind the tax
+    strange = [f"{name}: {amount}".strip(" :") for name, amount, _ in settled if another_money(amount, under_heading(cells, unit))]
+    end = len(lines) - 1
+    if strange:       # €100 cannot be taken off $500, so it is named and nothing is worked out
+        if not judged and not left_over:
+            ctx.warn(f'"{strange[0]}" has another currency or unit than "{ctx.words(columns[place])}", so the page does not take it off. Write in "paid" what it is worth there')
+        lines += [(ctx.text(name), amount) for name, amount, _ in settled] + [(escape(ctx.label("due")), left_over)] * bool(left_over)
+        ctx.due = left_over
+    elif settled:       # what came in already is taken off behind the tax
         cents = _CENTS.search(" ".join(plain_digits(amount) for _, amount in lines))
         settled = [(name, _evenly([amount], 0, cents[1])[0], number) for name, amount, number in settled] if cents else settled
         left = round(amounts[-1] - sum(number for _, _, number in settled), 6)
         left = write_like(left, cells, ctx.language, ctx.native, places=0 if left == int(left) and not cents else 2 if round(left, 2) == left else 3, unit=unit)
         lines += [*((ctx.text(name), f"−{amount}") for name, amount, _ in settled), (escape(ctx.label("due")), left)]
         ctx.due = left
+    if not strange or left_over:
+        end = len(lines) - 1
     blank = "".join("<td></td>" for _ in columns[place + 1:])
     span = f' colspan="{place}"' if place > 1 else ""
     return '<tfoot role="rowgroup">' + "".join(
-        f'<tr role="row"{"" if index == len(lines) - 1 else " class=mid" if index == whole else " class=part"}><th scope="row" role="rowheader"{span}>{name}</th>'
+        f'<tr role="row"{"" if index == end else " class=mid" if index == whole else " class=part"}><th scope="row" role="rowheader"{span}>{name}</th>'
         f'<td role="cell" class="r">{ctx.text(amount)}</td>{blank}</tr>' for index, (name, amount) in enumerate(lines)) + "</tfoot>"
 
 
@@ -1172,7 +1196,7 @@ _CALL_NAME = re.compile(
 NO_CALL = re.compile(
     r"acc(?:oun)?t|akaun|rekening|konto|cuenta|compte|conta\b|hesap|tài khoản|\bstk\b|sch[eè]t|bank|iban|bic|swift|sort code|card|kart|carte|tarjeta"
     r"|tax|steuer|vat\b|ust\b|mwst|gst|sst|npwp|cukai|pajak|impuesto|fiscal|vergi|mã số|\b(?:tin|tfn|routing|αφμ|bca|bri|bni|mandiri|maybank|cimb|iva|nif|nie|cif|cuit|cnpj|cpf|rfc|ruc|abn|acn|ein|bsn|btw|nip|regon|krs|tva|hrb|nib|nit|mst|kbo|bce|nr|no|инн|кпп|огрн|бик)\b"
-    r"|regist|company|firmen|onderneming|entreprise|charity|siret|siren|kvk|licen|permit|post|zip|plz|\bpin\b|code|\bid\b|passport|passwor|kennwort|contraseña|mot de passe|sandi|wi-?fi|customer|kunde|client|member|order|invoice|rechnung|reference|ref\b|serial"
+    r"|regist|company|firmen|onderneming|entreprise|charity|siret|siren|kvk|licen|permit|post|zip|plz|\bpin\b|code|\bid\b|passport|passwor|kennwort|contraseña|mot de passe|sandi|wi-?fi|customer|kunde|client|member|order|invoice|rechnung|reference|ref\b|serial|isbn|issn|imei|tracking|parcel"
     r"|حساب|شبا|کارت|بطاق|کد|رمز|پستی|بريد|ملی|ثبت|سجل|مالیات|ضريب|账号|帳號|账户|口座|税|邮编|郵便|郵遞|卡号|계좌|사업자|우편|खाता|счет|счёт|индекс", re.IGNORECASE)
 _FAX = re.compile(r"\w*fax\w*|\w*faks\w*|facs[ií]mil\w*|факс|φαξ|فاكس|فکس|فاکس|نمابر|دورنگار|פקס|फ़ैक्स|फैक्स|传真|傳真|ファックス|ファクス|팩스", re.IGNORECASE)
 _TIME = r"(?:(?:[01]?\d|2[0-4])[.:][0-5]\d|(?:[01]\d|2[0-4])[0-5]\d|[01]?\d|2[0-4])"
@@ -1248,7 +1272,24 @@ def _pairs(section, ctx, items):
 
 
 def _facts(section, ctx):
-    return f'<dl class="facts">{_pairs(section, ctx, _items(section, ctx, "facts"))}</dl>'
+    items = _items(section, ctx, "facts")
+    rows = _pairs(section, ctx, items)
+    # On a notice, four short facts and more stand in two columns, and on paper two do as well, so that it stays on one sheet.
+    plain = [unescape(re.sub(r"<[^>]+>", "", part)) for part in re.findall(r"<d[td]>(.*?)</d[td]>", rows.replace("<br>", " "), re.DOTALL)]
+    short = ctx.page_kind in ("notice", "invitation") and len(items) > 1 and max(map(len, plain), default=99) <= 30
+    return f'<dl class="facts{" pair" if short and len(items) > 3 and ctx.page_kind == "notice" else " later" if short else ""}">{rows}</dl>'
+
+
+def reach_lines(page, ctx):
+    """The ways to reach a person, in one row below the name on a page about a person."""
+    items = page.take("contact")
+    if not items:
+        return ""
+    before, ctx.kind = ctx.kind, "contact"
+    node = ctx.node({"items": items}, "page")
+    rows = _pairs(node, ctx, _items(node, ctx, "facts"))
+    ctx.kind = before
+    return f'<dl class="reach">{rows}</dl>'
 
 
 def _empty(ctx, needs):
@@ -1276,10 +1317,16 @@ def _cycle_geometry(count):
     places = [(50 + 33 * sin(2 * pi * index / count), 50 - 37 * cos(2 * pi * index / count)) for index in range(count)]
     if count == 4:
         places = [(50, 13), (82, 50), (50, 87), (18, 50)]
+    if count == 5:       # wider apart below, and every arrow ends before the next box
+        return [(50, 12), (82, 40), (73, 85), (27, 85), (18, 40)], [
+            (69, 14, 80, 25, 0), (82.5, 55, 78, 70, 0), (54.5, 88, 45.5, 88, 0), (22, 70, 17.5, 55, 0), (20, 25, 31, 14, 0)]
+    if count == 6:       # narrower boxes, two above and two below
+        return [(30, 13), (70, 13), (85, 50), (70, 87), (30, 87), (15, 50)], [
+            (46, 9, 54, 9, 0), (79, 27, 84.5, 36, 0), (84.5, 64, 79, 73, 0), (54, 91, 46, 91, 0), (21, 73, 15.5, 64, 0), (15.5, 36, 21, 27, 0)]
     arrows = []
     for index in range(count):
         start, end = 2 * pi * index / count, 2 * pi * (index + 1) / count
-        room = (end - start) * (0.32 if count <= 4 else 0.36)
+        room = (end - start) * (0.32 if count == 3 else 0.36)
         first, last = start + room, end - room
         at = lambda angle: (50 + 33.5 * sin(angle), 50 - 37.5 * cos(angle))
         (x1, y1), (x2, y2) = at(first), at(last)
@@ -1325,7 +1372,7 @@ def _diagram(section, ctx):
         drawn.append(f'<path d="M{x1 * 1.6:.1f} {y1:.1f}A53.6 37.500 0 0 {0 if ctx.rtl else 1} {x2 * 1.6:.1f} {y2:.1f}" marker-end="url(#tip.{ctx.section_id})"/>')
     core = section.take("picture", "center", "art")
     middle = f'<li class="core" role="presentation">{ctx.picture(core)}</li>' if core else ""
-    return ('<ol class="flow cycle" role="list">'
+    return (f'<ol class="flow cycle{" six" if len(items) == 6 else ""}" role="list">'
             '<li class="arrows" role="presentation"><svg viewBox="0 0 160 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">'
             f'<defs><marker id="tip.{ctx.section_id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1 8 5 1 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'
             f'{"".join(drawn)}</svg></li>{middle}{"".join(rows)}{again}</ol>')
@@ -1380,7 +1427,7 @@ def _questions(section, ctx):
 
 
 def _quiz(section, ctx):
-    blocks, sizes = [], []
+    blocks, sizes, solved = [], [], []
     for index, item in enumerate(_items(section, ctx, "questions")):
         node = _node(item, ctx, index, "question", "options", "answer", "why")
         options = node.take("options", "choices", "answers")
@@ -1411,11 +1458,13 @@ def _quiz(section, ctx):
             f'<span class="mark">{icon_svg("check" if place == right else "cross")}<span class="hide">{escape(ctx.label("right" if place == right else "wrong"))}</span></span></label>'
             for place, option in enumerate(words))
         why = node.take("why", "explanation", "text", default="")
+        solved.append(f'<li>{ctx.show(index + 1)}. <b>{ctx.text(words[right])}</b> {ctx.text(why)}</li>')
         sizes.append(0 if len(words) <= 4 and max(map(len, words)) <= 48 // len(words) else 1 if max(map(len, words)) <= 30 else 2)
         blocks.append(f'<fieldset><legend>{ctx.show(index + 1)}. {ctx.text(_unnumbered(node.take("question", "title", default=""), index))}</legend><div class="opts">{choices}</div>'
                       f'<div aria-live="polite"><p class="why"><b>{escape(ctx.label("answer"))}: {ctx.text(words[right])}.</b> {ctx.text(why)}</p></div></fieldset>')
     shape = (" short", " pairs", "")[max(sizes, default=2)]       # the same for every question, so that the page keeps one rhythm
-    return f'<div class="quiz{shape}">{"".join(blocks)}</div>'
+    # On paper nobody can choose an answer, so they stand on a sheet of their own.
+    return f'<div class="quiz{shape}">{"".join(blocks)}</div><ol class="solved" aria-hidden="true"><li><b>{escape(ctx.label("answer"))}</b></li>{"".join(solved)}</ol>'
 
 
 def _gallery(section, ctx):

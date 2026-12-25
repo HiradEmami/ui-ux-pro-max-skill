@@ -20,6 +20,7 @@ from hashlib import sha256
 from html import escape, unescape
 from io import StringIO
 import json
+from math import ceil
 from pathlib import Path
 import re
 import sys
@@ -29,13 +30,14 @@ from urllib.parse import quote
 
 from template_locale import resolve_locale
 from template_starter_art import ART, ICONS
-from template_starter_charts import chart_style
+from template_starter_charts import _ems, chart_style
 from template_starter_examples import EXAMPLES
 from template_starter_figures import LARGEST, TAX, begins_with_amount, decimal_sign, holds_words, is_money, is_percent, plain_digits, read_number, uses_native_digits
-from template_starter_look import COLORS, FORMS, MODES, PARTS, VOICES, compare_css, resolve_color, starter_css
+from template_starter_look import COLORS, FORMS, MODES, PARTS, SHEETS, VOICES, compare_css, resolve_color, starter_css
 from template_starter_sections import (
-    HERE, MISSING, NO, OWN_HEADING, SECTIONS, YES, Context, StarterProblem, heading, mail_parts, render_section, section_type, without_number,
+    HERE, MISSING, NO, OWN_HEADING, SECTIONS, YES, Context, StarterProblem, heading, mail_parts, reach_lines, render_section, section_type, without_number,
 )
+from template_starter_times import is_time
 from template_starter_words import (
     CALM_COLORS, CALM_PICTURES, LANGUAGE_NAMES, brief_title, guess_language, label, language_code, match_brief, primary, sure_language,
 )
@@ -60,7 +62,7 @@ KINDS = {
     "person": Kind("a CV or a page about one person", "profile", "plain", ("ocean", "ink", "teal", "plum"), None),
     "invitation": Kind("a party, wedding or event: what, when, where, how to answer", "card", "friendly", ("berry", "violet", "plum", "ocean"), "party"),
     "notice": Kind("something people must know or do: a closure, a change, a warning, a lost pet", "card", "plain", ("cobalt", "brick", "teal", "ocean"), None),
-    "memorial": Kind("a funeral, a memorial or an obituary, in calm colours", "card", "classic", CALM_COLORS, "candle"),
+    "memorial": Kind("a funeral, a memorial or an obituary, in calm colours", "card", "classic", CALM_COLORS, None),
     "trip": Kind("a travel plan or a programme, day by day", "story", "friendly", ("ocean", "teal", "brick", "forest"), "plane"),
     "recipe": Kind("a recipe: ingredients to tick off, and steps", "story", "classic", ("brick", "honey", "olive", "berry"), "meal"),
     "plan": Kind("a plan or meeting notes: who does what by when, what was decided", "paper", "plain", ("teal", "ocean", "violet", "slate"), None),
@@ -77,8 +79,8 @@ _VARIANT_PICTURES = {"business/lessons": "school", "invitation/wedding": "weddin
 _TITLE_BLANK = {"en": "[the main point in one line]", "fa": "[نکتهٔ اصلی در یک خط]", "ms": "[isi utama dalam satu baris]"}
 
 _TOP_FIELDS = ("page", "language", "direction", "look", "site", "eyebrow", "title", "text", "buttons", "note", "picture", "caption",
-               "role", "sections", "brief", "description")
-_MARK = re.compile(r"\n<!-- made by render_page\.py ([0-9a-f]{16}) -->\n\Z")
+               "role", "contact", "sections", "brief", "description")
+_MARK = re.compile(r"\n<!-- made by render_page\.py ([0-9a-f]{16})(?: from ([0-9a-f]{16}))? -->\n\Z")
 
 
 class StarterPage(NamedTuple):
@@ -115,7 +117,7 @@ def _first_look(match, spec, brief):
     if picture is not None and not (match.kind in ("menu", "recipe") and match.picture not in _FOOD):       # "Casa Lola" sells no houses
         picture = match.picture or picture or "pattern"
     if match.kind == "memorial":
-        return _seeded(CALM_COLORS, brief), match.picture if match.picture in CALM_PICTURES else spec.picture
+        return _seeded(("slate", "ink"), brief), None       # the twigs above the name are enough
     if match.grave:
         return _seeded(CALM_COLORS, brief), None if picture is None else "none"
     urgent = "brick" if match.variant == "lost" else ""       # somebody passing by has to notice it
@@ -495,6 +497,23 @@ def _picture_for(page, spec, ctx):
     return subject
 
 
+# Above the name on a card of mourning: two twigs in the colour of the page, and no coloured picture.
+SPRIG = (
+    '<svg class="sprig" viewBox="0 0 200 42" aria-hidden="true" fill="currentColor">'
+    '<g><path d="M100 33C72 35 42 27 16 8" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse rx="8.2" ry="2.5" cx="8.4" transform="translate(86.4 33.2)rotate(-211)"/><ellipse rx="7.6" ry="2.5" cx="7.9" transform="translate(74.4 32.1)rotate(-136)"/><ellipse rx="7.1" ry="2.5" cx="7.4" transform="translate(63.2 30.0)rotate(-198)"/><ellipse rx="6.5" ry="2.5" cx="6.9" transform="translate(52.1 26.8)rotate(-127)"/><ellipse rx="6.0" ry="2.5" cx="6.4" transform="translate(41.2 22.5)rotate(-192)"/><ellipse rx="5.4" ry="2.5" cx="5.9" transform="translate(31.2 17.6)rotate(-117)"/><ellipse rx="4.9" ry="2.5" cx="5.4" transform="translate(21.5 11.8)rotate(-182)"/></g>'
+    '<g transform="matrix(-1 0 0 1 200 0)"><path d="M100 33C72 35 42 27 16 8" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse rx="8.2" ry="2.5" cx="8.4" transform="translate(86.4 33.2)rotate(-211)"/><ellipse rx="7.6" ry="2.5" cx="7.9" transform="translate(74.4 32.1)rotate(-136)"/><ellipse rx="7.1" ry="2.5" cx="7.4" transform="translate(63.2 30.0)rotate(-198)"/><ellipse rx="6.5" ry="2.5" cx="6.9" transform="translate(52.1 26.8)rotate(-127)"/><ellipse rx="6.0" ry="2.5" cx="6.4" transform="translate(41.2 22.5)rotate(-192)"/><ellipse rx="5.4" ry="2.5" cx="5.9" transform="translate(31.2 17.6)rotate(-117)"/><ellipse rx="4.9" ry="2.5" cx="5.4" transform="translate(21.5 11.8)rotate(-182)"/></g></svg>')
+
+
+def _shout(headline):
+    """In "Lost: our cat Tom" on a notice the first word fills the width of the sheet, and the rest is the line below it."""
+    wide = re.fullmatch(r'<h1[^>]*class="fits[^>]*><span style="([^"]*)">(.*)</span></h1>', headline, re.DOTALL)
+    found = re.fullmatch(r"([^<>:&]{3,16}?)(?:\s|&nbsp;)?[:：]\s+(\S.*)", wide[2] if wide else re.sub(r"\A<h1[^>]*>|</h1>\Z", "", headline), re.DOTALL)
+    if not found or re.search(r"\d", found[1]) or len(found[1].split()) > 2 or is_time(found[1]):
+        return headline
+    rest = f'<span class="then fits"><span style="{wide[1]}">{found[2]}</span></span>' if wide else f'<span class="then">{found[2]}</span>'
+    return f'<h1><span class="shout" style="--word:{max(4.0, _ems(found[1].upper()) + 0.2):.1f}"><span>{found[1]}<span class="hide">: </span></span></span>{rest}</h1>'
+
+
 def _hero(page, layout, ctx):
     title = page.take("title", "headline", "heading", default="")
     if not ctx.words(title):
@@ -509,13 +528,16 @@ def _hero(page, layout, ctx):
     top = f'<p class="eyebrow">{ctx.text(eyebrow)}</p>' if eyebrow else ""
     raw_picture, caption = _picture_for(page, KINDS[ctx.page_kind], ctx), page.get("caption")
     headline = ctx.title("h1", title, 5.5, _headline(ctx.text(title), ctx.rtl), _title_size(ctx.plain(title)))
+    if ctx.page_kind == "memorial":       # "(née Devane)" is said more quietly than the name
+        headline = re.sub(r"\s+(\([^()<>]{3,40}\))(?=</h1>|</span>)", r' <span class="also">\1</span>', headline)
     if layout == "profile":
         role = page.take("role", "subtitle")
-        face = ctx.face(title, raw_picture)
+        face = ctx.face(title, raw_picture) if raw_picture else ""       # initials in a circle look like the place of a missing photo
         return (f'<header class="wrap hero" id="top">{face}<div>{top}{headline}'
-                + (f'<p class="role">{ctx.text(role)}</p>' if role else "") + lede + actions + fine + "</div></header>")
-    if page.get("role"):
-        ctx.warn('"role" is shown only on a person page')
+                + (f'<p class="role">{ctx.text(role)}</p>' if role else "") + lede + reach_lines(page, ctx) + actions + fine + "</div></header>")
+    for own in ("role", "contact"):
+        if page.get(own):
+            ctx.warn(f'"{own}" is shown only on a person page' + ("; write a contact section" if own == "contact" else ""))
     if raw_picture and caption and ctx.words(caption) == ctx.words(raw_picture):       # the frame for a photo says "photo" already
         caption = ""
     if raw_picture and layout == "board":
@@ -528,6 +550,9 @@ def _hero(page, layout, ctx):
     if layout == "wide":
         return f'<div class="wrap hero{"" if figure else " bare"}"><div>{words}</div>{figure}</div>'
     if layout == "card":
+        figure = figure or (SPRIG if ctx.page_kind == "memorial" else "")
+        if ctx.page_kind == "notice":       # the words first, for whoever passes by reads them and then looks at the photo
+            return f'<header class="hero"><div class="mast"><div class="wrap">{top}{_shout(headline)}</div></div>{figure}<div class="wrap">{lede}{actions}{fine}</div></header>'
         return f'<header class="hero">{figure}<div class="wrap">{words}</div></header>'
     return f'<header class="wrap hero{"" if figure else " bare"}"><div>{words}</div>{figure}</header>'
 
@@ -573,6 +598,84 @@ def _height(kind, section, html):
     rows = html.count("<tr") + html.count("<li") + html.count("<details") + html.count("<dt")
     words = re.sub(r"<[^>]+>", " ", html)
     return 2 + 1.7 * rows + len(re.sub(r"\s+", " ", words)) / 90
+
+
+# What stands on a page, how many letters wide a line of it is, how tall such a line is and what stands around it, in rem.
+# The numbers come from 141 pages measured on paper. A line of notes that a model wrote is a paragraph, a point or a fact.
+_TALL = (
+    (r"<h1>(.*?)</h1>", 10.2, 4.5, 2.2), (r"<h1 [^>]*>(.*?)</h1>", 12.5, 3.8, 2.2), (r'<p class="lede">(.*?)</p>', 35, 1.9, 0.9), (r'<p class="eyebrow">(.*?)</p>', 32, 1.8, 0.7), (r"<h2[^>]*>(.*?)</h2>", 28, 1.9, 0.5),
+    (r"<h3[^>]*>(.*?)</h3>", 33, 1.6, 0.9), (r'<p(?! class="(?:lede|eyebrow))[^>]*>(.*?)</p>', 41, 1.6, 0.5), (r"<li>(<i></i>.*?|[^<].*?)</li>", 40, 1.6, 0.9), (r"<summary[^>]*>(.*?)</summary>", 20, 0.8, 0.5),
+    (r"<dd>(.*?)</dd>", 30, 1.8, 1.8), (r'<dd class="num[^>]*>(.*?)</dd>', 14, 2.6, 2.8), (r'<a class="btn[^>]*>(.*?)</a>', 28, 2.2, 0.4), (r"<li><a [^>]*>(.*?)</a>", 99, 5.0, 1.0), (r'<ul class="menu.*?</ul>', 9999, 2.6, 0), (r"<legend[^>]*>(.*?)</legend>", 20, 0.9, 1.2),
+    (r"<label[^>]*>(.*?)</label>", 40, 1.6, 0.9), (r"<tr[^>]*>(.*?)</tr>", 99, 2.8, 0), (r"<blockquote>(.*?)</blockquote>", 34, 1.9, 4.2), (r'<div class="num[^>]*>(.*?)</div>', 12, 3.4, 2.9), (r'(<div class="note)', 99, 2.4, 0), (r"(<section )", 99, 1.0, 0),
+    (r'(<figure class="chart)', 99, 14, 0), (r'(<svg viewBox="0 0 160 100")', 99, 24, 0),
+)
+
+# What only a card has: the box of a number, the band with the headline and the first word in it, and the hours of a memorial, which stand on lines of their own.
+_TALL_ON = {
+    "notice": ((r'(<a class="btn[^"]* call")', 99, 3.4, 0), (r'(<a class="btn[^"]* call post")', 99, 1.6, 0), (r"(<small>)", 99, 1.5, 0), (r'(<div class="mast")', 99, 0.6, 0), (r'(<span class="shout")', 99, 3.6, 0), (r"(<figure>)", 99, 0.6, 0)),
+    "invitation": ((r'(<a class="btn[^"]* call[ "])', 99, 1.2, 0), (r'(</a><a class="btn[^"]* call[ "])', 99, -5.3, 0), (r"(<small>)", 99, 1.5, 0), (r"(<figure>)", 99, 0.6, 0), (r'(<div class="note)', 99, -2.4, 0), (r"(<tr)", 99, 0.5, 0), (r"(<label)", 99, 0.4, 0)),
+    "memorial": ((r'(<a class="btn[^"]* call[ "])', 99, 1.0, 0), (r'(</a><a class="btn[^"]* call[ "])', 99, -5.1, 0), (r"(<small>)", 99, 1.5, 0), (r'(<header class="hero")', 99, -1.4, 0), (r"(<tr)", 99, 0.5, 0), (r'(<div class="when">[^<])', 99, 1.6, 0), (r'(<div class="note)', 99, -2.4, 0)),
+}
+# A short CV needs no side on paper.
+_ONE_COLUMN = "@media print{html .halves{grid-template-columns:minmax(0,1fr)}html .halves aside .facts,html .halves aside .contact dl{display:flex;flex-wrap:wrap;gap:.6rem 2.5rem}html .halves aside h2{font-size:1.45rem}}"
+# How large the type may become. Whoever hangs up a notice wants it to be read from afar.
+_LARGEST = {"notice": 145, "invitation": 130, "memorial": 125}
+
+
+def _paper_css(hero, columns, width=1.0, drawn=0, photo=False, kind=""):
+    """The size of the type on paper, so that a notice or a CV fills one sheet and does not end on a second one.
+
+    On a sheet of A4, or of Letter, there are some 1000 pixels. Where even small type needs more, the page takes a second sheet in the usual size.
+    A short text becomes larger, and a photo gets what the words leave free: people look at it first.
+    """
+    def tall(html, share, narrow=1.0):
+        html, count = re.sub(r"<svg (?!viewBox=\"0 0 160 100).*?</svg>|<figcaption.*?</figcaption>|<section [^>]*contact again.*?</section>", "", html, flags=re.DOTALL), 0
+        for part in re.findall(r'<dl class="reach">.*?</dl>|<ul class="tags">.*?</ul>', html, re.DOTALL):       # side by side, as many as go into a line
+            wide = sum(max(5.5, 2.4 + _ems(re.sub(r"<[^>]+>", " ", item))) for item in re.findall(r"<dd>.*?</dd>|<li>.*?</li>", part, re.DOTALL))
+            html, count = html.replace(part, ""), count + (3.4 if "<dd>" in part else 2.6) * ceil(wide / (43 * share))
+        for part in re.findall(r'<ol class="timeline">.*?</ol>', html, re.DOTALL) if share < 1 else ():       # on a CV the years stand beside it
+            html, count = html.replace(part, ""), count + tall(part.replace("<ol class", "<ol data-class"), share * 0.6) + 0.5 * part.count("<li>")
+        for pattern, letters, line, around in (*_TALL, *_TALL_ON.get(kind, ())):
+            for part in re.findall(pattern, html, re.DOTALL):
+                words = [" ".join(unescape(re.sub(r"<[^>]+>", " ", piece)).split()) for piece in part.split("<br>")]
+                count += around + line * sum(max(1, ceil(_ems(piece) / (letters * share * narrow))) for piece in words)
+        for pair, part in re.findall(r'<dl class="facts([^"]*)">(.*?)</dl>', html, re.DOTALL):       # large on a notice, and there two may stand beside each other
+            count += (part.count("<dd>") - 4.6 * (part.count("<dd>") // 2) * bool(pair)) * (share == 1)
+        return count
+    if kind in _TALL_ON:       # the larger the type, the fewer letters stand in a line
+        torn, pictured = drawn > 170, drawn not in (0, 175)
+        least, most = (300, 420) if photo else (160, 280) if pictured else (0, 0)
+        least = min(least, 170) if torn else least
+        high = lambda size: 0.16 * size * (2 + sum(tall(html, 1.0, min(1.0, (703 / (0.16 * size) - 3.5) / 40)) for html in (hero, *(html for html, _ in columns))))
+        wider = 1.1 if re.search("[\u0600-\u06ff]", hero) else 1.0       # and its lines are higher
+        heights = [(size, wider * high(size)) for size in range(_LARGEST[kind], 65 if torn else 69, -3)]
+        for least in (least, least * 2 // 3):       # rather a smaller drawing than a second sheet
+            room = 975 - 175 * torn - least
+            size, needed = next(((size, needed) for size, needed in heights if needed <= room * (0.92 if size > 90 else 0.965)), (0, 0))
+            if size or not pictured:
+                break
+        if not size:       # a second sheet, and then no frame around the two
+            return "@media print{html:root{font-size:78%}html .sheet,html .sheet main{display:block!important;min-height:0!important;border:0!important;overflow:visible!important}}"
+        more = f";--{'photo' if photo else 'art'}:{min(most, round(least + 0.8 * max(0, room - needed)))}px" if pictured else ""
+        return f"@media print{{html:root{{font-size:{size}%{more}}}}}"
+    rem = 2 + tall(hero, 1.0) + max(tall(html, width * share) for html, share in columns)
+    alone = 2 + tall(hero, 1.0) + sum(tall(html, 0.95) for html, _ in columns) + 2 * len(columns) if len(columns) > 1 and columns[1][0] else 99
+    if alone < 58:       # a short CV needs no second column on paper
+        rem = alone
+    if kind == "person":
+        def high(size):
+            narrow = min(1.0, 703 / (0.16 * size) / 43)
+            parts = [tall(html, share if share > 0.5 and alone >= 58 else 0.95 if alone < 58 else share, narrow) for html, share in columns]
+            return 0.16 * size * (2 + tall(hero, 1.0, narrow) + (sum(parts) + 2 * len(parts) if alone < 58 else max(parts)))
+        size = next((size for size in range(109 if columns[0][1] == 0.74 else 115, 69, -3) if high(size) <= 900), 78)
+        return f"@media print{{html:root{{font-size:{size}%}}}}" + (_ONE_COLUMN if alone < 58 else "")
+    fits = 100 * (945 - ((150 if drawn > 170 else 190) + (drawn > 170) * 175 if photo else drawn)) / (16 * rem)
+    torn = drawn > 170       # strips to tear off belong on the same sheet, so there the type may be smaller
+    size = 78 if fits < (52 if torn else 63) else max(66 if torn else 70, int(fits)) if fits < 100 else 100 if photo else min(122, int(100 + 0.55 * (fits - 100)))       # large words also break more often
+    if photo and size > 80:
+        size = max(80, min(size, int(100 * (945 - 300 - torn * 175) / (16 * rem))))
+    room = f";--photo:{min(420, max(150 if torn else 190, round(945 - torn * 175 - 0.16 * size * rem)))}px" if photo else ""
+    return f"@media print{{html:root{{font-size:{size}%{room}}}}}"
 
 
 def _id_from(words):
@@ -684,7 +787,23 @@ def _profile(sections):
     if not wide:       # a short page: the side box alone would leave the middle empty
         wide, narrow = [section for section in narrow if section.kind != "contact"] or narrow, [section for section in narrow if section.kind == "contact"]
         narrow = narrow if wide != narrow else []
+    # Two columns look finished when both are filled. A side that is longer than the work of this person hands over its longest part, and what is too little for a side goes with it.
+    long = lambda part: sum(section.height for section in part)
+    loose = [section for section in narrow if section.kind != "contact"]
+    while loose and long(narrow) > long(wide) + 1:
+        section = max(loose, key=lambda one: one.height)
+        loose.remove(section)
+        narrow.remove(section)
+        wide.append(section)
+    if narrow and len(loose) == len(narrow) and long(narrow) < 0.4 * long(wide) and len(wide) + len(narrow) > 2:
+        wide, narrow = wide + narrow, []
+    wide.sort(key=sections.index)
     aside = f'<aside>{"".join(_tag(section) for section in narrow)}</aside>' if narrow else ""
+    def beside(section):       # in one column the headings stand beside what they name, as on a printed CV
+        head = re.match(r'<div class="sec-head">.*?</div>', section.html, re.DOTALL)
+        return f'{head[0]}<div>{section.html[head.end():]}</div>' if head else f"<div></div><div>{section.html}</div>"
+    if not narrow and len(wide) > 1:
+        return f'<div class="wrap halves sole"><div>{"".join(_tag(section, "", beside(section)) for section in wide)}</div></div>'
     return f'<div class="wrap halves"><div>{"".join(_tag(section) for section in wide)}</div>{aside}</div>'
 
 
@@ -697,7 +816,19 @@ _BESIDE_CSS = """
 
 
 # A memorial page does not stand on a strong colour. The extra sheet comes before the layout, hence the longer selector.
-_QUIET_CSS = "html body{background:var(--tint)}html .sheet{box-shadow:0 0 0 1px var(--line)}"
+_STRIPS_CSS = """
+.strips{display:grid;grid-template-columns:repeat(9,1fr);border-top:2px dashed var(--mute);margin-top:.5rem}.strips span{writing-mode:vertical-rl;height:9.5rem;padding:.4rem 0;display:grid;place-content:center;text-align:center;overflow:hidden;border-inline-start:0;border-left:2px dashed var(--mute);font-weight:700;font-size:1rem;line-height:1.25}.strips span:first-child{border-left:0}
+@media print{html .sheet{width:100%;display:flex;flex-direction:column;min-height:calc(100vh - 3px)}html .strips{margin-top:auto;color:#000;break-inside:avoid}html .strips span{height:160px;font-size:17px}}
+"""
+_QUIET_CSS = """
+.sprig{width:9.5rem;margin:2.75rem auto -1rem;color:var(--lead);opacity:.75}html .note{background:none;padding:0;box-shadow:none;border:0;display:block;text-align:center}html .note>.icon{display:none}html .note p{font-weight:400;font-style:italic;font-size:1.15rem}
+html .timeline,html .timeline>li,html .timeline>li:last-child{display:block;border:0;margin-inline:auto;padding-inline:0}html .timeline{width:auto;text-align:center}html .timeline .when{display:block;font-size:1.05rem}html .timeline .when::first-letter{text-transform:uppercase}
+html .sec-head h2{font-size:1.3rem}html .hero .lede{color:var(--ink);line-height:1.6}html footer{border:0;padding-top:0}html footer .wrap{font:var(--t-weight) 1.25rem/1.4 var(--t-head);color:var(--ink)}
+@media print{html .sheet .wrap{width:min(100%,33rem)}html .sprig{margin-top:1.5rem}html .sheet .contact .btn[data-to],html .sheet .hero .btn[data-to]{font-size:1.2rem;text-decoration:none}}
+@media screen{html body{background:var(--tint)}html .sheet{box-shadow:0 0 0 1px var(--line)}html .sheet .hero>figure .art:not(.frame){width:min(56%,15rem);aspect-ratio:16/11;margin:2.5rem auto 0;border-radius:var(--r-card)}}
+html h1{font-size:calc(var(--fit,1)*clamp(2.1rem,1.6rem + 2.4vw,3.1rem))}html .timeline .what{border:0;padding-inline-start:0}html .timeline .what::before{display:none}
+html .sheet .btn{background:none;color:var(--lead);box-shadow:none;padding-inline:.5rem;text-decoration:underline;text-underline-offset:.2em;font-size:1.15rem}
+"""
 # An invitation in the classic type is a printed card: soft paper around it, a fine line inside, and an arched picture.
 _ARCH_CSS = """
 @media screen{html body{background:var(--wash)}
@@ -705,13 +836,14 @@ html .sheet{box-shadow:0 0 0 1px var(--line),0 24px 60px -40px rgb(0 0 0/.4);pos
 html .sheet::after{content:"";position:absolute;inset:.8rem;border:1.5px solid var(--lead);border-radius:calc(var(--r-big) - .7rem);opacity:.45;pointer-events:none}
 html .hero>figure{padding-top:1.9rem}html .hero>figure .art,html .hero>figure .photo{width:min(78%,22rem);aspect-ratio:22/19;object-fit:cover;margin-inline:auto;border-radius:99rem 99rem var(--r-card) var(--r-card)}}
 @media screen and (max-width:43rem){html .sheet::after{inset:.45rem;border-radius:1rem}html .sheet .wrap{width:calc(100% - 3.6rem)}}
+@media print{html .sheet{background:#fff!important;border:4px double var(--lead)}html .sheet .hero{background:none;color:var(--ink);margin-bottom:0}html .sheet .hero .eyebrow{color:var(--lead)}html .sheet .hero>figure .art,html .sheet .hero>figure .photo{border-radius:99rem 99rem var(--r-card) var(--r-card)}}
 """
 # Any other invitation opens like a folded card on a wide screen: the picture and the title on one side, the details on the other.
 _SPREAD_CSS = """
 @media screen and (min-width:66rem){
 html .sheet{width:min(100% - 4rem,70rem);text-align:start}
 html .sheet main{display:grid;grid-template-columns:1fr 1fr}
-html .sheet .hero{background:var(--tint);padding-bottom:3rem}html .sheet .hero .wrap,html .sheet .rest .wrap{width:auto;margin-inline:3rem}
+html .sheet .hero{background:var(--tint);padding-bottom:3rem;display:flex;flex-direction:column}html .sheet .hero>figure{flex:1;display:grid;min-height:19rem}html .sheet .hero>figure :is(.art,.photo){height:100%;min-height:0;object-fit:cover}html .sheet .hero .wrap,html .sheet .rest .wrap{width:auto;margin-inline:3rem}
 html .sheet .rest{padding-block:3rem .5rem;align-self:center}
 html .sheet .facts{text-align:start}html .sheet .timeline{width:auto;margin-inline:0}
 html .sheet .actions,html .sheet .quote figcaption{justify-content:start}
@@ -750,23 +882,36 @@ def _with_sum(hero, kind, ctx):
     return hero.replace('class="wrap hero bare"', 'class="wrap hero bare with"', 1)[:-len("</header>")] + f'<dl class="sumup"><div>{box}</div></dl></header>'
 
 
+def _again(body, hero):
+    """Mark the section that only repeats the number under the headline of a notice. A phone shows it twice, paper once."""
+    number = lambda part: set(re.findall(r'<a class="btn[^>]* href="([^"]+)"', part))
+    for found in re.finditer(r'<section (?:[^>]* )?class="contact".*?</section>', body, re.DOTALL):
+        if number(found[0]) and number(found[0]) <= number(hero) and "<dl" not in found[0] and "<p" not in found[0]:
+            body = body.replace(found[0], found[0].replace('class="contact"', 'class="contact again"', 1), 1)
+    return body
+
+
 def _said_once(html):
     """On paper a button shows its address. Where the page says that address anyway, once is enough, and the button itself is not printed.
 
-    A button whose own words hold the number, such as "Phone: 600 555 018", is printed as these words, or nobody could call.
+    A button whose own words hold the number, such as "Phone: 600 555 018", is printed as these words, or nobody could call. When
+    two buttons do, the last one is printed, which stands below the heading about reaching somebody. A notice shows both, because
+    whoever finds the cat must see the number at once.
     """
     plain = lambda part: " ".join(re.sub(r"<[^>]+>", " ", re.sub(r"<wbr>|</?span\b[^>]*>", "", part)).split())       # a span or a wbr may stand inside an address
-    said = plain(_BUTTON.sub(" ", html))
+    said, left = plain(_BUTTON.sub(" ", html)), Counter(re.findall(r'<a class="btn[^>]* data-to="([^"]*)"', html))
+    notice = html.startswith('<div class="sheet"')
 
     def printed(button):
         address = re.search(r' data-to="([^"]*)"', button[0])
         if not address:
             return button[0]
-        if address[1] in said:
-            return button[0].replace(address[0], "", 1)
+        left[address[1]] -= 1
         own = plain(button[0])
         number = re.sub(r"\D", "", plain_digits(own)).lstrip("0")
         named = address[1] in own or len(number) > 6 and re.sub(r"\D", "", plain_digits(address[1])).endswith(number)
+        if left[address[1]] and not notice if named else address[1] in said:
+            return button[0].replace(address[0], "", 1)
         return button[0].replace(address[0], ' data-to=""', 1) if named else button[0]
 
     def beside(link):
@@ -1015,7 +1160,7 @@ def render_starter(content, base_dir="."):
         raise ValueError(f"The content needs a repair: {error}") from error
     sections = _sections(page, layout, ctx)
     ctx.place = "page"
-    if not sections:
+    if not sections and not page.get("contact"):
         ctx.warn('there are no "sections", so the page holds little more than its title')
     colors, voice, mode = _look(content, kind, ctx.notes)
 
@@ -1062,13 +1207,19 @@ def render_starter(content, base_dir="."):
         body = f'<div class="wrap ticket">{hero}{stub}</div>' + body[len(hero) + len(stub):]
     foot = site.take("footer", "note")
     if not foot:
-        shown = ctx.plain(top + hero).casefold()
-        given = [name] if name and (kind == "business" or not holds_words(shown, name)) and not (logo and MISSING.fullmatch(name.strip())) else []       # a gap is marked once, and a name at the top is enough
+        shown = ctx.plain(re.sub(r"</?strong>", "", top + (body if layout == "card" else hero))).casefold()
+        known = holds_words(shown, name)
+        given = [name] if name and (kind == "business" or not known) and not (logo and MISSING.fullmatch(name.strip())) else []       # a gap is marked once, and a name at the top is enough
         foot = " · ".join(given + ([date] if date and layout in ("wide", "card", "profile") and not holds_words(shown, date) else [])) if layout in ("wide", "story", "card", "profile") else ""
+    strips = ctx.words(page.get("strips")) if layout == "card" else ""       # to tear off below a notice, each with the number
+    if page.get("strips") and layout != "card":
+        ctx.warn('"strips" stand below a notice, an invitation or another card only')
     footer = f'<footer><div class="wrap"><span>{ctx.text(foot)}</span></div></footer>' if foot else ""
+    body = _again(body, hero) if kind == "notice" else body
     frame = f'{top}<main id="main">{body}</main>{footer}'
     if layout == "card":
-        frame = f'<div class="sheet" id="top">{frame}</div>'
+        torn = f'<div class="strips" aria-hidden="true">{f"<span>{ctx.text(strips)}</span>" * 9}</div>' if strips else ""
+        frame = f'<div class="sheet" id="top">{frame}{torn}</div>'
     elif kind == "menu":
         frame = f'<div class="carte">{frame}</div>'
     frame = _said_once(frame)
@@ -1098,6 +1249,8 @@ def render_starter(content, base_dir="."):
     extra += "".join(rules for mark, rules in PARTS.items() if mark in frame)
     if 'class="wrap beside"' in frame:
         extra += _BESIDE_CSS
+    if kind in SHEETS:
+        extra += SHEETS[kind]
     if kind == "memorial":
         extra += _QUIET_CSS
     elif kind == "invitation" and voice == "classic":
@@ -1105,6 +1258,16 @@ def render_starter(content, base_dir="."):
     elif layout == "card" and spread:
         extra += _SPREAD_CSS + (_LONG_CSS if long else "")
     extra += FORMS.get("head" if kind in ("plan", "invoice") else kind, "")
+    if layout == "card":
+        photo, empty = "<img" in hero, 'class="art frame"' in hero       # an empty place for a photo is not printed
+        extra += _paper_css(hero, [(body[len(hero):] + footer, 1)], drawn=(160 if "<figure>" in hero and not empty else 0) + (175 if strips else 0), photo=photo, kind=kind)
+        extra += _STRIPS_CSS if strips else ""
+    elif layout == "profile":
+        aside = body.index("<aside>") if "<aside>" in body else len(body)
+        main, sole = body[len(hero):aside], 'class="wrap halves sole"' in body
+        if sole:       # the headings stand beside, and so does every second fact
+            main = re.sub(r'(<dl class="facts">)(.*?)</dl>', lambda found: found[1] + "".join(re.findall(r"<div>.*?</div>", found[2], re.DOTALL)[::2]) + "</dl>", re.sub(r'<div class="sec-head">.*?</div>', "", main, flags=re.DOTALL), flags=re.DOTALL)
+        extra += _paper_css(hero, [(main, 0.62 if "<aside>" in body else 0.74 if sole else 0.95), (body[aside:], 0.3)], kind=kind)
     css = starter_css(layout, colors, voice, mode, locale.language, extra)
     html = (
         f'<!DOCTYPE html>\n<html lang="{escape(locale.language, quote=True)}" dir="{"rtl" if locale.rtl else "ltr"}">\n<head>\n<meta charset="utf-8">\n'
@@ -1119,8 +1282,13 @@ def render_starter(content, base_dir="."):
 
 # Command line -----------------------------------------------------------------------------------------------
 
-def _stamp(html):
-    return f'{html}\n<!-- made by render_page.py {sha256(html.encode("utf-8")).hexdigest()[:16]} -->\n'
+def _finger(text):
+    return sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _stamp(html, notes=""):
+    """Mark a page as made here, and with the ``notes`` that the command wrote beside it."""
+    return f'{html}\n<!-- made by render_page.py {_finger(html)}{f" from {_finger(notes)}" if notes else ""} -->\n'
 
 
 def _untouched(path):
@@ -1130,7 +1298,16 @@ def _untouched(path):
     except (OSError, UnicodeDecodeError):
         return False
     match = _MARK.search(text)
-    return bool(match) and sha256(text[:match.start()].encode("utf-8")).hexdigest()[:16] == match[1]
+    return bool(match) and _finger(text[:match.start()]) == match[1]
+
+
+def _own_notes(page, notes):
+    """Say whether the notes beside a page are exactly as the command wrote them. Whoever changed them since wants to keep them."""
+    try:
+        match = _MARK.search(page.read_text(encoding="utf-8"))
+        return bool(match and match[2]) and _finger(notes.read_text(encoding="utf-8")) == match[2]
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def _unedited(path):

@@ -339,8 +339,8 @@ def _school():
 def _mountain():
     return (_sky(True, (142, 104)) + _cloud(470, 86, .9) + P("M-20 340L150 170 262 276 402 104 660 350V440H-20Z", "#7E93A8") + P("M402 104L462 162 428 178 404 158 372 184 348 170ZM150 170L190 208 164 220 146 206 122 220 110 210Z", WHITE)
             + P("M0 330C140 280 300 316 420 304S580 290 640 306V440H0Z", LEAF) + P("M0 384C200 350 420 372 640 356V440H0Z", LEAF_D)
-            + _tree(68, 366, .75, "#1F4D32") + _tree(566, 356, .9, "#1F4D32") + _tree(616, 372, .7, LEAF_D) + _shade(300, 388, 130) + P("M178 386L300 238 422 386Z", MAIN) + P("M300 238L422 386H330Z", INK, 'opacity=".25"') + P("M300 270L346 386H254Z", ACCENT) + L("M300 238V226", WOOD_D, 6)
-            + G("translate(484 382)", L("M-22 4L22-8M-22-8L22 4", WOOD_D, 9), P("M0-10C-24-24-8-44 0-62 10-44 24-26 0-10Z", GOLD), P("M0-10C-10-18-4-28 0-38 6-28 10-18 0-10Z", RED)))
+            + _tree(68, 366, .75, "#1F4D32") + _tree(566, 356, .9, "#1F4D32") + _tree(616, 372, .7, LEAF_D) + P("M150 392C190 352 420 346 486 384 520 412 420 440 300 440S120 424 150 392Z", WATER_L) + L("M214 392q16-9 32 0M330 408q16-9 32 0M402 386q14-8 28 0", WHITE, 5, 'opacity=".8"')
+            + _tree(118, 372, .85, "#1F4D32"))
 
 
 def _sea():
@@ -489,7 +489,7 @@ def _nowruz():
             + G("translate(576 236)", L("M0 40V-20M0 10C-10 0-22-2-28-14M0 0C10-10 20-10 26-24", LEAF_D, 5), *(C(x, y, 9, fill) for x, y, fill in ((0, -34, PINK), (-13, -24, PINK), (13, -26, PINK), (-30, -22, "#B58AD6"), (28, -34, "#B58AD6"), (0, -20, "#B58AD6")))))
 
 
-def _lantern():
+def _ramadan():
     def lamp(x, y, size, fill):
         return G(f"translate({x} {y}) scale({size})", L("M0-400V-118", GOLD, 4), f'<circle cy="-112" r="12" fill="none" stroke="{GOLD}" stroke-width="6"/>', P("M-34-66C-30-92-12-98 0-104 12-98 30-92 34-66Z", GOLD), R(-44, -68, 88, 14, GOLD, 5), P("M-40-54H40L58 20 40 88H-40L-58 20Z", fill), P("M-22-42H22L34 20 22 76H-22L-34 20Z", "#FFE7A6"), L("M0-54V88M-58 20H58", GOLD, 6), P("M0-10C14 8 10 26 0 26S-14 8 0-10Z", "#F58B3C"), R(-48, 86, 96, 14, GOLD, 5), P("M-26 100H26L14 122H-14Z", GOLD), L("M0 122V146", GOLD, 4))
     skyline = P("M0 440V352H40V318L52 292 64 318V352H120V330C120 296 150 276 172 258 194 276 224 296 224 330V352H262V244L276 212 290 244V352H350V318C350 270 392 240 424 214 456 240 498 270 498 318V352H556V300L568 274 580 300V352H640V440Z", "#0F1433")
@@ -497,40 +497,89 @@ def _lantern():
     return (_night() + P("M520 60A66 66 0 1 0 574 162 54 54 0 1 1 520 60Z", "#FFE7A6") + skyline + windows + lamp(170, 196, .8, RED) + lamp(330, 226, 1.0, MAIN) + lamp(462, 170, .62, "#2E8C8C"))
 
 
+def _flowers():
+    """A vase with flowers below a garland of marigolds: a naming day, a mother, a shop for flowers."""
+    leaf = lambda x, y, turn, size=1.0, fill=LEAF: P("M0 0C20-20 62-20 84 0 62 18 20 18 0 0Z", fill, f'transform="translate({x} {y}) rotate({turn}) scale({size})"')
+    ring = lambda count, far, r, fill: "".join(C(0, -far, r, fill, f'transform="rotate({360 * index / count:g})"') for index in range(count))
+    bloom = lambda x, y, size, fill, inner, heart: G(f"translate({x} {y}) scale({size})", ring(10, 34, 14, fill), ring(7, 18, 13, inner), C(0, 0, 11, heart))
+    marigold = lambda x, y, fill, inner: G(f"translate({x} {y})", ring(8, 13, 7.5, fill), C(0, 0, 12, inner))
+    garland = "".join(marigold(round(16 + 32 * index), round(26 + 46 * (1 - ((index % 10) / 5 - 1) ** 2)), *(("#F08A24", "#F6A93B") if index % 2 else (GOLD, "#F9D46B"))) for index in range(20))
+    stems = "".join(L(f"M{x} {y}Q{(x + 320) / 2:g} {(y + 330) / 2 + 20:g} 320 330", LEAF_D, 6) for x, y in ((226, 214), (276, 172), (326, 150), (384, 176), (424, 222)))
+    return (R(0, 0, 640, 440, WALL) + R(0, 366, 640, 74, WOOD_L) + R(0, 366, 640, 8, WOOD, 0, 'opacity=".5"') + C(320, 236, 158, SOFT) + _shade(320, 400, 104) + garland + stems
+            + leaf(300, 300, -160, 1.1, LEAF_L) + leaf(342, 300, -22, 1.1, LEAF_L) + leaf(304, 280, -134, .9) + leaf(338, 280, -48, .9)
+            + bloom(214, 214, .95, "#F08A24", "#F6A93B", RED) + bloom(430, 220, .95, GOLD, "#F9D46B", "#C8741A") + bloom(268, 164, 1.0, PINK, "#F9CFD4", GOLD) + bloom(384, 168, 1.0, WHITE, CREAM, GOLD) + bloom(326, 206, 1.16, RED, "#E9705E", GOLD)
+            + P("M268 288H372C366 312 386 338 386 362 386 390 362 402 320 402S254 390 254 362C254 338 274 312 268 288Z", MAIN) + R(262, 280, 116, 16, MAIN, 8) + P("M276 330c-8 14-10 32 0 46", "none", f'stroke="{WHITE}" stroke-width="7" stroke-linecap="round" opacity=".45"'))
+
+
+def _bonfire():
+    """A fire in autumn, between trees with yellow leaves."""
+    tree = lambda x, y, size, fill, light: G(f"translate({x} {y}) scale({size})", R(-9, -70, 18, 90, WOOD_D), C(0, -118, 58, fill), C(-40, -84, 38, fill), C(40, -84, 38, fill), C(-16, -130, 24, light), C(24, -98, 20, light))
+    fallen = "".join(P("M0 0C6-9 18-9 24 0 18 9 6 9 0 0Z", fill, f'transform="translate({x} {y}) rotate({turn})"') for x, y, turn, fill in (
+        (70, 392, 20, "#E07B26"), (132, 412, -30, GOLD), (196, 396, 50, RED), (446, 408, 10, GOLD), (512, 392, -24, "#E07B26"), (578, 410, 36, RED), (236, 120, 40, GOLD), (410, 96, -20, "#E07B26"), (470, 176, 60, RED), (164, 196, -46, "#E07B26")))
+    sparks = "".join(C(x, y, r, GOLD) for x, y, r in ((270, 118, 5), (356, 96, 4), (318, 72, 5), (388, 142, 4), (250, 162, 4)))
+    return (R(0, 0, 640, 440, "#F8E3BE") + C(320, 244, 190, "#FBEFD2") + P("M0 330C150 296 250 316 330 312S540 292 640 326V440H0Z", "#C9A35A") + tree(92, 336, 1.12, "#E07B26", "#F2A24A") + tree(560, 334, 1.18, GOLD, "#F9D46B") + tree(478, 326, .74, "#C9512F", "#DE7350")
+            + P("M0 366C160 344 480 346 640 368V440H0Z", "#A9BC62") + _shade(320, 396, 128, 14) + fallen + sparks
+            + P("M320 134C338 178 398 214 398 290 398 346 364 380 320 380S242 346 242 290C242 252 262 238 270 206 286 218 290 230 290 244 308 212 322 176 320 134Z", "#E8562A")
+            + P("M326 200C336 232 372 258 372 306 372 350 348 376 320 376S270 352 270 310C270 286 282 276 286 256 298 264 302 276 302 284 316 262 326 232 326 200Z", "#F6952C") + P("M322 268C328 290 350 304 350 332 350 358 338 374 320 374S292 358 292 334C292 312 316 298 322 268Z", "#FFDF7A")
+            + G("translate(320 384) rotate(14)", R(-104, -13, 208, 26, WOOD_D, 13), C(-98, 0, 12, WOOD_L)) + G("translate(320 384) rotate(-14)", R(-104, -13, 208, 26, WOOD, 13), C(98, 0, 12, WOOD_L)))
+
+
 def _candle():
-    leaf = lambda x, y, turn, size=1.0, fill=LEAF: P("M0 0C16-22 58-22 82 0 58 18 16 18 0 0Z", fill, f'transform="translate({x} {y}) rotate({turn}) scale({size})"')
-    flower = lambda x, y, r: G(f"translate({x} {y})", *(E(0, round(-r * 0.72), round(r * 0.44), round(r * 0.72), WHITE if turn % 144 else "#F4EFE6", f'transform="rotate({turn})"') for turn in range(0, 360, 72)), C(0, 0, round(r * 0.26), "#EBC15A"))
-    stems = L("M150 372C196 340 214 300 206 236M190 352C230 330 262 318 268 278M118 372C130 330 126 300 108 272", LEAF_D, 6)
-    return (R(0, 0, 640, 440, SOFT) + C(438, 176, 250, WALL) + C(438, 172, 168, WHITE, 'opacity=".45"') + C(438, 164, 92, "#FFF1C9", 'opacity=".9"')
-            + R(0, 352, 640, 88, WOOD_L) + R(0, 352, 640, 8, WOOD, 0, 'opacity=".5"') + _shade(438, 392, 116) + _shade(196, 392, 150)
-            + E(438, 382, 96, 16, STEEL) + E(438, 376, 78, 11, GREY) + R(394, 226, 88, 152, CREAM, 10) + E(438, 230, 44, 12, "#F1E2C4") + P("M394 236q0 40 14 40t10-34Z", WHITE, 'opacity=".8"')
-            + L("M438 230V206", DARK, 4) + P("M438 122C464 158 462 208 438 208S412 158 438 122Z", GOLD) + P("M438 156C450 176 450 202 438 202S426 176 438 156Z", "#FFF6D8")
-            + stems + leaf(150, 366, -28, 1.1) + leaf(120, 336, -160, .9, LEAF_L) + leaf(196, 322, -170, .8) + leaf(206, 300, -30, .85, LEAF_L) + leaf(238, 326, 8, .8)
-            + leaf(124, 380, 186, .9) + flower(204, 222, 46) + flower(106, 262, 40) + flower(274, 270, 36) + flower(160, 318, 34) + leaf(226, 380, 4, 1.0, LEAF_L))
+    """A candle with an olive twig, and no flowers: many families ask for none."""
+    leaf = lambda x, y, turn, size=1.0, fill=LEAF: P("M0 0C18-15 50-15 72 0 50 13 18 13 0 0Z", fill, f'transform="translate({x} {y}) rotate({turn}) scale({size})"')
+    twig = L("M112 372C176 372 236 360 296 330", LEAF_D, 5)
+    leaves = "".join(leaf(x, y, turn, size, fill) for x, y, turn, size, fill in (
+        (128, 371, -52, .8, LEAF), (142, 372, 34, .8, LEAF_L), (172, 369, -56, .95, LEAF_L), (188, 368, 30, .9, LEAF), (218, 362, -62, .95, LEAF), (232, 358, 22, .9, LEAF_L), (258, 347, -66, .85, LEAF_L), (270, 343, 12, .8, LEAF), (292, 332, -34, .8, LEAF)))
+    return (R(0, 0, 640, 440, SOFT) + C(400, 176, 260, WALL) + C(400, 172, 172, WHITE, 'opacity=".45"') + C(400, 164, 94, "#FFF1C9", 'opacity=".9"')
+            + R(0, 352, 640, 88, WOOD_L) + R(0, 352, 640, 8, WOOD, 0, 'opacity=".5"') + _shade(400, 392, 116) + _shade(206, 388, 116, 8)
+            + E(400, 382, 96, 16, STEEL) + E(400, 376, 78, 11, GREY) + R(356, 226, 88, 152, CREAM, 10) + E(400, 230, 44, 12, "#F1E2C4") + P("M356 236q0 40 14 40t10-34Z", WHITE, 'opacity=".8"')
+            + L("M400 230V206", DARK, 4) + P("M400 122C426 158 424 208 400 208S374 158 400 122Z", GOLD) + P("M400 156C412 176 412 202 400 202S388 176 400 156Z", "#FFF6D8") + twig + leaves)
+
+
+def _stopped(sign):
+    """A round sign with something crossed out: there is none of it now."""
+    return C(516, 116, 66, WHITE) + sign + L("M476 156L556 76", RED, 12) + '<circle cx="516" cy="116" r="60" fill="none" stroke="' + RED + '" stroke-width="12"/>'
+
+
+def _tap(stopped=True):
+    tiles = "".join(L(f"M{x} 0V352", WHITE, 4, 'opacity=".7"') for x in range(80, 640, 80)) + "".join(L(f"M0 {y}H640", WHITE, 4, 'opacity=".7"') for y in range(72, 352, 80))
+    return (R(0, 0, 640, 440, SKY) + tiles + R(0, 352, 640, 88, WALL) + R(0, 352, 640, 10, GREY) + _shade(196, 360, 76, 7) + _shade(352, 392, 62, 8)
+            + L("M196 326V166C196 104 236 84 276 84S352 104 352 164V176", STEEL, 42) + L("M186 330V166C186 116 216 92 252 84", WHITE, 7, 'opacity=".5"') + R(326, 172, 52, 27, GREY, 6) + R(150, 326, 92, 30, GREY, 10)
+            + R(96, 214, 84, 20, GREY, 10) + C(92, 224, 26, RED) + C(92, 224, 11, WHITE, 'opacity=".55"')
+            + P("M352 214C366 236 372 246 372 256A20 20 0 0 1 332 256C332 246 338 236 352 214Z", WATER)
+            + P("M306 300H398L386 390H318Z", WHITE, 'opacity=".8"') + L("M306 300H398L386 390H318Z", GREY, 5)
+            + ("" if not stopped else _stopped(P("M516 74C538 106 548 120 548 136A32 32 0 0 1 484 136C484 120 494 106 516 74Z", WATER))))
+
+
+def _plug(stopped=True):
+    return (R(0, 0, 640, 440, WALL) + R(0, 372, 640, 68, FLOOR) + R(0, 362, 640, 12, WHITE)
+            + R(66, 118, 168, 168, INK, 26, 'opacity=".12"') + R(60, 110, 168, 168, WHITE, 26) + C(144, 194, 58, GREY) + C(144, 194, 50, "#EDE7DA") + C(122, 194, 9, DARK) + C(166, 194, 9, DARK)
+            + L("M396 232C470 236 486 300 440 330S330 352 330 402", INK, 14) + G("translate(330 226) rotate(4)", R(-66, -24, 34, 10, STEEL, 4), R(-66, 14, 34, 10, STEEL, 4), P("M-36-46H20Q66-40 70 0 66 40 20 46H-36Z", MAIN), R(-44, -50, 18, 100, INK, 7))
+            + ("" if not stopped else _stopped(P("M524 70L488 124H512L504 164 546 106H520Z", GOLD))))
 
 
 ART = {
-    "bike": "a bicycle in a park", "birthday": "a birthday cake with candles", "bridge": "an old bridge with arches and a dome", "books": "a pile of books", "bread": "a loaf on a board", "cake": "a cake with berries and a mixing bowl",
-    "camera": "a camera and two photos", "candle": "a candle and white flowers", "car": "a delivery van on a road", "cat": "a cat on a cushion", "chart": "a report on a desk",
+    "bike": "a bicycle in a park", "birthday": "a birthday cake with candles", "bonfire": "a bonfire among autumn trees", "bridge": "an old bridge with arches and a dome", "books": "a pile of books", "bread": "a loaf on a board", "cake": "a cake with berries and a mixing bowl",
+    "camera": "a camera and two photos", "candle": "a candle and an olive twig", "car": "a delivery van on a road", "cat": "a cat on a cushion", "chart": "a report on a desk",
     "city": "a street with tall buildings", "cleaning": "a bucket with soap bubbles", "clothes": "clothes on a rail", "coffee": "a cup of coffee",
-    "dog": "a brown dog on a lead", "energy": "a solar panel and wind turbines", "fitness": "weights and a water bottle", "guitar": "a guitar and notes", "football": "a football in front of a goal",
-    "graduation": "a graduation cap and a diploma", "health": "a clipboard with a heart", "house": "a house with a garden", "lantern": "a Ramadan night with lanterns, a crescent and minarets",
-    "laptop": "a laptop that shows a chart", "meal": "a bowl of hot soup", "mountain": "a tent below snowy mountains", "music": "a piano and notes",
+    "dog": "a brown dog on a lead", "energy": "a solar panel and wind turbines", "fitness": "weights and a water bottle", "flowers": "a vase of flowers below a garland of marigolds", "guitar": "a guitar and notes", "football": "a football in front of a goal",
+    "graduation": "a graduation cap and a diploma", "health": "a clipboard with a heart", "house": "a house with a garden", "ramadan": "a Ramadan night with lanterns, a crescent and minarets",
+    "laptop": "a laptop that shows a chart", "meal": "a bowl of hot soup", "mountain": "snowy mountains above a lake", "music": "a piano and notes",
     "nowruz": "a Nowruz table with sprouts and a goldfish", "paint": "a painting on an easel", "party": "balloons and paper flags", "paws": "paw prints that lead to a house", "people": "three people talking", "phone": "a phone with a list and a reminder",
-    "plane": "a plane above the clouds", "planets": "the planets around the Sun", "plant": "plants in pots", "rocket": "a rocket taking off",
+    "plane": "a plane above the clouds", "planets": "the planets around the Sun", "plant": "plants in pots", "plug": "a plug beside its socket and a crossed-out flash", "rocket": "a rocket taking off",
     "school": "a blackboard, books and a globe", "science": "a flask, test tubes and an atom", "scissors": "scissors, a comb and a mirror", "sea": "a sailing boat at sea",
-    "shop": "a small shop with an awning", "tools": "a toolbox with a hammer and a wrench", "volcano": "an erupting volcano",
+    "shop": "a small shop with an awning", "tap": "a water tap above an empty glass and a crossed-out drop", "tools": "a toolbox with a hammer and a wrench", "volcano": "an erupting volcano",
     "water": "sea, clouds, rain and a river", "wedding": "two rings with flowers",
 }
 
 
-def art_svg(name, label=""):
-    """Return one scene as inline SVG."""
+def art_svg(name, label="", stopped=True):
+    """Return one scene as inline SVG. Without ``stopped`` a tap or a plug has no sign that crosses it out."""
     scene = globals()[f"_{name}"] if name in ART else None
     if scene is None:
         raise ValueError(f"There is no drawing named {name!r}")
     about = f'role="img" aria-label="{escape(label, quote=True)}"' if label else 'aria-hidden="true"'
-    return f'<svg class="art" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" {about}>{scene()}</svg>'
+    return f'<svg class="art" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" {about}>{scene() if stopped or name not in ("tap", "plug") else scene(False)}</svg>'
 
 
 def pattern_svg(seed, columns=8, rows=5):

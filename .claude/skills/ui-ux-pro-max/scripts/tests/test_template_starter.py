@@ -737,7 +737,7 @@ class CarefulStartTests(unittest.TestCase):
                       "مراسم ختم پدربزرگم", "Pengebumian ayah saya", "Beerdigung meines Vaters", "velorio de mi abuela", "мой дедушка, похороны в пятницу"):
             content, match = starter.draft(brief)
             self.assertEqual((match.kind, match.sure, match.grave), ("memorial", True, True), brief)
-            self.assertIn(content["picture"], CALM_PICTURES, brief)
+            self.assertNotIn("picture", content, "a card of mourning has two twigs and no drawing")
             self.assertIn(content["look"]["color"], CALM_COLORS, brief)
             self.assertIn("[", content["title"], "the brief is no headline for this page")
         self.assertNotEqual(match_brief("Memorial Day sale").kind, "memorial")
@@ -1092,7 +1092,7 @@ class ArithmeticTests(unittest.TestCase):
         week = [["Mon", 410], ["Tue", 395], ["Wed", 520], ["Thu", 480], ["Fri", 760], ["Sat", 1130], ["Sun", 640]]
         for kind in ("columns", "bars", "line"):
             self.assertEqual(self.sums(kind=kind, unit="€", points=week), ([("Total", "€4,335"), ("Average", "€619")], ()))
-            self.assertEqual(self.sums(kind=kind, unit="€", points=week, highlight="Sat")[0][2:], [("Sat", "26%")], "the share of a point only if the author names it")
+            self.assertEqual(self.sums(kind=kind, unit="€", points=week, highlight="Sat")[0][2:], [("Sat / Total", "26%")], "the share of a point only if the author names it")
         self.assertEqual(self.sums(points=[["Mon", 1.5], ["Tue", "2.25"]])[0], [("Total", "3.75"), ("Average", "1.88")])
         self.assertEqual(self.sums(points=[["Rent", 1.5], ["Food", "2.25"]])[0], [("Total", "3.75")], "nobody needs the average of rent and food")
 
@@ -2231,11 +2231,27 @@ class FifthReviewTests(unittest.TestCase):
         self.assertEqual(len(named((20, 40, 60))), 3)
         self.assertEqual(len(named((60, 64))), 2)
 
+    def test_paper_has_the_answers_of_a_quiz(self):
+        quiz = dict(type="quiz", questions=[dict(question="Which planet is the largest?", options=["Mars", "Jupiter"], answer="Jupiter", why="It is eleven times as wide as the Earth.")])
+        html = self.page(quiz, kind="quiz").html
+        self.assertRegex(html, r'<ol class="solved"[^>]*><li><b>[^<]+</b></li><li>1\. <b>Jupiter</b> It is eleven times')
+        self.assertIn(".solved{display:none}@media print{.solved{display:grid", html)
+
+    def test_two_buttons_with_numbers_that_a_sentence_names_are_printed_once_but_twice_on_a_notice(self):
+        page = dict(language="en", page="business", title="Lost: Rex", buttons=[dict(label="Ellie: 07700 900 341", link="07700 900 341")], sections=[
+            dict(type="steps", items=["Ring Ellie on [07700 900 341](tel:07700900341)."]), dict(type="contact", button=dict(label="Ellie: 07700 900 341", link="07700 900 341"))])
+        buttons = re.findall(r'<a class="btn[^>]*>', starter.render_starter(page, ".").html)
+        self.assertEqual([' data-to=""' in button for button in buttons], [False, True])
+        buttons = re.findall(r'<a class="btn[^>]*>', starter.render_starter({**page, "page": "notice"}, ".").html)
+        self.assertEqual([' data-to=""' in button for button in buttons], [True, True], "whoever finds the dog must see the number at the top")
+
     def test_paper_shows_every_name_and_value_of_many_columns(self):
         votes = [[name, 400 - 30 * index] for index, name in enumerate("Alvarez Brown Chen Dubois Eriksson Fernandez Goldberg Hoffmann Ivanova Johnson".split())]
-        self.assertIn('<details class="data" style=--paper:block>', self.page(dict(type="chart", kind="columns", points=votes)).html)
-        self.assertIn('<details class="data" style=--paper:block>', self.page(dict(type="chart", kind="columns", series=["2024", "2025"], points=[["North", 20, 24], ["South", 30, 33]])).html)
-        self.assertNotIn("<details class=\"data\" style", self.page(dict(type="chart", kind="columns", points=votes[:4])).html)
+        self.assertIn('<details class="data printed">', self.page(dict(type="chart", kind="columns", points=votes)).html)
+        self.assertIn('<details class="data printed">', self.page(dict(type="chart", kind="columns", series=["2024", "2025"], points=[["North", 20, 24], ["South", 30, 33]])).html)
+        months = [[name, 200 + 9 * index] for index, name in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())]
+        for points in (votes[:4], months):       # the drawing itself says it all
+            self.assertNotIn('class="data printed"', self.page(dict(type="chart", kind="columns", points=points)).html)
 
     def test_the_lines_of_a_total_stand_below_each_other_on_a_phone(self):
         html = self.page(dict(type="table", columns=["Work", "Hours", "Price", "Amount"], rows=[["Paint", 2, "€50", "€100"], ["Floor", 1, "€50", "€50"]], sum="Amount", tax="VAT 20%"), kind="invoice").html
@@ -2505,7 +2521,7 @@ class FigureTests(unittest.TestCase):
         self.assertEqual(sums([["Mon", "$890"], ["Tue", "$1,120"]]), ["$2,010", "$1,005"])
         self.assertEqual(sums([["Mon", 100], ["Tue", 101]], unit="$"), ["$201", "$100.50"])
         html = section(type="chart", total=True, points=[["A", 1], ["B", 1], ["C", 1]], highlight="A").html
-        self.assertIn("<dt>A</dt><dd>33%</dd>", html)
+        self.assertIn("<dt>A / Total</dt><dd>33%</dd>", html)
 
     def test_the_bars_of_a_table_use_the_sign_of_the_column(self):
         def bars(*cells, language="en"):
@@ -2967,6 +2983,100 @@ class CommandTests(unittest.TestCase):
         code, _, err = self.run_cli("a shop", "--layout", "landing")
         self.assertEqual(code, 2)
         self.assertIn("--layout and --output", err)
+
+
+class SheetOfPaperTests(unittest.TestCase):
+    def size(self, kind, **page):
+        html = starter.render_starter({"language": "en", "page": kind, "title": "Water off on Thursday", **page}, ".").html
+        return int(re.search(r"@media print\{html:root\{font-size:(\d+)%", html)[1])
+
+    def test_a_notice_fills_its_sheet_and_stays_on_it(self):
+        row = lambda count: [dict(type="steps", title="Before", items=[f"Fill a bucket, number {index}" for index in range(count)])]
+        sizes = [self.size("notice", sections=row(count)) for count in (1, 8, 12, 16, 20, 60)]
+        self.assertEqual((sizes[0], sizes[-1]), (145, 78), "a short one is large, and one that needs two sheets has the usual size")
+        self.assertEqual(sizes[:-1], sorted(sizes[:-1], reverse=True))
+        self.assertGreaterEqual(min(sizes), 70)
+
+    def test_a_photo_gets_the_room_that_the_words_leave_free(self):
+        def room(count, picture="tom.jpg"):
+            with TemporaryDirectory() as folder:
+                Path(folder, "tom.jpg").write_bytes(next((Path(starter.__file__).parent / "template_media").glob("*.jpg")).read_bytes())
+                html = starter.render_starter({"language": "en", "page": "notice", "title": "Lost: Tom", "picture": picture, "sections": [dict(type="steps", title="Seen", items=[f"Look in shed {index}" for index in range(count)])]}, folder).html
+            found = re.search(r"--photo:(\d+)px", html)
+            return int(found[1]) if found else 0
+
+        self.assertEqual((room(1), room(60), room(1, "[photo]")), (420, 0, 0), "a page of two sheets needs no rule, and an empty place is not printed")
+        self.assertTrue(126 <= room(20) < 420, room(20))
+        self.assertNotIn("--photo:", starter.render_starter({"language": "en", "page": "notice", "title": "No water", "picture": "tap", "sections": [dict(type="text", text="On Monday.")]}, ".").html)
+
+    def test_a_cv_does_too_and_other_pages_keep_their_size(self):
+        self.assertGreater(self.size("person", title="Ada Cole", sections=[dict(type="points", title="Skills", items=["Cooking"])]), 90)
+        self.assertNotIn("html:root{font-size", starter.render_starter({"language": "en", "page": "report", "title": "Sales up", "sections": [dict(type="text", text="Yes.")]}, ".").html)
+
+    def test_the_number_under_the_headline_is_printed_once(self):
+        call = dict(label="Call Ada: 0161 496 0123", link="tel:01614960123")
+        page = lambda **more: starter.render_starter({"language": "en", "page": "notice", "title": "Lost: Tom", "buttons": [call], "sections": [dict(type="contact", title="Seen him?", buttons=[call], **more)]}, ".").html
+        self.assertIn('class="contact again"', page())
+        self.assertNotIn('class="contact again"', page(items=[["Vet", "0161 496 0999"]]), "it says more than that number")
+
+    def test_a_timeline_without_times_has_no_empty_column(self):
+        page = lambda **more: starter.render_starter({"language": "en", "page": "person", "title": "Ada Cole", "sections": [dict(type="timeline", items=[dict(title="Cook", **more), dict(title="Baker")])]}, ".").html
+        self.assertIn('<ol class="timeline bare">', page())
+        self.assertIn('<ol class="timeline">', page(when="2016"))
+
+    def test_the_initials_are_those_of_the_name(self):
+        page = lambda kind, title, section: starter.render_starter({"language": "en", "page": kind, "title": title, "sections": [section]}, ".").html
+        self.assertIn('aria-hidden="true">AC</span>', page("business", "Our team", dict(type="people", items=[dict(name="Ada Cole, cook in Leeds")])))
+        self.assertNotIn('class="face"', page("person", "Ada Cole", dict(type="text", text="Yes.")), "on a CV they look like the place of a photo that somebody left out")
+
+    def test_contact_lines_belong_to_a_person(self):
+        page = {"language": "en", "title": "Ada Cole", "contact": [["Phone", "0161 496 0123"], "E-mail: ada@cole.example"], "sections": [dict(type="text", text="Cook.")]}
+        made = starter.render_starter({**page, "page": "person"}, ".")
+        self.assertIn('<a href="tel:01614960123">', made.html.split("</header>")[0])
+        self.assertIn('href="mailto:ada@cole.example"', made.html.split("</header>")[0])
+        self.assertIn('page: "contact" is shown only on a person page; write a contact section', starter.render_starter({**page, "page": "notice"}, ".").notes)
+
+    def test_short_facts_on_a_notice_stand_beside_each_other(self):
+        facts = lambda count, value="Grey": dict(type="facts", items=[[f"Fact {index}", value] for index in range(count)])
+        page = lambda kind, section: starter.render_starter({"language": "en", "page": kind, "title": "Lost: Tom", "sections": [section]}, ".").html
+        self.assertIn('<dl class="facts pair">', page("notice", facts(4)))
+        self.assertIn('<dl class="facts later">', page("notice", facts(2)))
+        self.assertIn('<dl class="facts">', page("notice", facts(4, "Grey with white socks and a blue collar with a bell")))
+        self.assertIn('<dl class="facts">', page("memorial", facts(4)))
+
+
+class MonthNameTests(unittest.TestCase):
+    def names(self, months):
+        from template_starter_charts import _short_months
+        return " ".join(name for name, _ in _short_months([(month, ["1"]) for month in months.split()]))
+
+    def test_the_months_of_a_year_are_short_where_nobody_can_mistake_them(self):
+        for months, shown in (("January February March April May June July August September October November December", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"),
+                              ("janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "jan fév mar avr mai juin juil aoû sep oct nov déc"),
+                              ("Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık", "Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara")):
+            with self.subTest(shown):
+                self.assertEqual(self.names(months), shown)
+        for months in ("Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "leden únor březen duben květen červen červenec srpen září říjen listopad prosinec", "فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند",
+                       "Alvarez Brown Chen Dubois Eriksson Fernandez Goldberg Hoffmann Ivanova Johnson"):
+            with self.subTest(months):
+                self.assertEqual(self.names(months), months)
+
+
+class RingTests(unittest.TestCase):
+    def test_no_arrow_starts_or_ends_below_a_box(self):
+        from template_starter_sections import _cycle_geometry
+        for count in (3, 4, 5, 6):
+            places, arrows = _cycle_geometry(count)
+            half, tall = (15 if count == 6 else 17), 9
+            boxes = [(x - half, x + half, y - tall, y + tall) for x, y in places]
+            self.assertEqual((len(places), len(arrows)), (count, count))
+            for index, one in enumerate(boxes):
+                for other in boxes[index + 1:]:
+                    self.assertTrue(one[1] <= other[0] or other[1] <= one[0] or one[3] <= other[2] or other[3] <= one[2], (count, one, other))
+            for x1, y1, x2, y2, _ in arrows:
+                for left, right, top, bottom in boxes:
+                    for x, y in ((x1, y1), (x2, y2)):
+                        self.assertFalse(left < x < right and top < y < bottom, (count, x, y))
 
 
 if __name__ == "__main__":

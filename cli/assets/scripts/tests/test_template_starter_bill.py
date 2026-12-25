@@ -273,5 +273,134 @@ class BillTests(unittest.TestCase):
             self.assertEqual(len(maker.remarks), mistakes, title)
 
 
+class DiscountTests(unittest.TestCase):
+    """What an independent review found on 24 December 2026: with a discount in the notes, 6 of 10 bills had a wrong total."""
+
+    def test_every_discount_is_taken_off_or_asked_about(self):
+        cases = re.split(r"(?m)^=== ", (Path(__file__).parent / "fixtures" / "starter-discounts.txt").read_text(encoding="utf-8"))[2:]
+        self.assertGreater(len(cases), 80)
+        for case in cases:
+            head, notes = case.split("\n", 1)
+            name, kind, sums, mistakes = (part.strip() for part in head.split("|"))
+            with self.subTest(name):
+                read = facts.read_facts(notes)
+                content, maker = facts.content_of(read, kind, facts._language(read))
+                page = render_starter(content, Path("."))
+                self.assertEqual("; ".join(facts._worked_out(page.html)), sums)
+                self.assertEqual(len([*maker.remarks, *(note for note in page.notes if note not in page.hints)]), int(mistakes))
+
+    def test_the_line_that_the_page_adds_is_told(self):
+        page, wrong, tips = made("- Table: £340\n- Chairs: 6 x £55, 10% off\n")
+        self.assertIn("−£33", page.html)
+        self.assertEqual(wrong, [])
+        self.assertIn('takes 10% off "Chairs: £330", which leaves £297', str(tips))
+
+    def test_a_discount_that_only_a_sentence_names_is_a_mistake(self):
+        _, wrong, _ = made("You get 10% off the chairs.\n\n- Table: £340\n- Chairs: 6 x £55\n")
+        self.assertIn('Write "- Discount: 10%"', str(wrong))
+
+    def test_a_discount_on_a_condition_is_named_and_not_taken_off(self):
+        page, wrong, tips = made("Pay within 7 days and take 5% off.\n\n- Table: £340\n- Chairs: 6 x £55\n")
+        self.assertEqual((below(page), wrong), (["£670"], []))
+        self.assertIn("only in a certain case", str(tips))
+
+    def test_another_total_in_a_sentence_is_told(self):
+        self.assertIn("a sentence names £700, and the lines add up to £670", str(made("The total is £700.\n\n- Table: £340\n- Chairs: 6 x £55\n")[2]))
+
+    def test_a_bill_without_tax_says_nothing_about_it(self):
+        for said in ("none", "no", "0", "0%", "keine"):
+            with self.subTest(said):
+                page, wrong, _ = made(f"tax: {said}\n- Table: £340\n- Chairs: 6 x £55\n")
+                self.assertEqual((below(page)[-1], wrong), ("£670", []))
+        self.assertIn("the school is exempt", made("tax: No sales tax, the school is exempt\n- Table: £340\n- Chairs: 6 x £55\n")[0].html)
+
+    def test_the_word_discount_is_written_in_the_language_of_the_bill(self):
+        html = made("- Mesa: 340 €\n- Sillas: 6 x 55 €\n- Sillas discount: 10%\n", "es")[0].html
+        self.assertIn("Descuento", html)
+        self.assertNotIn("discount", html.split("<main")[1])
+
+
+class OtherMoneyTests(unittest.TestCase):
+    """A finding of the review of pull request 6: €100 was taken off $500, and $400 was left."""
+
+    def bill(self, lines, language="en"):
+        made, maker = facts.content_of(facts.read_facts(f"# Quote 12\n- To: Ann Lee\n{lines}\n"), "invoice", language)
+        text = re.sub(r"<[^>]+>", " ", render_starter(made, ".").html.split("</head>")[1])
+        return " ".join(text.split()), maker
+
+    def test_a_payment_in_another_currency_is_not_taken_off(self):
+        for work, paid in (("$500", "€100"), ("500 €", "CHF 100"), ("₹5,000", "$20"), ("CA$500", "US$100"), ("500 zł", "100 €"), ("۵۰۰٬۰۰۰ تومان", "$10")):
+            shown, maker = self.bill(f"- Work: {work}\n- Deposit paid: {paid}")
+            self.assertIn(f"Deposit paid {paid}", shown)
+            self.assertNotIn("Still to pay", shown, (work, paid))
+            self.assertTrue(any("another currency" in fix for fix in maker.remarks), (work, paid))
+
+    def test_the_same_money_in_another_form_is_taken_off(self):
+        for work, paid, left in (("$500", "USD 100", "$400"), ("500 €", "100 EUR", "400 €"), ("300 zł", "100 PLN", "200 zł"), ("CHF 500", "CHF 100 on 3 May", "CHF 400")):
+            shown, maker = self.bill(f"- Work: {work}\n- Deposit paid: {paid}")
+            self.assertIn(f"Still to pay {left}", shown)
+            self.assertEqual(maker.remarks, [])
+
+    def test_the_worth_that_the_notes_give_is_taken_off(self):
+        shown, maker = self.bill("- Work: $500\n- Deposit paid: €100 ($108)")
+        self.assertIn("Deposit paid (€100) −$108 Still to pay $392", shown)
+        self.assertEqual(maker.remarks, [])
+
+    def test_the_worth_is_read_whole_and_only_where_it_is_said(self):
+        """What a tester found in the first repair: "060 €" for "1 060 €", and a rate of $1.08 taken for the payment."""
+        for work, paid, left in (("5 000 €", "1 000 CHF (1 060 €)", "3 940 €"), ("45 000 kr", "1 000 € (11 200 kr)", "33 800 kr"), ("500 zł", "100 € (430 zł)", "70 zł"), ("50,000円", "$100 (15,000円)", "35,000円"),
+                                 ("$500", "€100 (about $108)", "$392"), ("$500", "€100 (3 May 2027, bank transfer, $108)", "$392")):
+            shown, maker = self.bill(f"- Work: {work}\n- Deposit paid: {paid}")
+            self.assertIn(f"Still to pay {left}", shown)
+            self.assertEqual(maker.remarks, [], (work, paid))
+        self.assertIn("(€100, 3 May 2027, bank transfer) −$108", shown)
+        for remark in ("rate $1.08", "€1 = $1.08", "card fee $3", "20% of $500", "of the $500", "$392 left", "leaves $392 to pay", "agreed deposit was $150", "first of 3 payments, $150 each"):
+            shown, maker = self.bill(f"- Garden work: $500\n- Deposit paid: €100 ({remark})")
+            self.assertNotIn("Still to pay", shown, remark)
+            self.assertIn("another currency", maker.remarks[0], remark)
+
+    def test_one_currency_written_in_two_ways_is_one(self):
+        for work, paid, left in (("Rs 12,000", "PKR 5,000", "Rs 7,000"), ("KD 500", "100 dinars", "KD 400"), ("500 MAD", "100 DH", "400 MAD"), ("CAD 9,000", "$1,500", "CAD 7,500"), ("S$500", "$100", "S$400"), ("5 000 kr", "1 000 SEK", "4 000 kr")):
+            shown, maker = self.bill(f"- Work: {work}\n- Deposit paid: {paid}")
+            self.assertIn(f"Still to pay {left}", shown)
+            self.assertEqual(maker.remarks, [], (work, paid))
+
+    def test_the_currency_may_stand_in_the_heading_of_the_column(self):
+        for heading, paid in (("Amount ($)", "€100"), ("Amount (USD)", "€100"), ("Amount (in €)", "$100"), ("Amount ($ thousand)", "$100")):
+            notes = f"\n| Item | {heading} |\n|---|---|\n| Doors | 300 |\n| Fitting | 200 |\n\n- Deposit paid: {{}}"
+            shown, maker = self.bill(notes.format(paid))
+            self.assertNotIn("Still to pay", shown, heading)
+            self.assertTrue(any("another currency" in fix for fix in maker.remarks), heading)
+        shown = self.bill("\n## Work\n| Item | Amount |\n|---|---|\n| Doors | $300 |\n\n## Material\n| Item | Price | Amount |\n|---|---|---|\n| Wood | $50 | $100 |\n| Deposit paid | $20 | €100 |")[0]
+        self.assertNotIn("Still to pay", shown, "another column says something else than the worth")
+        self.assertIn("Still to pay 400", self.bill("\n| Item | Amount ($) |\n|---|---|\n| Doors | 300 |\n| Fitting | 200 |\n\n- Deposit paid: $100")[0])
+        page = render_starter({"language": "en", "page": "invoice", "title": "Quote", "sections": [{"type": "table", "columns": ["Item", "Amount ($)"], "rows": [["Doors", "300"], ["Fitting", "200"]], "sum": "Amount ($)", "paid": [["Deposit", "€100"]]}]}, ".")
+        self.assertTrue(any("another currency" in note for note in page.notes))
+
+    def test_a_balance_that_the_page_does_not_show_is_named(self):
+        self.assertIn("Still to pay $392", self.bill("- Amount due: $392\n- Work: $500\n- Deposit paid: €100\n- Still to pay: $392")[0])
+        for line in ("Still to pay: €360", "Still to pay: $700", "Balance due on completion: $392"):
+            shown, maker = self.bill(f"- Work: $500\n- Deposit paid: €100\n- {line}")
+            self.assertTrue(any(line in fix for fix in maker.remarks), line)
+
+    def test_what_is_left_to_pay_may_be_said_in_the_notes(self):
+        shown, maker = self.bill("- Work: $500\n- Deposit paid: €100\n- Still to pay: $392")
+        self.assertIn("Total $500 Deposit paid €100 Still to pay $392", shown)
+        self.assertEqual(maker.remarks, [])
+        self.assertIn("as the notes say it", " ".join(maker.tips))
+
+    def test_one_payment_in_other_money_leaves_the_rest_open_too(self):
+        shown, maker = self.bill("- Work: $500\n\n## Payments received\n- Bank transfer: €100\n- Cash: $50")
+        self.assertIn("Bank transfer €100 Cash $50", shown)
+        self.assertNotIn("Still to pay", shown)
+
+    def test_a_table_written_as_data_is_checked_as_well(self):
+        table = {"type": "table", "columns": ["Item", "Amount"], "rows": [["Doors", "$300"], ["Fitting", "$200"]], "sum": "Amount"}
+        for paid, noted in (("€100", True), ("100 pounds", True), ("$100", False)):
+            page = render_starter({"language": "en", "page": "invoice", "title": "Quote", "sections": [{**table, "paid": [["Deposit", paid]]}]}, ".")
+            self.assertEqual(any("another currency" in note for note in page.notes), noted, paid)
+            self.assertEqual("$400" in page.html, not noted, paid)
+
+
 if __name__ == "__main__":
     unittest.main()

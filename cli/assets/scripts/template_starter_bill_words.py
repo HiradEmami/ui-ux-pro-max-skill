@@ -7,11 +7,12 @@ unclear is work, and ``Name.unsure`` says so, because a line that is counted wro
 - ``judge(name, rest) -> Name``: the kind of a line and why nobody can be sure.
 - ``beside_costs(name)``, ``is_budget(name)``, ``is_left(name)``: what stands beside a list of costs and is none of them.
 - ``each(text)``, ``is_rate(unit)``: "per hour", "je 35 €", "each": a price for one.
+- ``reduction(text)``: "10% off", "mit 20 % Rabatt", "diskaun 10%", with what stands before and behind it.
 """
 
 import re
 
-from template_starter_figures import TAX, is_discount, plain_digits
+from template_starter_figures import INCLUDED, TAX, is_discount, plain_digits
 
 
 # Every word stands under what it means. The letters are used in the patterns below.
@@ -122,6 +123,55 @@ def codes(name, language=""):
     return "".join(found)
 
 
+# A percentage with the word that takes it off, on either side: "10% off", "less 10%", "remise de 10 %", "%10 indirimli".
+_OFF = "|".join([*sorted(map(re.escape, filter(None, _WORDS["o"].split(", "))), key=len, reverse=True), r"\w*rabatt\w{0,2}", r"\w*korting", r"rabat\w{0,3}", r"скидк\w*", r"знижк\w*", r"zniżk\w*", r"indirim\w{0,3}",
+                 r"discounted|reduced|cheaper|reduziert|ermäßigt|günstiger|rebajad[oa]s?|réduit\w*|scontat[oaie]|zľav\w*|slev\w*|zlev\w*|تخفیفی"])
+SHARE = r"(?:\d+(?:[.,٫]\d+)?\s*(?:[%٪]|(?:per ?cent|prozent|por ?cien(?:to)?|por ?cento|pour ?cent|per ?cento|procent|persen|peratus|процент\w*)\b|درصد|بالمئة|بالمائة|प्रतिशत|فیصد)|[%٪]\s*\d+(?:[.,٫]\d+)?)"
+_LINK = r"(?:(?:with|after|at|by|a|an|the|our|your|now|mit|nach|einem|dem|unserem|con|después de|tras|un|una|el|del|avec|après|une|la|com|depois de|um|dopo|met|na|een|po|z|med|efter|dengan|selepas|setelah|со|с|после|ile|sonra|với|sau|با|بعد از|پس از|بعد|مع)\s+)"
+_REDUCED = re.compile(rf"(?<![^\W\d_])(?P<lead>{_LINK}{{0,3}})(?:(?P<first>{_OFF})(?![^\W\d_])(?:[\s:,(]*(?:(?:of|de|von|di|da|van|på|sebanyak|sebesar|um|by)\s+)?)|(?P<minus>[-−–]\s?))?(?P<share>{SHARE})(?:\s*(?:(?:de|di|d['’]|of|ein|the)\s*)?(?P<last>{_OFF})(?![^\W\d_]))?", re.IGNORECASE)
+_DONE = re.compile(r"\b(?:after|already|nach|bereits|schon|après|déjà|después|tras|ya|dopo|già|depois|já|na|al|reeds|po|już|efter|selepas|setelah|sudah|telah|после|уже|sonra|sau|đã)\b|بعد|پس از|قبلا|بالفعل|के बाद|पहले से", re.IGNORECASE)
+
+
+_LESS = re.compile(r"less|off|minus|abzüglich|abzgl|moins|menos|meno|tolak|минус|منهای|ناقص", re.IGNORECASE)
+
+
+class Reduction:
+    """A percentage that is taken off, and the words around it. ``done`` says that the price beside it holds it already."""
+
+    def __init__(self, text, found):
+        self.share, self.words = found["share"], text[found.start():found.end()].strip(" ,;:(-–—")
+        self.percent = float(re.search(r"\d+(?:[.,٫]\d+)?", plain_digits(self.share))[0].replace(",", ".").replace("٫", "."))
+        self.before, self.behind = text[:found.start()].rstrip(), text[found.end():].lstrip()
+        self.noun = bool(found["first"]) and not _LESS.fullmatch(found["first"]) and bool(re.search(r"[^\W\d_]\Z", self.before)) and not found["lead"]       # "Chairs discount 10%"
+        self.done = bool(_DONE.search(found["lead"]) or _DONE.search(self.behind[:24]) or INCLUDED.search(text))
+
+    def rest(self):
+        """The text without the reduction."""
+        before, behind = self.before.rstrip(" ,;،؛(–—-"), self.behind
+        if self.before.endswith("(") and behind.startswith(")"):
+            behind = behind[1:]
+        elif self.before.count("(") > self.before.count(")") and before.count("(") == before.count(")"):       # "(10% off, six of them)"
+            before += " ("
+        return re.sub(r"\(\s*[,;]?\s*\)", "", f"{before}{'' if not behind or re.match(r'[:,;،؛).]', behind) else ' '}{behind}").strip(" ,;،؛")
+
+
+def reduction(text):
+    """Find "10% off" and the like in a text. None when a percentage is a tax, a deposit or part of a name."""
+    for found in _REDUCED.finditer(plain_digits(text)):
+        if (found["first"] or found["last"] or found["minus"]) and 0 < float(re.search(r"\d+(?:[.,٫]\d+)?", found["share"])[0].replace(",", ".").replace("٫", ".")) < 100:
+            return Reduction(text, found)
+    return None
+
+
+_BY = re.compile(r"\bbei (?:\w+er |vor)?(?:zahlung|barzahlung|vorkasse|abholung|abnahme)\b|\b(?:for|with) (?:cash|prompt|early|immediate) payment\b|\bpour (?:un |tout )?(?:paiement|règlement) (?:comptant|immédiat|anticipé)|\bpor (?:pago|pagar) (?:al contado|en efectivo|anticipado)|\bfor cash\b|\b(?:si|se)\s+(?:(?:vous|usted|lei|você|o cliente)\s+)?(?:pag|pay|règl|sald|abon)\w*|\w+s[ea]n[iı]z\b|\bpagando\b|\bpagamento (?:à vista|immediato|in contanti)|(?:देने|करने|भुगतान) पर|現金(?:払い)?(?:なら|で)", re.IGNORECASE)
+
+
+def conditional(text, language=""):
+    """Say whether a discount in a sentence holds only for somebody who pays early or in a certain way."""
+    text = text if language[:2] == "nl" else re.sub(r"\bals\b", " ", text, flags=re.IGNORECASE)       # "Als Stammkundin" is no condition in German
+    return any(pattern.search(text) for pattern in (_IF, _WITHIN, _EARLY, _BY))
+
+
 # What a line says about the bill without being a part of it. Each kind has its reason, which the message to the author names.
 _BESIDE = [
     ("it is a price nobody pays here", re.compile(
@@ -192,8 +242,10 @@ def _judge(name, rest, language):
     minus_word = re.match(r"\W*(?:less|minus|abzüglich|abzgl|moins|menos|meno|tolak|минус)\b", bare, re.IGNORECASE)
     off = is_discount(bare) and not (minus_word and not closed and not is_discount(bare[minus_word.end():])) or re.match("f*oq", said) or closed and bool(re.search("[oc]", core)) and not re.search("[dpa]", core) or percent and "o" in core and not tax
 
-    conditional = _WITHIN.search(whole) or _IF.search(whole)
-    if off and (_EARLY.search(whole) and (conditional or not _SKONTO.match(bare)) or percent and conditional):
+    if off and not minus and re.match(r"f*[tnm][^wio]*[wif]+o", said):       # "Total after discount" is a sum, and "Total discount" is not
+        return Name("sum")
+    maybe = _WITHIN.search(whole) or _IF.search(whole)
+    if off and (_EARLY.search(whole) and (maybe or not _SKONTO.match(bare)) or percent and maybe):
         return Name("beside", "it holds only for somebody who pays early or in a certain way")
     if _PENALTY.search(bare) and not off:
         if _IF.search(whole) or _WITHIN.search(whole) or _AFTER.search(whole):
@@ -264,9 +316,14 @@ def _judge(name, rest, language):
     return Name("work")
 
 
+# "5% off the whole order" and "auf alles" are for everything.
+_ALL = re.compile(r"(?:all\w*|everything|whole|entire|complete|order|total|bill|invoice|quote|work|job|rest|because|ganz\w*|gesamt\w*|auftrag|bestellung|rechnung\w*|weil|todo|toda|todos|todas|pedido|presupuesto|factura|porque|tout\w*|ensemble|commande|devis|parce|tutto|tutta|ordine|preventivo|perché|tudo|encomenda|orçamento|alles|bestelling|omdat"
+                  r"|semua|seluruh|keseluruhan|pesanan|tempahan|kerana|karena|sebab|auf|off|the|and|und|con|los|las|les|des|for|your|our|per|bei|sur|del|der|die|das|den|dem|wszystko|całość|zamówienie|весь|всё|все|заказ|hepsi|tüm|tümü|sipariş|tất|cả|همه|کل|سفارش|الكل|كل|الطلب|सभी|पूरे)", re.IGNORECASE)
+
+
 def goal(name):
     """The words that say what a discount is for: "Logo" in "Logo discount", nothing in "Family discount"."""
-    words = [word for word in re.findall(r"[^\W\d_]{3,}", name) if codes(word) == "?"]
+    words = [word for word in re.findall(rf"[{_EAST}]{{2,}}|[^\W\d_]{{3,}}", name) if set(codes(word)) == {"?"} and not _ALL.fullmatch(word)]
     return "" if any(_WHO.fullmatch(word) for word in words) else " ".join(words)
 
 

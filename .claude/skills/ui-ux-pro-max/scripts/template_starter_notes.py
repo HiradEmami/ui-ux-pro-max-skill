@@ -45,7 +45,7 @@ class Facts:
 
 _SETTINGS = {
     "name": "name", "business": "name", "brand": "name", "date": "date", "period": "date", "title": "title", "language": "language", "lang": "language", "kind": "kind", "page": "kind", "layout": "kind",
-    "color": "color", "colour": "color", "picture": "picture", "image": "picture", "photo": "picture", "type": "type", "font": "type", "mode": "mode", "tax": "tax", "pick": "pick", "caption": "caption",
+    "color": "color", "colour": "color", "picture": "picture", "image": "picture", "photo": "picture", "type": "type", "font": "type", "mode": "mode", "tax": "tax", "pick": "pick", "caption": "caption", "strips": "strips", "strip": "strips",
 }
 _ALWAYS = ("language", "kind", "color", "picture", "type", "mode")      # these are settings wherever they stand; "Date: Saturday" under a title is a fact
 # "Latte:$4" and "叉燒飯:$48" have no blank behind the colon, and "10:30" and "https://" are no names.
@@ -179,7 +179,8 @@ def _blocks(lines, top=False):
             return False
         name, value = _FIELD.match(lines[index]).groups()
         beside = any(0 <= place < len(lines) and fields[place] for place in (index - 1, index + 1))
-        return beside or top and len(value) < 60 and len(name.split()) < 4 or bool(way_to_reach(name, value)) or split_amount(value) is not None
+        said = re.search(r"(?:\S+\s+){4,}\S+[.!]\Z", value)       # "He is shy: please do not try to catch him." is a sentence too
+        return beside or top and len(value) < 60 and len(name.split()) < 4 and not said or bool(way_to_reach(name, value)) or split_amount(value) is not None
 
     def goes_on(index, item):
         """Say whether a line without a mark, right below an item, is more of that item and no line of its own."""
@@ -332,6 +333,10 @@ def _settings(lines):
         head = _HEADING.match(line)
         if head and len(head[1]) == 1 and not title:
             title = head[2]
+            above = [other.strip() for other in kept if other.strip()]
+            if above and len(" ".join(above)) <= 160 and not any(_is_listed(other) or _FIELD.match(other) or _HEADING.match(other) or other[0] in ">!|" for other in above):       # "With great sadness we announce the death of"
+                settings["above"] = "\n".join(above)
+                kept.clear()
         else:
             kept.append(line if not head or len(head[1]) > 1 else f"## {head[2]}")
     return settings, title, kept
@@ -467,7 +472,7 @@ def quiz_notes(text):
 # Names, amounts and times -----------------------------------------------------------------------------------
 
 # The dot of "MwSt. 19%", "Dr. Lee" and "St. Mary" ends no sentence.
-_SHORTENED = re.compile(r"\b(?:mwst|ust|inkl|exkl|zzgl|abzgl|ca|nr|nos?|st|str|dr|mr|mrs|ms|prof|tel|std|stk|art|pos|vol|min|max|approx|incl|excl|qty|apt|dept|avda?|núm|sra?|ul|al|godz|szt|jln?|hj|kg|co|ltd|inc|jr|rev|bzw|evtl|gem|lt|sigg?|dott|mme|mlle|vs|etc|rd|ave?|blvd|bd|kl|sv|sf|sto?a?|pl|nám|tř|hr|hl|mt|sgt|capt|gen|ing|mgr|dipl|mag|tlf|tfn|kap|kath|ev|pp?|г|ул|пр|д|св|тел|руб|шт|[^\W\d_])\.\Z", re.IGNORECASE)
+_SHORTENED = re.compile(r"\b(?:rs|rp|tk|kr|fr|sh|ksh|tsh|ush|mwst|ust|inkl|exkl|zzgl|abzgl|ca|nr|nos?|st|str|dr|mr|mrs|ms|prof|tel|std|stk|art|pos|vol|min|max|approx|incl|excl|qty|apt|dept|avda?|núm|sra?|ul|al|godz|szt|jln?|hj|kg|co|ltd|inc|jr|rev|bzw|evtl|gem|lt|sigg?|dott|mme|mlle|vs|etc|rd|ave?|blvd|bd|kl|sv|sf|sto?a?|pl|nám|tř|hr|hl|mt|sgt|capt|gen|ing|mgr|dipl|mag|św|ks|bł|tlf|tfn|kap|kath|ev|pp?|г|ул|пр|д|св|тел|руб|шт|[^\W\d_])\.\Z", re.IGNORECASE)
 _DASHED = re.compile(r"\s+[–—]\s*|\s+-\s+|\s+=\s+|\s+\|\s+|\t+|\s+(?:→|=>|->)\s+")
 _FROM = re.compile(r"(?:\b(?:19|20|1[34])\d\d|\d{1,2}[:.]\d\d(?:\s?[ap]\.?m\.?)?|\b\d{1,2}\s?[ap]\.?m\.?)\Z", re.IGNORECASE)
 _TILL = re.compile(r"(?:(?:19|20|1[34])\d\d|\d{1,2}[:.]\d\d|\d{1,2}\s?[ap]\.?m\b)", re.IGNORECASE)

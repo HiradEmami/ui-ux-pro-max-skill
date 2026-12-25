@@ -100,7 +100,7 @@ STYLE = """
 @container(max-width:27rem){.rows li{grid-template-columns:minmax(0,1fr)}}
 @container(width<28rem){.cols:not(.few) .val.on{--y:var(--over)}}
 @supports selector(::details-content){.data:not([open])::details-content{content-visibility:var(--shown,hidden)}.data:not([open])>summary{list-style-type:var(--sign,disclosure-closed);pointer-events:var(--press,auto)}}
-@media print{.data{display:var(--paper,none)}.few.cols{--lay:flex;--place:static;--move:none;--most:100%}.few .names .name{display:block!important;font-size:.82rem;hyphens:auto}
+@media print{.data{display:var(--paper,none)}.data.printed{--paper:block;--shown:visible;--sign:none}.few.cols{--lay:flex;--place:static;--move:none;--most:100%}.few .names .name{display:block!important;font-size:.82rem;hyphens:auto}
 .grid>.w5:has(.few.t2,.few.v4),.grid>.w7:has(+.w5 .few.t2,+.w5 .few.v4),.grid>.w6:has(.few.t4,.few.v5){grid-column:span 12}}
 """
 # From these widths on, in rem, a chart is laid out anew. They stand just under the widths that charts really have on
@@ -386,7 +386,7 @@ def _sums_line(section, rows, values, ctx, kind):
         parts.append((ctx.label("average"), average))
     mark = _highlight(section, rows, [values.number(cells[0]) for _, cells in rows], ctx) if section.get("highlight") not in (None, False, True, "") else None
     if mark is not None:
-        parts.append((rows[mark][0], f'{ctx.show(_half_up(shares[mark] * 100))}{"٪" if ctx.native else "%"}'))
+        parts.append((f'{ctx.plain(rows[mark][0])} / {ctx.label("total")}', f'{ctx.show(_half_up(shares[mark] * 100))}{"٪" if ctx.native else "%"}'))
     return '<dl class="sums">' + "".join(f"<div><dt>{ctx.text(name)}</dt><dd>{ctx.text(value)}</dd></div>" for name, value in parts) + "</dl>"
 
 
@@ -401,7 +401,7 @@ def _table(section, rows, series, values, ctx, paper=False):
         for name, cells in rows
     )
     head = "".join(f'<th scope="col" class="r">{ctx.text(name) if series else name}</th>' for name in heads)
-    return (f'<details class="data"{" open" if shown else ""}{" style=--paper:block" if paper else ""}><summary>{escape(ctx.label("numbers"))}</summary>'
+    return (f'<details class="data{" printed" if paper else ""}"{" open" if shown else ""}><summary>{escape(ctx.label("numbers"))}</summary>'
             '<table>' + (f'<thead><tr><td></td>{head}</tr></thead>' if any(heads) else "") + f'<tbody>{body}</tbody></table></details>')
 
 
@@ -587,6 +587,19 @@ def _apart(columns, room):
     return beside and all(width <= slot + 1.2 for *_, width in (drawn[0], drawn[-1]))        # and none may leave the card
 
 
+_ABBREVIATED = re.compile(r"[^\W\d_]{4,}")
+
+
+def _short_months(rows):
+    """The months of a year as "Jan, Feb, Mar" below their columns, or they show only every second one. Two that begin alike keep four letters: "juin, juil"."""
+    names = [name for name, _ in rows]
+    if len(names) < 9 or not all(is_time(name) and _ABBREVIATED.fullmatch(name) or len(name) < 4 for name in names) or any(ord(char) > 0x52F for name in names for char in name) or not all(map(is_time, names)):
+        return rows
+    short = [name[:3] for name in names]
+    short = [name[:4] if short.count(name[:3]) > 1 else name[:3] for name in names]
+    return [(name, cells) for name, (_, cells) in zip(short, rows)] if len(set(short)) == len(set(names)) else rows
+
+
 def _columns(section, rows, values, ctx, table=True):
     series = _series_names(section, rows, ctx)
     numbers = [[values.number(value) for value in cells] for _, cells in rows]
@@ -599,7 +612,7 @@ def _columns(section, rows, values, ctx, table=True):
     single = len(series) < 2
     mark = _highlight(section, rows, [cells[0] for cells in numbers], ctx) if single else None
     # With a value on every column the axis only repeats them.
-    direct = single and len(rows) <= 8
+    direct = single and len(rows) <= 12
     if direct and low < 0:      # room for the value under the lowest column, above the names
         low -= 0.12 * (high - low)
     span = high - low
@@ -647,17 +660,19 @@ def _columns(section, rows, values, ctx, table=True):
             drawn.append((start, end, (number or 0) < 0, 0 if number is None else 1.04 * _ems(ctx.plain(values.show(cells[0])))))
         many += "".join(f" v{step}" for step, low_end in enumerate(_STEPS, 1) if not _apart(drawn, low_end - 0.75))
     table = table or " v" in many
-    word = max(longest_word(ctx.plain(name)) * (1.08 if index == mark else 1) for index, (name, _) in enumerate(rows)) + 0.32
+    below = _short_months(rows)
+    word = max(longest_word(ctx.plain(name)) * (1.08 if index == mark else 1) for index, (name, _) in enumerate(below)) + 0.32
     aside = 0.75 + (0 if direct else 0.92 * max(_ems(values.tick(tick)) for tick in ticks))
     layouts = [None if len(rows) < 4 or _size(low_end) * word * len(rows) <= low_end - aside else low_end - aside for low_end in _STEPS]
+    left_out = any(room is not None for low_end, room in zip(_STEPS, layouts) if 45 < low_end < 58)       # a sheet of paper is that wide, and nobody can open the table there
     many += " cut" if len(rows) < 4 and 0.9 * word * len(rows) > _STEPS[0] - aside else ""     # up to three names always stay, if need be with a word on two lines
     many += "".join(f" t{step}" for step, room in enumerate(layouts, 1) if room is not None)
     places = [(index + 0.5) / len(rows) for index in range(len(rows))]
-    names = _names(rows, [1 - place for place in places] if ctx.rtl else places, layouts, [mark or 0], ctx, bold=mark)
+    names = _names(below, [1 - place for place in places] if ctx.rtl else places, layouts, [mark or 0], ctx, bold=mark)
     thick = ' style="--before:.6rem;--after:.6rem"' if direct else "" if single else ' style="--thick:1.4rem"'
     return (f'{legend}<div class="cols{many}"{thick}>{axis}<div class="plot" role="img" aria-label="{_summary(section, rows, values)}">'
             f'{rules}{"".join(slots)}{marked}</div>{names}</div>'
-            + (_table(section, rows, series, values, ctx, not direct and len(rows) <= 31) if table else ""))
+            + (_table(section, rows, series, values, ctx, len(rows) <= 31 and (not direct or left_out)) if table else ""))
 
 
 def _rows(section, rows, values, ctx):
