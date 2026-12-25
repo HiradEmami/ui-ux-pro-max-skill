@@ -48,7 +48,7 @@ without facts is left out.
 
 | In the notes | On the page |
 | --- | --- |
-| Lines above the headline: `name:`, `date:`, `picture:`, `tax:`, `language:`, `color:`, `type:`, `mode:` | Settings. `picture` is one of the 47 drawings, the file name of a photo, or `[photo]` for an empty frame with a place for one. `language` is a code or an English name |
+| Lines above the headline: `name:`, `date:`, `picture:`, `tax:`, `language:`, `color:`, `type:`, `mode:`, `strips:` | Settings. `picture` is one of the 51 drawings, the file name of a photo, or `[photo]` for a place that says on the screen that a photo is missing. An empty one is not printed. `language` is a code or an English name |
 | `# Headline`, then one or two sentences | The first screen |
 | `## Heading` | A section |
 | `- Mon: $480`, three or more amounts of one kind | A chart. It gets a total where one makes sense: sales, costs, visitors or kilometres, but not somebody's weight, a balance, rents or prices. In doubt there is none. The point that the headline or the heading names, such as September, is the marked one and gets its share; otherwise the largest is marked, without a share |
@@ -59,7 +59,10 @@ without facts is left out.
 | `- 9:00: Doors open`, `- March 2023: ...` | A timetable |
 | `- Label: value` | A list of facts |
 | `1. First` | Numbered steps, drawn as a diagram in an explanation |
-| `- [ ] Book the hall`, `- [x] Send the letters` | A list to tick off |
+| `- [ ] Book the hall`, `- [x] Send the letters` | A list to tick off. On a notice a plain list, because nobody ticks off a line on a wall |
+| `- Reward: £50`, or a sentence such as `We offer a reward of 50 euros` on the notice of something lost | The amount in large figures below the headline |
+| `- Name: ______` | A line to write on by hand |
+| `strips: 0161 496 0123` above the headline of a notice or an invitation | Nine strips with these words at the bottom of the sheet, to cut between and tear off. `strips: yes` takes the first telephone number of the page |
 | `- Question? Answer` | Questions that open |
 | `- Phone: 0123 456 789`, `- Email: ...`, `- Camille: 0123 456 789, also at night` | Buttons for the first two ways to reach somebody, in the order of the notes, with the remarks beside them; links for the others. On an invoice plain lines with links |
 | `! Text`, also as `- ! Text` in a list | A box that stands out. Between two numbered steps it stands inside the step above it. Several in a row share one box |
@@ -79,10 +82,27 @@ under the sum and are not added. The same goes for the budget, what is left of i
 In a comparison every column with a total is checked. A list ends at a blank line when the lines below it are of another sort, such as the RSVP under a programme.
 
 An invitation shows its `date:` above the headline when neither the headline nor the first lines say it, and the address with it when `name:` holds one. A long one stands in two
-columns on a computer. The customer's address on a bill is broken into lines.
+columns on a computer. When the first sentence begins with the day that already stands above the headline, the day is cut there: `Saturday 18 September, behind the fire station.` becomes `Behind the fire station.`
+The `name:` stands at the end, as the hosts who sign. The customer's address on a bill is broken into lines.
 
-A notice about a lost or found animal has a place for its photo and no drawn animal, which would show the wrong one. A lost one is announced in a signal colour. On a CV the years of a job stand beside
-it, wherever its line names them: `- Hallam Fixings, warehouse: 2014 to 2021. Started as a picker.` or `- Staff nurse, Leeds (2021 - 2026)`.
+On an invitation and on the notice of something lost, a day at the end of the headline moves to the line above it: `# Lost: cat Tom, Saturday 8 May` becomes a short headline. Days and hours in the sentences
+of a notice are bold.
+
+A notice, an invitation and a memorial card fill their sheet of paper: the type, the photo and the drawing grow with the room that the words leave, and the rest of it is spread evenly. A long text becomes
+smaller until it fits, and a very long one takes a second sheet. In the headline of a notice one or two words before a colon are huge (`# Lost: our cat Tom`, `# MISSING: Luna, a black Labrador`), so
+that it can be read from afar. The number to call stands in a box of its own, with whose it is above it and "also at night" below it. A line that says only whom to call, such as
+`Questions? Call Ruth on 01632 960 555.`, becomes that box too. On the notice of something lost it stands below the animal, once. A reward stands in a box of its own, also when the notes
+say it in a sentence. Each heading keeps the ways to reach somebody that stand under it: the undertaker's number stays with the undertaker, and the number of a reference on a CV never stands
+beside that of the applicant. The hours of a week (`- Monday to Thursday: from 7:00 to 19:00`) are facts and no timetable.
+
+A line between the settings and the headline of an invitation or a memorial card, such as `With great sadness we announce the death of`, stands above the name. On other pages it is the first sentence.
+
+A notice says above the headline whose it is, from `name:`. When only one number can be called, the name stands above that number too. One about a lost or found animal has a place for its photo and no drawn animal, which would show the wrong one. A lost one is announced in a
+signal colour. A notice about a cut of water or power shows a tap or a plug with a sign that crosses it out. A line `Day: Saturday 20 February` above a timetable stands with the date, not among the hours.
+
+On a CV the years of a job stand beside it, wherever its line names them: `- Hallam Fixings, warehouse: 2014 to 2021. Started as a picker.`, `- Staff nurse, Leeds (2021 - 2026)` or `- Since 2019, City Hospital: nurse`.
+The telephone number and the mail address stand below the name. Short lists, such as languages and skills, stand in a column at the side when they fill it; otherwise the CV has one column with the headings beside it. A CV shows a photo when there is one, never a drawing. A page in memory of somebody is quiet: two twigs above the name, one line for each sentence, a maiden name in brackets smaller than the name, no
+drawing unless the notes ask for one, no coloured button and no line of dots. It is grey-blue or black unless the notes name a colour. A line such as `On behalf of the family` stands at the end, like a signature.
 
 The few words that the tool adds, such as "Total", are in the language of the page if it is one of the 21 languages with labels. A line `language: es` says which.
 Without it the command guesses from all the words of the notes. A page in another language, such as Swedish, Czech or Ukrainian, gets English words, not those of a
@@ -92,18 +112,24 @@ with real ones. The guide for agents therefore asks for the line.
 
 On paper nobody can click, so a link with words of its own prints its address behind them, once.
 
+When a line of the notes has no place on the page, the command names it in a `Note:`.
+
 ### Bills
 
 | In the notes | On the bill |
 | --- | --- |
 | `- Doors: 3 x $200`, `- 4 chairs: $20 each`, `- Cleaning (3 hours): $25 an hour`, `- Movers: 3 men x 6 hours x $20` | The amount, worked out |
 | A table with a quantity and a price, also `Guests` and `Price per guest` | The same table with a column for the amounts |
-| `- Discount: 10%`, `- 10% off: $78`, `- Refund: -$40`, `- Logo discount: 10%` | Taken off. The last one only from the line called Logo |
+| `- Discount: 10%`, `- 10% off: $78`, `- Refund: -$40` | Taken off the sum |
+| `- Logo discount: 10%`, `- Logo: $200, 10% off` | Taken off the line called Logo only, on a line of its own below it. `- Logo, 10% off: $180` counts as the price after the discount, and the command says so |
+| `Discount of 5% on everything` in a sentence only | Not counted, and named with a `Fix:` that shows the line to write |
 | `- Rush surcharge: 25%` | Added |
 | `- Delivery: free`, `- Shipping: [cost]` | Free counts as nothing. While a price is missing, the bill shows no total. A missing date or account number does not matter |
 | `tax: VAT 20%` above the headline, or `- VAT 20%` | Subtotal, tax and total |
+| `tax: none` | No tax, and no question about it |
 | `- VAT included: $26.83` | Below the total, not added |
 | `- Deposit paid: $300`, or lines below `## Payments received` | Taken off behind the tax. The box beside the title shows what is still to pay |
+| `- Deposit paid: €100` on a bill in dollars | Named, and not taken off, because nobody knows what it was worth. `- Deposit paid: €100 ($108)` takes off the $108. A line `- Still to pay: $392` is shown as it is |
 | `- Deposit: $300`, `- Balance on completion: $480` | Nobody has paid these yet, so they stand below the bill |
 | `- Total: $780`, `- Still to pay: $480` | Compared with the lines and not added |
 | `- Lights (optional): $80`, `- Hosting: $20 a month`, `- Late fee: $25 after 14 days`, `- 2% off if paid within 10 days` | Stands beside the bill and is not counted. The command says so |
@@ -185,7 +211,7 @@ under it, and a plan shows how many jobs are done.
 
 Without `--layout` the command chooses the kind from the sentence, says how it chose, and lists all kinds so that a wrong
 choice is easy to correct. The colours and the drawing always come from the sentence. A sad or grave subject starts in calm
-colours. A memorial page then gets a quiet drawing such as a candle, and every other kind starts without a picture.
+colours. It starts without a drawing; a memorial page has two twigs above the name.
 
 ### How well the guess works
 
@@ -223,8 +249,9 @@ command says which language to write in.
 | --- | --- |
 | `title` | The point of the page in one line, not its topic |
 | `text`, `eyebrow`, `buttons`, `note` | The rest of the first screen |
-| `picture` | One of the 47 drawings, `pattern`, or the file name of a photo (JPEG, PNG or WebP) on this computer, which is then embedded. A picture from the web is never fetched. `"none"` leaves it out. A `numbers` page starts with its figures and shows no picture; a photo there goes into a `gallery` section |
-| `look.color` | One of 12 colour sets, or a hex colour. Shades are worked out so that text stays readable |
+| `contact` | On a `person` page only: the lines below the name, such as `["Phone", "0161 496 0123"]` |
+| `picture` | One of the 51 drawings, `pattern`, or the file name of a photo (JPEG, PNG or WebP) on this computer, which is then embedded. A picture from the web is never fetched. `"none"` leaves it out. A `numbers` page starts with its figures and shows no picture; a photo there goes into a `gallery` section |
+| `look.color` | One of 12 colour sets, a plain word such as `green`, or a hex colour. Shades are worked out so that text stays readable. `black and white` has no hue at all, for whoever prints without colour |
 | `look.type` | `friendly`, `plain`, `classic` or `poster`, all from fonts already installed on the reader's device |
 | `look.mode` | `light`, `dark` or `auto`, which follows the reader's device |
 | `sections` | Any section types, in any order; `--starters` shows one line for each |
@@ -243,7 +270,7 @@ no other place shows them.
 - **Arithmetic.** `"total": true` on a columns, bars or line chart with one value per point adds the total, the average (only over days, months or years) and
   the share of the point named in `highlight`. On a share chart it adds the total. `"sum": "Amount"` on
   a table adds a column up, and `"tax": "VAT 20%"` beside it (or a list of two taxes) writes the subtotal, the tax and the total.
-  `"paid": [["Deposit", "$300"]]` takes off behind the tax what came in already. A row
+  `"paid": [["Deposit", "$300"]]` takes off behind the tax what came in already. A payment in another currency is named and not taken off; `"left": "$392"` then says what is still to pay. A row
   that is itself a sum of rows above it, such as a subtotal or a net amount, is not counted again. When one amount of an added-up table has cents, all of them show cents. Shares worked out from amounts always make 100; percentages the author wrote stay as written. A total that
   would be wrong, such as a sum of percentages or of kilograms and grams, is left out and the command says so. Numbers are read
   the way the language writes them, so `1.250,50` is right in German and `1,250.50` in English. Where `1,250` could be both, the
@@ -266,7 +293,9 @@ no other place shows them.
   in the list or a name, such as `C` for Vitamin A, Vitamin C and Vitamin D.
 - **Dead ends.** A link that leads nowhere is reported: an empty one, `#`, `https://`, `yourwebsite.com`, or a section that does
   not exist. `bakery.co.uk/shop` gets its `https://`. A button whose address is still in `[brackets]` gets a dashed ring.
-- **Printing.** The examples of 13 kinds, among them the invitation, invoice, menu, notice, quiz and trip, fit one sheet of A4 in
+- **Printing.** On an invitation, a notice, a page of links, a page in memory of somebody and a CV the size of the type follows the length of the text, from
+  70 to 145% of the usual one, so that the page fills its sheet and does not end on a second one. A photo gets the room that is left, and an empty place for one is not printed. In a trial with 186 such pages from
+  a model's notes 173 fitted one sheet. The rest have too much text for it and take two in the usual size. The examples of 13 kinds, among them the invitation, invoice, menu, notice, quiz and trip, fit one sheet of A4 in
   all three languages. A button prints with its address. One whose words hold the number prints as it is, and one whose address stands elsewhere
   on the page is left out. Answers print open. A chart whose columns have no
   room for all their names or values prints its table too; a line chart prints its axis and its marked values. A dark page prints dark text on white paper.
@@ -282,7 +311,7 @@ no other place shows them.
 | `--content FILE`, `-` or JSON | Read the words from a file, from standard input, or from the command itself |
 | `--language TAG`, `--rtl`, `--ltr` | Language and direction |
 | `--brand-color HEX`, `--palette-mode light\|dark` | The same as `look.color` and `look.mode` |
-| `--force` | Replace a page that was changed by hand. It never replaces a content file whose words were edited |
+| `--force` | Replace a page that was changed by hand, and with `--facts -` the notes beside it. Without it, notes that somebody wrote or changed are never replaced. A content file whose words were edited is never replaced |
 
 A page that this command wrote is replaced when its words are rendered again. A page someone changed by hand is kept
 unless you add `--force`. A new sentence never replaces a page with words of its own: without `--output` it writes `numbers-2.html`,
