@@ -398,6 +398,62 @@ def units(cells):
     return mixed, set().union(*sizes, *measures)
 
 
+# What a sign or a name of money may stand for. "$" on a bill from Toronto is a Canadian dollar, and "Rs" is written in five countries.
+_MAY_MEAN = tuple((re.compile(rf"(?<![^\W\d_])(?:{names})(?![^\W\d_])", re.IGNORECASE), frozenset(signs.split())) for names, signs in (
+    (r"US\$|USD|US dollars?", "USD"), (r"CA\$|CAD", "CAD"), (r"A\$|AUD", "AUD"), (r"S\$|SGD", "SGD"), (r"HK\$|HKD", "HKD"), (r"NZ\$|NZD", "NZD"), (r"MXN", "MXN"), (r"RD\$|DOP", "DOP"), (r"₱|PHP", "PHP"), (r"COP|CLP|ARS|UYU", "$$"),
+    (r"pesos?", "MXN DOP PHP $$"), (r"\$|dollars?", "USD CAD AUD SGD HKD NZD MXN DOP $$"), (r"₹|INR", "INR"), (r"PKR|LKR|NPR|MUR", "PKR"), (r"₨|rs\.?|rupees?", "INR PKR"), (r"EGP", "EGP"), (r"GBP|quid", "GBP"), (r"£|pounds?", "GBP EGP"),
+    (r"KWD|KD", "KWD"), (r"JOD|JD", "JOD"), (r"BHD|BD", "BHD"), (r"LYD|LD", "LYD"), (r"TND|DT", "TND"), (r"RSD|DIN", "RSD"), (r"dinars?|دينار|دینار|دنانير", "KWD JOD BHD LYD TND RSD"),
+    (r"AED|dhs", "AED"), (r"MAD", "MAD"), (r"dh|dirhams?|درهم", "AED MAD"), (r"SAR", "SAR"), (r"QAR", "QAR"), (r"OMR", "OMR"), (r"IRR|ریال", "IRR"), (r"﷼|riyals?|ريال", "SAR QAR OMR IRR"), (r"CHF", "CHF"), (r"FCFA|CFA|XOF|XAF", "CFA"),
+    (r"fr\.|francs?|franken", "CHF CFA"), (r"SEK", "SEK"), (r"NOK", "NOK"), (r"DKK", "DKK"), (r"Kč|CZK|korun\w?", "CZK"), (r"kr|kron(?:a|e|er|or)", "SEK NOK DKK"), (r"JPY|yen|円", "JPY"), (r"CNY|RMB|yuan|元", "CNY"), (r"¥", "JPY CNY"),
+    (r"zł|PLN|zl|zlot(?:y|ys|ych|e)", "PLN"), (r"ZAR|rands?", "ZAR"), (r"KSh|KES", "KES"), (r"shillings?", "KES TZS UGX")))
+
+
+def _coins(cell):
+    """The currencies that an amount may have, none when it names no currency."""
+    plain = _plain(cell)
+    named = [signs for name, signs in _MAY_MEAN if name.search(plain)]
+    if len(named) > 1 and frozenset.intersection(*named):       # "$9,000 CAD" is Canadian
+        return frozenset.intersection(*named)
+    return named[0] if named else frozenset(_around(cell)[0])
+
+
+def another_money(cell, others):
+    """Say whether an amount has another currency or another size than the others, such as €100 beside $500, so that nobody can take it from them."""
+    if not isinstance(cell, str):
+        return False
+    others = [other for other in others if isinstance(other, str) and re.search(r"\d", other)]
+    own, size, theirs = _coins(cell), _around(cell)[1], [_coins(other) for other in others]
+    if any(one and two and not one & two for one in theirs for two in theirs):       # the work itself has no sum
+        return False
+    return any(own and their and not own & their or size != _around(other)[1] for other, their in zip(others, theirs))
+
+
+def under_heading(cells, heading):
+    """The amounts of a column with the currency that only its heading names, such as "Amount ($)"."""
+    cells = [cell for cell in cells if isinstance(cell, str)]
+    known = [word for word in re.sub(r"[()\[\]]", " ", heading).split() if _coins(f"1 {word}") or _known(word.casefold(), _SCALES)]
+    return cells if any(_coins(cell) for cell in cells) else [" ".join([cell, *known]) for cell in cells]
+
+
+_WORTH = re.compile(
+    r"(?:(?:=|≈|~|that is|which is|which was|it was|worth|equals|equal to|equivalent to|about|around|approx\.?|approximately|circa|ca\.?|i\.e\.|c'est-à-dire|soit|environ|das sind|entspricht|umgerechnet|etwa|rund"
+    r"|equivale a|equivalentes? a|es decir|o sea|unos|pari a|cioè|isto é|ou seja|cerca de|czyli|około|ok\.|yaklaşık|sekitar|setara(?: dengan)?|kira-kira|iaitu|yaitu|معادل|یعنی|حدود|أي|ما يعادل|то есть|около|примерно|लगभग|यानी)\s*)+", re.IGNORECASE)
+
+
+def worth_in(remark, others):
+    """What a payment in other money was worth, when a remark says that and nothing else: "$108" in "3 May, about $108". Returns it and the rest."""
+    parts, found = [part.strip() for part in re.split(r"[,،;]\s+|\n", remark) if part.strip()], []
+    for part in parts:
+        bare = _WORTH.sub("", part, count=1).strip() if _WORTH.match(part) else part
+        plain = _plain(bare).casefold()
+        only = all(_known(word, _MONEY) or _known(word, _SCALES) or word == "us" for word in re.findall(r"[^\s\d.,'’٬٫+-]+", plain))
+        if only and _coins(bare) and read_number(bare) and not another_money(bare, others):       # and not "rate $1.08" or "$392 left"
+            found.append((bare, part))
+    if len(found) != 1:
+        return "", remark
+    return found[0][0], ", ".join(part for part in parts if part != found[0][1])
+
+
 _PERCENT = re.compile(r"[%٪]|\b(?:per ?cent|pct|prozent|por ?cien(?:to)?|por ?cento|pour ?cent|persen|peratus|yüzde|процент\w*)\b|درصد|بالمئة|بالمائة|في المئة|प्रतिशत|فیصد", re.IGNORECASE)
 
 

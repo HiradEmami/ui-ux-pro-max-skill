@@ -26,7 +26,7 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from template_starter import (
-    KINDS, _VARIANT_VOICES, _decoded, _example_name, _first_look, _page_path, _quoted, _shown, _stamp, _untouched, render_starter,
+    KINDS, _VARIANT_VOICES, _decoded, _example_name, _first_look, _own_notes, _page_path, _quoted, _shown, _stamp, _untouched, render_starter,
 )
 from template_starter_art import ART
 from template_starter_figures import (
@@ -1276,16 +1276,31 @@ def run(args, script="render_page.py"):
         output = source.with_name(f"{kind if stem.lower() in ('facts', 'notes', 'page') else stem}.html")
     else:
         output, number = Path(f"{kind}.html"), 2
-        while output.exists() and not (_untouched(output) and _same_page(output.with_suffix(".facts.md"), facts)) or not output.exists() and output.with_suffix(".facts.md").exists():
+        while output.exists() and not (_untouched(output) and _own_notes(output, output.with_suffix(".facts.md")) and _same_page(output.with_suffix(".facts.md"), facts)) or not output.exists() and output.with_suffix(".facts.md").exists():
             output, number = Path(f"{kind}-{number}.html"), number + 1
     if output.exists() and not args.force and not _untouched(output):
         raise FileExistsError(17, "File exists", _shown(output))
+    beside = output.with_suffix(".facts.md")
+    notes, words, before = source or beside, "", None
+    if source is None and notes.exists() and not args.force and not _own_notes(output, notes):
+        raise ValueError(f"{_shown(notes)} already exists, and somebody may have changed the words in it. To make the page from them, use --facts {_quoted(notes)}. "
+                         "To keep them and make another page, use --output for another file. --force replaces them.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    notes = source or output.with_suffix(".facts.md")
     if source is None:
         written = [f"{name}: {value}" for name, value in (("kind", kind), ("language", language)) if name not in facts.settings]
-        _save(notes, "\n".join(written + [facts.body]) + "\n")
-    _save(output, _stamp(page.html))
+        words = "\n".join(written + [facts.body]) + "\n"
+        before = notes.read_bytes() if notes.exists() else b""
+        _save(notes, words)
+    elif _own_notes(output, beside):       # made again from the words that the command wrote, which stay its own
+        words = beside.read_text(encoding="utf-8")
+    try:
+        _save(output, _stamp(page.html, words))
+    except OSError:       # the page is open in another program: its notes stay as they were too
+        if before:
+            notes.write_bytes(before)
+        elif before is not None:
+            notes.unlink()
+        raise
 
     pretend = [note for note in page.notes if "leads nowhere" in note and re.search(r"example\.(?:com|org|net)", note)]       # as the person wrote it
     wrong = [_place(note, content["sections"]) for note in (*maker.remarks, *(note for note in page.notes if note not in page.hints and note not in pretend and note not in short))]

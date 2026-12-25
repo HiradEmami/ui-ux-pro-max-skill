@@ -94,6 +94,48 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(said.startswith("Page: invitation.html is finished."), said)
         self.assertIn("10:30", (self.folder / "invitation.html").read_text(encoding="utf-8"))
 
+    def test_notes_that_somebody_changed_are_never_replaced(self):
+        """A finding of the review of pull request 6: the page was protected, and the notes beside it were not."""
+        page, notes = self.folder / "week.html", self.folder / "week.facts.md"
+        again = lambda words, *more: self.run_command(f"# Sales up 8%\n\n{words}\n", "-", "--layout", "report", "--output", "week.html", *more)
+        notes.write_text("my own notes\n", encoding="utf-8")
+        code, said, wrong = again("One.")
+        self.assertEqual((code, said, page.exists(), notes.read_text(encoding="utf-8")), (2, "", False, "my own notes\n"))
+        self.assertIn("--facts week.facts.md", wrong)
+        self.assertEqual(again("One.", "--force")[0], 0)
+        self.assertEqual(again("Two.")[0], 0, "the command may correct what it wrote itself")
+        notes.write_text(notes.read_text(encoding="utf-8") + "\nBy hand.\n", encoding="utf-8")
+        self.assertEqual(again("Three.")[0], 2)
+        self.assertEqual(self.run_command("", notes.name)[0], 0)
+        self.assertEqual(again("Three.")[0], 2, "the page shows them, and they are still somebody's own")
+        self.assertIn("By hand.", notes.read_text(encoding="utf-8"))
+
+    def test_notes_of_the_command_stay_its_own(self):
+        page, notes = self.folder / "week.html", self.folder / "week.facts.md"
+        again = lambda words, *more: self.run_command(f"# Sales up 8%\n\n{words}\n", "-", "--layout", "report", "--output", "week.html", *more)
+        self.assertEqual(again("One.")[0], 0)
+        self.assertEqual(self.run_command("", notes.name, "--brand-color", "#aa3300")[0], 0)
+        self.assertEqual(again("Two.")[0], 0, "a page made again from them does not make them somebody's own")
+        shown, said = page.read_bytes(), notes.read_bytes()
+
+        def locked(path, text, save=facts._save):
+            if Path(path).suffix == ".html":
+                raise PermissionError(13, "Permission denied", str(path))
+            save(path, text)
+        with patch.object(facts, "_save", locked):
+            self.assertEqual(again("Three.")[0], 2)
+            self.assertEqual(self.run_command("# New\n\nWords.\n", "-", "--layout", "report", "--output", "other.html")[0], 2)
+        self.assertEqual((page.read_bytes(), notes.read_bytes(), (self.folder / "other.facts.md").exists()), (shown, said, False), "a refused run leaves everything as it was")
+        self.assertEqual(again("Three.")[0], 0)
+
+    def test_changed_notes_get_a_page_beside_them_when_no_name_is_given(self):
+        first = "# Sales up 8%\n\nOne.\nTwo.\n"
+        self.run_command(first, "-", "--layout", "report")
+        notes = self.folder / "report.facts.md"
+        notes.write_text(notes.read_text(encoding="utf-8").replace("Two.", "Two, by hand."), encoding="utf-8")
+        self.assertIn("Page: report-2.html ", self.run_command(first, "-", "--layout", "report")[1])
+        self.assertIn("by hand", notes.read_text(encoding="utf-8"))
+
     def test_the_same_notes_twice_make_one_page_and_others_a_second(self):
         for title, expected in (("One", "notice.html"), ("One", "notice.html"), ("Two", "notice-2.html")):
             self.assertIn(f"Page: {expected} ", self.run_command(f"# {title}\n\nWords.\n", "-", "--layout", "notice")[1])

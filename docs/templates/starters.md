@@ -104,6 +104,7 @@ On paper nobody can click, so a link with words of its own prints its address be
 | `tax: VAT 20%` above the headline, or `- VAT 20%` | Subtotal, tax and total |
 | `- VAT included: $26.83` | Below the total, not added |
 | `- Deposit paid: $300`, or lines below `## Payments received` | Taken off behind the tax. The box beside the title shows what is still to pay |
+| `- Deposit paid: €100` on a bill in dollars | Named, and not taken off, because nobody knows what it was worth. `- Deposit paid: €100 ($108)` takes off the $108. A line `- Still to pay: $392` is shown as it is |
 | `- Deposit: $300`, `- Balance on completion: $480` | Nobody has paid these yet, so they stand below the bill |
 | `- Total: $780`, `- Still to pay: $480` | Compared with the lines and not added |
 | `- Lights (optional): $80`, `- Hosting: $20 a month`, `- Late fee: $25 after 14 days`, `- 2% off if paid within 10 days` | Stands beside the bill and is not counted. The command says so |
@@ -243,7 +244,7 @@ no other place shows them.
 - **Arithmetic.** `"total": true` on a columns, bars or line chart with one value per point adds the total, the average (only over days, months or years) and
   the share of the point named in `highlight`. On a share chart it adds the total. `"sum": "Amount"` on
   a table adds a column up, and `"tax": "VAT 20%"` beside it (or a list of two taxes) writes the subtotal, the tax and the total.
-  `"paid": [["Deposit", "$300"]]` takes off behind the tax what came in already. A row
+  `"paid": [["Deposit", "$300"]]` takes off behind the tax what came in already. A payment in another currency is named and not taken off; `"left": "$392"` then says what is still to pay. A row
   that is itself a sum of rows above it, such as a subtotal or a net amount, is not counted again. When one amount of an added-up table has cents, all of them show cents. Shares worked out from amounts always make 100; percentages the author wrote stay as written. A total that
   would be wrong, such as a sum of percentages or of kilograms and grams, is left out and the command says so. Numbers are read
   the way the language writes them, so `1.250,50` is right in German and `1,250.50` in English. Where `1,250` could be both, the
@@ -282,7 +283,7 @@ no other place shows them.
 | `--content FILE`, `-` or JSON | Read the words from a file, from standard input, or from the command itself |
 | `--language TAG`, `--rtl`, `--ltr` | Language and direction |
 | `--brand-color HEX`, `--palette-mode light\|dark` | The same as `look.color` and `look.mode` |
-| `--force` | Replace a page that was changed by hand. It never replaces a content file whose words were edited |
+| `--force` | Replace a page that was changed by hand, and with `--facts -` the notes beside it. Without it, notes that somebody wrote or changed are never replaced. A content file whose words were edited is never replaced |
 
 A page that this command wrote is replaced when its words are rendered again. A page someone changed by hand is kept
 unless you add `--force`. A new sentence never replaces a page with words of its own: without `--output` it writes `numbers-2.html`,

@@ -22,7 +22,7 @@ from template_shop_media import MAX_IMAGE_BYTES, _dimensions
 from template_starter_art import ART, ICONS, art_svg, icon_svg, pattern_svg
 from template_starter_charts import _ems, longest_word, render_chart
 from template_starter_figures import (
-    CURRENCY, FREE, INCLUDED, PHONE_NAME, decimal_sign, ends_in_its_sum, is_discount, is_money, is_percent, is_reference, is_total, own_decimals, parse_number, plain_digits, read_number, show_number, to_native, once_and_again, subtotals, lost_minus, TAKEN_OFF, totals_among, units, with_taxes, write_like,
+    CURRENCY, FREE, INCLUDED, PHONE_NAME, another_money, under_heading, decimal_sign, ends_in_its_sum, is_discount, is_money, is_percent, is_reference, is_total, own_decimals, parse_number, plain_digits, read_number, show_number, to_native, once_and_again, subtotals, lost_minus, TAKEN_OFF, totals_among, units, with_taxes, write_like,
 )
 from template_starter_words import label, primary
 
@@ -824,6 +824,7 @@ def _total_rows(rows, column, ctx):
 def _total(section, columns, rows, ctx):
     """Add up the column that ``sum`` names, so that no author has to calculate, and write it like its cells."""
     asked, tax, paid = section.take("sum", "total"), section.take("tax", "taxes"), section.take("paid", "deposit")
+    left_over = ctx.words(section.take("left"))       # what is still to pay, where the author has worked it out
     judged = section.take("counted")       # the bill reader has judged every line already, with more than its name and amount
     if not asked:
         if tax:
@@ -887,17 +888,26 @@ def _total(section, columns, rows, ctx):
     if not ctx.total and judged != "option":       # nobody pays option A and option B
         ctx.total, ctx.summed = lines[-1][1], (amounts[-1], bool(rates))
     settled = _settled(paid, sign, ctx) if paid else []
-    if settled:       # what came in already is taken off behind the tax
+    strange = [f"{name}: {amount}".strip(" :") for name, amount, _ in settled if another_money(amount, under_heading(cells, unit))]
+    end = len(lines) - 1
+    if strange:       # €100 cannot be taken off $500, so it is named and nothing is worked out
+        if not judged and not left_over:
+            ctx.warn(f'"{strange[0]}" has another currency or unit than "{ctx.words(columns[place])}", so the page does not take it off. Write in "paid" what it is worth there')
+        lines += [(ctx.text(name), amount) for name, amount, _ in settled] + [(escape(ctx.label("due")), left_over)] * bool(left_over)
+        ctx.due = left_over
+    elif settled:       # what came in already is taken off behind the tax
         cents = _CENTS.search(" ".join(plain_digits(amount) for _, amount in lines))
         settled = [(name, _evenly([amount], 0, cents[1])[0], number) for name, amount, number in settled] if cents else settled
         left = round(amounts[-1] - sum(number for _, _, number in settled), 6)
         left = write_like(left, cells, ctx.language, ctx.native, places=0 if left == int(left) and not cents else 2 if round(left, 2) == left else 3, unit=unit)
         lines += [*((ctx.text(name), f"−{amount}") for name, amount, _ in settled), (escape(ctx.label("due")), left)]
         ctx.due = left
+    if not strange or left_over:
+        end = len(lines) - 1
     blank = "".join("<td></td>" for _ in columns[place + 1:])
     span = f' colspan="{place}"' if place > 1 else ""
     return '<tfoot role="rowgroup">' + "".join(
-        f'<tr role="row"{"" if index == len(lines) - 1 else " class=mid" if index == whole else " class=part"}><th scope="row" role="rowheader"{span}>{name}</th>'
+        f'<tr role="row"{"" if index == end else " class=mid" if index == whole else " class=part"}><th scope="row" role="rowheader"{span}>{name}</th>'
         f'<td role="cell" class="r">{ctx.text(amount)}</td>{blank}</tr>' for index, (name, amount) in enumerate(lines)) + "</tfoot>"
 
 

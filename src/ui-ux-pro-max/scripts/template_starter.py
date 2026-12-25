@@ -78,7 +78,7 @@ _TITLE_BLANK = {"en": "[the main point in one line]", "fa": "[نکتهٔ اصل�
 
 _TOP_FIELDS = ("page", "language", "direction", "look", "site", "eyebrow", "title", "text", "buttons", "note", "picture", "caption",
                "role", "sections", "brief", "description")
-_MARK = re.compile(r"\n<!-- made by render_page\.py ([0-9a-f]{16}) -->\n\Z")
+_MARK = re.compile(r"\n<!-- made by render_page\.py ([0-9a-f]{16})(?: from ([0-9a-f]{16}))? -->\n\Z")
 
 
 class StarterPage(NamedTuple):
@@ -1119,8 +1119,13 @@ def render_starter(content, base_dir="."):
 
 # Command line -----------------------------------------------------------------------------------------------
 
-def _stamp(html):
-    return f'{html}\n<!-- made by render_page.py {sha256(html.encode("utf-8")).hexdigest()[:16]} -->\n'
+def _finger(text):
+    return sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _stamp(html, notes=""):
+    """Mark a page as made here, and with the ``notes`` that the command wrote beside it."""
+    return f'{html}\n<!-- made by render_page.py {_finger(html)}{f" from {_finger(notes)}" if notes else ""} -->\n'
 
 
 def _untouched(path):
@@ -1130,7 +1135,16 @@ def _untouched(path):
     except (OSError, UnicodeDecodeError):
         return False
     match = _MARK.search(text)
-    return bool(match) and sha256(text[:match.start()].encode("utf-8")).hexdigest()[:16] == match[1]
+    return bool(match) and _finger(text[:match.start()]) == match[1]
+
+
+def _own_notes(page, notes):
+    """Say whether the notes beside a page are exactly as the command wrote them. Whoever changed them since wants to keep them."""
+    try:
+        match = _MARK.search(page.read_text(encoding="utf-8"))
+        return bool(match and match[2]) and _finger(notes.read_text(encoding="utf-8")) == match[2]
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def _unedited(path):

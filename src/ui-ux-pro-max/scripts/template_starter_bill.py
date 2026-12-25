@@ -11,7 +11,7 @@ import re
 
 from template_starter_bill_words import OPTIONAL, Name, codes, comes_again, each, goal, is_rate, judge
 from template_starter_figures import (
-    FREE, INCLUDED, TAKEN_OFF, a_thousand, decimal_sign, is_money, is_percent, is_reference, is_total, plain_digits, read_number, show_number, units, uses_native_digits, with_taxes, write_like,
+    FREE, INCLUDED, TAKEN_OFF, a_thousand, another_money, under_heading, worth_in, decimal_sign, is_money, is_percent, is_reference, is_total, plain_digits, read_number, show_number, units, uses_native_digits, with_taxes, write_like,
 )
 from template_starter_notes import Facts, Item, Part, multiplied, priced_end, split_amount, split_name
 from template_starter_sections import MISSING, way_to_reach
@@ -83,7 +83,7 @@ class Line:
     def __init__(self, name, kind="work", number=None, cell="", remark="", cells=None):
         self.name, self.kind, self.number, self.cell, self.remark, self.cells = name, kind, number, cell, remark, cells
         self.said = Name(kind)       # what its name says, and what is unsure about it
-        self.below, self.fix = [], ""
+        self.below, self.fix, self.tabled = [], "", False       # whether it was a row of a table
 
     @property
     def called(self):
@@ -105,6 +105,7 @@ class Bill:
     def __init__(self):
         self.columns, self.rows, self.place = [], [], 0
         self.taxes, self.paid, self.notes = [], [], []
+        self.left = ""       # what is still to pay, as the notes say it, when a payment has another currency
         self.fixes, self.tips = [], []      # what the author has to correct, and what is good to know
         self.open = []      # work without a price
         self.option = False      # one of several bills to choose from
@@ -117,6 +118,8 @@ class Bill:
                 section["tax"] = self.taxes if len(self.taxes) > 1 else self.taxes[0]
             if self.paid:
                 section["paid"] = self.paid
+            if self.left:
+                section["left"] = self.left
         if self.notes:
             section["note"] = "\n".join(self.notes)
         return section
@@ -572,6 +575,7 @@ def read_bill(facts, language):
                 columns, amounts, _ = table
                 for line in read:
                     more = [cell for place, cell in enumerate(line.cells or []) if place != amounts and cell and cell != line.name]
+                    line.tabled = True
                     line.remark, line.cells = ", ".join(more) if line.kind != "group" else "", None
         if part.title and count > 1 and any(line.kind == "work" for line in read):
             lines.append(Line(part.title, "group"))
@@ -664,6 +668,15 @@ def _add_up(bill, lines, facts, reader, language, alone, parts_of=(), to_pay=())
     working = ("work", "free", "off", "more", "open")
     whole = sum(line.number for line in lines if line.kind in ("work", "free") and line.number)
     last = max((index for index, line in enumerate(lines) if line.kind in working), default=0)
+    charged = [line.cell for line in lines if line.kind in (*working, "net") and line.number is not None and re.search(r"\d", line.cell)]
+    charged = [cell for cell in charged if is_money(cell)] or under_heading(charged, bill.columns[bill.place] if alone and bill.columns else "")
+    paid_in = [line for line in lines if line.kind == "paid" and line.number]
+    for line in paid_in:
+        if not line.tabled and another_money(line.cell, charged):       # in a table the other columns say something else
+            worth, rest = worth_in(line.remark, charged)
+            if worth:       # "Deposit paid: €100 ($108)"
+                line.cell, line.remark, line.number = worth, ", ".join(filter(None, (line.cell.strip(" -−–()"), rest))), read_number(worth, reader.sign)
+    strange = [line for line in paid_in if another_money(line.cell, charged)]
 
     def show(number):
         return write_like(number, [money[0], *reader.like], language, False, places=0 if number == int(number) else 2)
@@ -712,8 +725,8 @@ def _add_up(bill, lines, facts, reader, language, alone, parts_of=(), to_pay=())
         if line.kind == "paid":
             if number:
                 bill.paid.append([line.called, line.cell.strip(" -−–()")])
-                line.number = abs(number)
-                paid += line.number
+                line.number = abs(line.number)
+                paid += 0 if strange else line.number
             continue
         if line.kind == "tax":
             share = _share(f"{line.name} {line.remark} {line.cell}")
@@ -755,7 +768,21 @@ def _add_up(bill, lines, facts, reader, language, alone, parts_of=(), to_pay=())
     rates = [_share(tax)[0] * (-1 if re.search(r"[-−]\s?\d", tax) else 1) for tax in bill.taxes if _share(tax)]
     numbers = with_taxes(round(before, 6), rates, money, language, False)[0]
     total = numbers[-1] if rates else round(before, 6)
-    due = round(total - sum(line.number for line in lines if line.kind == "paid" and line.number), 6)
+    due = round(total - sum(line.number for line in paid_in if not strange), 6)
+    if strange:       # nobody can take €100 from $500 without knowing what it was worth
+        stated = [line for line in said if line.kind == "due" and line.number is not None]
+        said, afterwards = [line for line in said if line not in stated], [line for line in lines[lines.index(strange[0]):] if line.kind == "work"]
+        named = f'"{strange[0].name}: {strange[0].cell.strip(" -−–()")}" has another currency or unit than the work'
+        if len({line.number for line in stated}) == 1 and not another_money(stated[0].cell, charged) and stated[0].number < total:
+            bill.left = stated[0].cell
+            bill.tips.append(f'{named}, so the page does not take it off. It shows "{stated[0].name}: {stated[0].cell}" as the notes say it')
+        else:
+            bill.fixes.append(f'{named}, so the page does not take it off and does not say what is still to pay. If the person said what it was worth in the currency of the work, write that in brackets behind it. '
+                              "If not, do not convert it yourself: write the payment as a sentence below the bill, and ask the person")
+            if stated:
+                bill.fixes.append(f'the page does not show "{stated[0].name}: {stated[0].cell}", because it does not fit the total of {show(total)}. Correct the line that is wrong')
+            elif len(afterwards) == 1:       # with money of one kind its amount would tell
+                bill.fixes.append(f'the bill adds "{afterwards[0].name}: {afterwards[0].cell}" to the work. If it is what is left to pay, call it "{label("due", language)}"')
     right = [*numbers, total, due, *sums, below, sum(line.number for line in lines if line.number and line.kind in ("work", "free"))]
     if due < 0 <= total:
         bill.fixes.append(f"more is paid ({show(total - due)}) than the lines add up to ({show(total)}). Correct the amount that is wrong")
