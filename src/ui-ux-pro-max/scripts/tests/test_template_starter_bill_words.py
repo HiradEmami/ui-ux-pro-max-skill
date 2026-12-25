@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from template_starter_bill_words import beside_costs, codes, each, is_budget, is_left, is_rate, judge
+from template_starter_bill_words import beside_costs, codes, conditional, each, is_budget, is_left, is_rate, judge
 from template_starter_notes import split_name
 
 # What is to be paid, in all or still.
@@ -213,6 +213,13 @@ class NameTests(unittest.TestCase):
         self.assertFalse(is_rate("for 3 nights"))
         self.assertEqual(each("je 35 €"), ("je", "35 €"))
         self.assertEqual(each("35 €"), ("", "35 €"))
+
+    def test_a_discount_on_a_condition(self):
+        for language, said in (("en", "5% off if paid within 7 days"), ("en", "3% for cash payment"), ("de", "Bei sofortiger Zahlung 3 % Nachlass"), ("de", "3 % Skonto, wenn Sie bar zahlen"), ("es", "5% de descuento si paga en efectivo"), ("fr", "5 % de remise si vous payez comptant"),
+                               ("pt", "5% de desconto se pagar em dinheiro"), ("tr", "Peşin öderseniz %5 indirim"), ("hi", "नकद देने पर 5% छूट"), ("ja", "現金払いなら5%割引")):
+            self.assertTrue(conditional(said, language), said)
+        for language, said in (("en", "You get 10% off everything"), ("de", "Als Stammkundin erhalten Sie 5 % Rabatt"), ("es", "10% de descuento en las sillas")):
+            self.assertFalse(conditional(said, language), said)
 
     def test_a_word_nobody_knows_is_marked(self):
         self.assertEqual((codes("Deposit"), codes("Deposit box")[-1]), ("d", "?"))

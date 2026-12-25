@@ -1,0 +1,593 @@
+Notes with a discount, and what the page has to work out from them. The sums are worked out by hand.
+=== name | kind | the total and what is left to pay, as the page writes them | how often the reply says Fix
+
+=== b01 | invoice | Total CHF 3,477.50; Deposit paid −CHF 800.00; Still to pay CHF 2,677.50 | 0
+language: en
+# Quote for Mr and Mrs Favre
+
+Wedding photography for 15 May in Geneva. The full package comes to CHF 3,477.50 in all. After the CHF 800 deposit already paid, CHF 2,677.50 is still to pay. This quote is valid until the end of January, so accept it before then.
+
+- To: Mr and Mrs Favre, Geneva
+- Full day shooting, 1 day: CHF 1,850
+- Second photographer: CHF 620
+- Editing, 4 hours at CHF 85.50 an hour: CHF 342
+- Printed album, 10% off: CHF 355.50
+- Travel: CHF 310
+- Deposit paid: CHF 800
+=== b04 | invoice | Zwischensumme CHF 3,614.00; MwSt 8.1% CHF 292.73; Summe CHF 3,906.73 | 1
+language: de
+tax: MwSt 8.1%
+# Angebot Einbauschrank Eiche
+- To: Frau Hürlimann, Basel
+Alle Preise in CHF. Als Stammkundin erhalten Sie 5 % Rabatt auf alle Positionen.
+Nettosumme nach Rabatt: CHF 3433.30. Zuzüglich MwSt 8.1 % (CHF 278.10) ergibt das CHF 3711.40.
+Die erste Handlung: Anzahlung von CHF 1000 bei Auftrag leisten; danach bleiben CHF 2711.40 offen.
+
+## Positionen
+- Einbauschrank Eiche: 1 x CHF 2480
+- Regalböden: 6 x CHF 64.50
+- Montage (Stunden): 9 x CHF 78
+- Anfahrt: 1 x CHF 45
+- Anzahlung bei Auftrag: CHF 1000
+=== b05 | invoice | Total £1.220; Anticipo pagado −£300; Queda por pagar £920 | 0
+language: es
+# Factura 2027/04
+Sin IVA. Quedan 920 libras por pagar después del anticipo de 300 libras.
+- To: Fern & Oak Ltd, London, [dirección]
+- Ilustraciones: 5 x £180
+- Cambios: 2 horas x £35
+- Derechos de uso por un año: £250
+- Anticipo pagado: £300
+=== b08 | invoice | Subtotal $29,050; IVA 16% $4,648; Total $33,698; Apartado pagado −$5,000; Queda por pagar $28,698 | 0
+language: es
+tax: IVA 16%
+# Cotización para banquete de XV años
+Sin la barra de dulces, el total con IVA es $33,698; con ella, $35,090. Después del apartado de $5,000 faltan $28,698 o $30,090. Primero decida si quiere la barra de dulces, porque cambia el total.
+- To: Familia Rendón Flores, [dirección]
+- Personas: 120 x $185
+- Meseros: 4 x $650
+- Renta de mantelería: 1 x $1,800
+- Pastel de 3 pisos: 1 x $2,450
+- Barra de dulces (opcional): 1 x $1,200
+- Apartado pagado: $5,000
+=== c01 | invoice | Total £677 | 0
+language: en
+# Invoice 0031
+- To: Mr Adeyemi, [customer address]
+- Dining table restoration: £340
+- Chairs: 6 x £55, 10% off
+- Collection and delivery: £40
+- Payment: within 14 days
+=== c02 | invoice | Zwischensumme 2.001,50 Euro; MwSt 19% 380,29 Euro; Summe 2.381,79 Euro | 0
+language: de
+tax: MwSt 19%
+# Rechnung 2027-011
+- To: Familie Sauer, [Adresse]
+- Bad gefliest, 18 qm: 18 x 62 Euro
+- Altes Bad rausgerissen: 1 x 380 Euro
+- Material: 1 x 415,50 Euro
+- Entsorgung: 1 x 90 Euro
+
+Bei sofortiger Zahlung gewähren wir 3 % Nachlass auf die Rechnungssumme.
+=== c02b | invoice | Zwischensumme 1.941,45 €; MwSt 19% 368,88 €; Summe 2.310,33 € | 0
+language: de
+tax: MwSt 19%
+# Rechnung 2027-011
+Der Nachlass von 3 % gilt, weil Sie sofort zahlen. Der Gesamtbetrag mit 19 % MwSt. ist 2.310,33 €.
+- An: Familie Sauer, [Adresse]
+- Bad gefliest (18 qm): 18 x 62 €
+- Altes Bad entfernt: 380 €
+- Material: 415.50 €
+- Entsorgung: 90 €
+- Nachlass: 3%
+=== c03 | invoice | Total 120,00 € | 0
+language: es
+tax: IVA incluido
+# Presupuesto para Encarna: baño, corte y uñas de 3 perros
+Los tres perros suman 120 € con IVA incluido. Los dos pequeños llevan un 15 % de descuento en el baño y corte.
+- To: Encarna, [dirección]
+- Visita: 22 de enero
+- Baño y corte, perro grande: 45 €
+- Baño y corte, perro pequeño 1: 25,50 € (30 € con 15 % de descuento)
+- Baño y corte, perro pequeño 2: 25,50 € (30 € con 15 % de descuento)
+- Corte de uñas: 3 x 8 €
+=== c03b | invoice | Total 120 € | 0
+language: es
+tax: IVA incluido
+# Presupuesto de peluquería canina
+- To: Encarna, [dirección]
+- Grande: 1 x 45 €
+- Pequeños: 2 x 30 €
+- Pequeños discount: 15%
+- Uñas: 3 x 8 €
+=== c04 | invoice | Sous-total 1 047,00 €; TVA 20% 209,40 €; Total 1 256,40 € | 1
+language: fr
+tax: TVA 20%
+# Devis pour la copropriété Les Tilleuls
+- To: Copropriété Les Tilleuls, [adresse]
+
+## Travaux
+- Arbustes (taille de 14 arbustes): 14 x 18 €
+- Tonte: 6 x 75 €
+- Évacuation des déchets: 120 €
+- Haie (25 mètres): 25 m x 9 €
+
+Remise de 10 % sur la tonte, car les 6 passages sont pris.
+Devis valable un mois à partir du 11 janvier.
+=== c04b | invoice | Sous-total 1 002,00 €; TVA 20% 200,40 €; Total 1 202,40 € | 0
+language: fr
+tax: TVA 20%
+# Devis pour la copropriété Les Tilleuls
+Devis valable un mois. Total hors taxes: 1 002,00 €. TVA 20%: 200,40 €. Total TTC: 1 202,40 €.
+- À: copropriété Les Tilleuls, [adresse]
+- Taille d'arbustes: 14 x 18 €
+- Tonte: 6 x 75 €
+- Remise tonte: 10%
+- Évacuation des déchets: 1 x 120 €
+- Haie: 25 x 9 € le mètre
+=== c05 | invoice | Jumlah RM767.00; Deposit dibayar −RM200.00; Baki perlu dibayar RM567.00 | 0
+language: ms
+# Invois kek perkahwinan
+- To: Puan Zaharah, [alamat]
+- Tarikh majlis: 23 Januari
+- Kek perkahwinan 3 tingkat: 1 x RM480
+- Cupcake: 100 x RM2.80, diskaun 10%
+- Penghantaran: RM35
+- Deposit dibayar: RM200
+=== c05b | invoice | Jumlah RM767.00; Deposit dibayar −RM200.00; Baki perlu dibayar RM567.00 | 0
+language: ms
+# Invois kek perkahwinan
+Jumlah keseluruhan RM767. Baki yang perlu dibayar RM567 selepas deposit RM200 ditolak. Tarikh majlis 23 Januari.
+- Kepada: Puan Zaharah, [alamat]
+- Kek perkahwinan 3 tingkat: 1 x RM480
+- Cupcake: 100 x RM2.80
+- Diskaun cupcake: 10%
+- Penghantaran: RM35
+- Deposit dibayar: RM200
+=== c06 | invoice | Total $1,052.12 | 0
+language: en
+# Quote for Parker Elementary PTA
+No sales tax, the school is exempt. The $45 setup fee is waived for schools. The total is $1,052.13 with the 5% school discount on the whole order. This quote is good until February 15.
+- To: Parker Elementary PTA, [address]
+- Kids shirts: 85 x $9.50
+- Adult shirts: 20 x $12
+- Rush printing: 1 x $60
+- Setup fee: waived for schools
+- School discount: 5% off the whole order
+=== c07 | invoice | Total Rp 725.000 | 0
+language: id
+# Invoice servis AC
+- Kepada: Pak Hendra, [alamat]
+- Cuci AC: 4 x Rp 75.000
+- Isi freon: 2 x Rp 150.000
+- Ganti kapasitor: Rp 185.000
+- Diskon promo cuci AC: 20% karena 4 unit
+=== c07b | invoice | Total 725.000 | 0
+language: id
+# Invoice servis AC
+- Cuci AC: 4 x 75.000
+- Cuci AC discount: 20%
+- Isi freon: 2 x 150.000
+- Ganti kapasitor: 185.000
+=== c08 | invoice | Subtotal 995,00 €; IVA 23% 228,85 €; Total 1.223,85 € | 0
+language: pt
+tax: IVA 23%
+# Orçamento de pintura
+Sem IVA 995 €; com IVA 23% 1 223,85 €. Se pagar em dinheiro no fim, com 5% de desconto, fica 1 162,66 € com IVA. Começa a 25 de janeiro e demora 4 dias.
+- To: Sr. Álvaro Pinto
+- Pintura de sala e corredor, m2: 64 x 7,50 €
+- Pintura de tetos, m2: 30 x 6 €
+- Portas: 5 x 38 €
+- Tinta e material: 145 €
+=== b10 | invoice | Subtotal Rs. 1,78,000; GST 18% Rs. 32,040; Total Rs. 2,10,040 | 0
+language: en
+tax: GST 18%
+# Quotation for Mrs Kulkarni
+Six chairs at Rs. 4,200 each and polishing of 120 sq ft at Rs. 65 per sq ft are included. Transport is free. Delivery in 5 weeks.
+- Kitchen cabinets: Rs. 1,45,000
+- Chairs: Rs. 25,200
+- Polishing: Rs. 7,800
+- Transport: Rs. 0
+=== t1 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price | Discount | Amount |
+|---|---|---|---|---|
+| Table | 1 | £340 | | £340 |
+| Chairs | 6 | £55 | 10% | £297 |
+| Delivery | 1 | £40 | | £40 |
+=== t2 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price | Discount |
+|---|---|---|---|
+| Table | 1 | £340 | 0% |
+| Chairs | 6 | £55 | 10% |
+| Delivery | 1 | £40 | - |
+=== t3 | invoice | Total £710 | 1
+# Quote
+| Item | Qty | Price | Discount | Amount |
+|---|---|---|---|---|
+| Table | 1 | £340 | | £340 |
+| Chairs | 6 | £55 | 10% | £330 |
+| Delivery | 1 | £40 | | £40 |
+=== t4 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price |
+|---|---|---|
+| Table | 1 | £340 |
+| Chairs (10% off) | 6 | £55 |
+| Delivery | 1 | £40 |
+=== t5 | invoice | Total £677 | 0
+# Quote
+| Item | Amount | Note |
+|---|---|---|
+| Table | £340 | |
+| Chairs | £297 | 10% off |
+| Delivery | £40 | |
+=== t6 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price |
+|---|---|---|
+| Table | 1 | £340 |
+| Chairs | 6 | £55 |
+| Delivery | 1 | £40 |
+
+- Chairs discount: 10%
+=== t7 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price |
+|---|---|---|
+| Table | 1 | £340 |
+| Chairs | 6 | £55 |
+| Chairs discount | | -£33 |
+| Delivery | 1 | £40 |
+=== t8 | invoice | Total £677 | 0
+# Quote
+| Item | Qty | Price | Amount |
+|---|---|---|---|
+| Table | 1 | £340 | £340 |
+| Chairs | 6 | £55 | £330 |
+| Chairs discount 10% | | | -£33 |
+| Delivery | 1 | £40 | £40 |
+=== n1 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+  - 10% off
+- Delivery: £40
+=== n2 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+  - Discount 10%: -£33
+- Delivery: £40
+=== n3 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55 (10% off)
+- Delivery: £40
+=== n4 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- 10% off the chairs: £33
+- Delivery: £40
+=== n5 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- 10% off chairs: -£33
+- Delivery: £40
+=== n6 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- Chairs with 10% off: £297
+- Delivery: £40
+=== n7 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs (6 x £55, minus 10%): £297
+- Delivery: £40
+=== n8 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs: 6 at £55 each, less 10% = £297
+- Delivery: £40
+=== n9 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- 6 chairs at £55, 10% off: £297
+- Delivery: £40
+=== n10 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- 6 chairs: £55 each, 10% off
+- Delivery: £40
+=== n11 | invoice | Total £677 | 0
+# Quote
+- Table: £340
+- Chairs, 10% discount applied: £297
+- Delivery: £40
+=== n12 | invoice | Total £639 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+- Discount for loyal customers: 10%
+=== n13 | invoice | Total £639 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+- 10% off everything
+=== n14 | invoice | Total £639 | 0
+# Quote
+Discount: 10%
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+=== n15 | invoice | Total £710 | 0
+# Quote
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+- 5% discount if paid within 7 days
+=== n16 | invoice | Total £710 | 0
+# Quote
+Pay within 7 days and take 5% off.
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+=== n17 | invoice | Total £710 | 0
+# Quote
+The prices already include 10% off for regulars.
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+=== n18 | invoice | Total £710 | 1
+# Quote
+You get 10% off the chairs.
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+=== n19 | invoice | Total £639 | 0
+# Quote
+You get 10% off everything.
+- Table: £340
+- Chairs: 6 x £55
+- Delivery: £40
+- Discount: 10%
+=== n20 | invoice | Total £654 | 0
+# Quote
+- Sofa, 20% off: £720
+- Old sofa taken away: £34
+- Voucher: -£100
+=== fr1 | invoice | Total 677 € | 0
+language: fr
+# Devis
+- Table : 340 €
+- Chaises : 6 x 55 €, remise de 10 %
+- Livraison : 40 €
+=== fr2 | invoice | Total 677 € | 0
+language: fr
+# Devis
+- Table : 340 €
+- Chaises (remise de 10 %) : 297 €
+- Livraison : 40 €
+=== it1 | invoice | Totale 677 € | 0
+language: it
+# Preventivo
+- Tavolo: 340 €
+- Sedie: 6 x 55 €, sconto 10%
+- Consegna: 40 €
+=== pt1 | invoice | Total 677 € | 0
+language: pt
+# Orçamento
+- Mesa: 340 €
+- Cadeiras: 6 x 55 €, 10% de desconto
+- Entrega: 40 €
+=== nl1 | invoice | Totaal € 677 | 0
+language: nl
+# Offerte
+- Tafel: € 340
+- Stoelen: 6 x € 55, 10% korting
+- Bezorging: € 40
+=== pl1 | invoice | Razem 677 zł | 0
+language: pl
+# Oferta
+- Stół: 340 zł
+- Krzesła: 6 x 55 zł, rabat 10%
+- Dostawa: 40 zł
+=== tr1 | invoice | Toplam 677 TL | 0
+language: tr
+# Teklif
+- Masa: 340 TL
+- Sandalye: 6 x 55 TL, %10 indirim
+- Teslimat: 40 TL
+=== ru1 | invoice | Итого 677 ₽ | 0
+language: ru
+# Счёт
+- Стол: 340 ₽
+- Стулья: 6 x 55 ₽, скидка 10%
+- Доставка: 40 ₽
+=== id1 | invoice | Total Rp677.000 | 0
+language: id
+# Penawaran
+- Meja: Rp340.000
+- Kursi: 6 x Rp55.000, diskon 10%
+- Pengiriman: Rp40.000
+=== fa1 | invoice | جمع ۶۷۷٬۰۰۰ تومان | 0
+language: fa
+# فاکتور
+- میز: ۳۴۰,۰۰۰ تومان
+- صندلی: ۶ × ۵۵,۰۰۰ تومان، ۱۰٪ تخفیف
+- ارسال: ۴۰,۰۰۰ تومان
+=== ar1 | invoice | المجموع 677 ريال | 0
+language: ar
+# فاتورة
+- طاولة: 340 ريال
+- كراسي: 6 × 55 ريال، خصم 10%
+- توصيل: 40 ريال
+=== hi1 | invoice | कुल ₹677 | 0
+language: hi
+# बिल
+- मेज़: ₹340
+- कुर्सियाँ: 6 x ₹55, 10% छूट
+- डिलीवरी: ₹40
+=== ms1 | invoice | Jumlah RM677 | 0
+language: ms
+# Invois
+- Meja: RM340
+- Kerusi: 6 x RM55, potongan 10%
+- Penghantaran: RM40
+=== es1 | invoice | Total 677 € | 0
+language: es
+# Factura
+- Mesa: 340 €
+- Sillas: 6 x 55 €
+- 10% de descuento en las sillas
+- Envío: 40 €
+=== de1 | invoice | Summe 677 € | 0
+language: de
+# Rechnung
+- Tisch: 340 €
+- Stühle: 6 x 55 €
+- 10 % Rabatt auf die Stühle
+- Lieferung: 40 €
+=== de2 | invoice | Summe 677 € | 0
+language: de
+# Rechnung
+- Tisch: 340 €
+- Stühle, abzüglich 10 %: 297 €
+- Lieferung: 40 €
+=== sv1 | invoice | Total 677 kr | 0
+language: sv
+# Offert
+- Bord: 340 kr
+- Stolar: 6 x 55 kr, 10 % rabatt
+- Frakt: 40 kr
+=== zh1 | invoice | 合计 ¥677 | 0
+language: zh
+# 报价
+- 桌子: ¥340
+- 椅子: 6 x ¥55，优惠10%
+- 送货: ¥40
+=== ja1 | invoice | 合計 6,770円 | 0
+language: ja
+# 見積書
+- テーブル: 3,400円
+- 椅子: 6 x 550円、10%割引
+- 配送: 400円
+=== cur1 | invoice | Total 603 | 0
+# Invoice
+- Chairs: 6 x 55
+- Table: 1 x 340
+- Discount: 10%
+=== cur2 | invoice | Total 603 | 0
+# Invoice
+- Chairs: 330
+- Table: 340
+- Discount: 10%
+=== cur3 | invoice | Subtotal 600; VAT 20% 120; Total 720 | 0
+tax: VAT 20%
+# Invoice
+- Chairs: 6 x 55
+- Table: 270
+=== neg1 | invoice | Total £0 | 1
+# Invoice
+- Chairs: £100
+- Table discount: £100
+=== free1 | invoice |  | 0
+# Invoice
+- Chairs: free
+- Table: free
+=== tax1 | invoice | Total £500 | 0
+tax: Reverse charge, no VAT
+# Invoice
+- Work: £500
+=== tax2 | invoice | Total £500 | 0
+tax: No sales tax, the school is exempt
+# Invoice
+- Work: £500
+=== tax3 | invoice | Summe 500 € | 0
+language: de
+tax: Kleinunternehmer nach § 19 UStG
+# Rechnung
+- Arbeit: 500 €
+=== tax4 | invoice | Total £500 | 1
+tax: VAT
+# Invoice
+- Work: £500
+=== g1 | trip | Total £960 | 0
+# Trip to Wales
+## Costs
+- Hotel: 3 x £300, 10% off
+- Petrol: £60
+- Food: £90
+=== g2 | trip | Total £960 | 0
+# Trip to Wales
+## Costs
+- Hotel: £900, 10% off
+- Petrol: £60
+- Food: £90
+=== g3 | plan | Total £450 | 0
+# Party
+## Budget
+- Hall: £300
+- Food: £200
+- Group discount: 10%
+=== g4 | plan | Total £470 | 0
+# Party
+## Budget
+- Hall: £300
+- Hall discount: 10%
+- Food: £200
+=== g5 | plan | Total £470 | 0
+# Party
+## Budget
+- Hall: £300
+- Discount: -£30
+- Food: £200
+=== g6 | report |  | 0
+# Party
+We get 10% off the hall.
+## Budget
+- Hall: £300
+- Food: £200
+- Band: £100
+=== g7 | trip |  | 0
+# Viaje a Londres
+## Gastos
+- Vuelos: 4 x 129,50 €
+- Metro: 4 x 22 £
+- Comidas: 170 £
+=== g8 | invoice |  | 1
+# Invoice
+- Flights: €500
+- Taxi: £30
+=== g9 | plan |  | 0
+# Party
+## Budget
+- Hall (optional): £300
+- Food: £200
+- Band: £100
+=== g10 | plan |  | 0
+# Party
+## Budget
+| Item | Qty | Price | Discount |
+|---|---|---|---|
+| Hall | 1 | £300 | 10% |
+| Food | 20 | £10 | |
+=== g11 | business |  | 0
+# Shop
+## Prices
+- Sofa: £900, 20% off
+- Table: £520
+- Lamp: £40
+=== g12 | plan | Total £450 | 0
+# Party
+## Budget
+- Hall: £300
+- Food: £200
+- Total: £500
+- Discount: 10%

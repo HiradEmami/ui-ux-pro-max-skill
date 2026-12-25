@@ -189,8 +189,8 @@ class PhotoFrameTests(unittest.TestCase):
                             {"type": "people", "items": [{"name": "Mia Kern", "picture": "[photo]"}]}, {"type": "text", "text": "Words.", "picture": "[photo]"}, kind="project", picture="[photo]").html)
         self.assertEqual(html.count('class="art frame"'), 5)
 
-    def test_on_paper_there_is_room_for_a_real_photo(self):
-        self.assertRegex(page_of(kind="notice", picture="[photo]").html, r"@media print\{\.frame\{background:none!important\}[^}]*\.frame\{width:9\dmm;height:6\dmm")
+    def test_an_empty_place_is_not_printed(self):
+        self.assertIn("@media print{.frame{background:none!important}html .sheet .hero>figure:has(.frame){display:none}}", page_of(kind="notice", picture="[photo]").html)
 
     def test_a_page_without_one_carries_no_rules_for_it(self):
         self.assertNotIn(".frame{", page_of(kind="notice").html)

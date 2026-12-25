@@ -19,6 +19,7 @@ from template_starter_art import ART
 from template_starter_examples import EXAMPLES
 import template_starter_facts as facts
 from template_starter_figures import as_read_there
+import template_starter_look as look
 from template_starter_sections import way_to_reach
 from template_starter_times import is_time
 from template_starter_words import match_brief
@@ -93,6 +94,48 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(said.startswith("Page: invitation.html is finished."), said)
         self.assertIn("10:30", (self.folder / "invitation.html").read_text(encoding="utf-8"))
+
+    def test_notes_that_somebody_changed_are_never_replaced(self):
+        """A finding of the review of pull request 6: the page was protected, and the notes beside it were not."""
+        page, notes = self.folder / "week.html", self.folder / "week.facts.md"
+        again = lambda words, *more: self.run_command(f"# Sales up 8%\n\n{words}\n", "-", "--layout", "report", "--output", "week.html", *more)
+        notes.write_text("my own notes\n", encoding="utf-8")
+        code, said, wrong = again("One.")
+        self.assertEqual((code, said, page.exists(), notes.read_text(encoding="utf-8")), (2, "", False, "my own notes\n"))
+        self.assertIn("--facts week.facts.md", wrong)
+        self.assertEqual(again("One.", "--force")[0], 0)
+        self.assertEqual(again("Two.")[0], 0, "the command may correct what it wrote itself")
+        notes.write_text(notes.read_text(encoding="utf-8") + "\nBy hand.\n", encoding="utf-8")
+        self.assertEqual(again("Three.")[0], 2)
+        self.assertEqual(self.run_command("", notes.name)[0], 0)
+        self.assertEqual(again("Three.")[0], 2, "the page shows them, and they are still somebody's own")
+        self.assertIn("By hand.", notes.read_text(encoding="utf-8"))
+
+    def test_notes_of_the_command_stay_its_own(self):
+        page, notes = self.folder / "week.html", self.folder / "week.facts.md"
+        again = lambda words, *more: self.run_command(f"# Sales up 8%\n\n{words}\n", "-", "--layout", "report", "--output", "week.html", *more)
+        self.assertEqual(again("One.")[0], 0)
+        self.assertEqual(self.run_command("", notes.name, "--brand-color", "#aa3300")[0], 0)
+        self.assertEqual(again("Two.")[0], 0, "a page made again from them does not make them somebody's own")
+        shown, said = page.read_bytes(), notes.read_bytes()
+
+        def locked(path, text, save=facts._save):
+            if Path(path).suffix == ".html":
+                raise PermissionError(13, "Permission denied", str(path))
+            save(path, text)
+        with patch.object(facts, "_save", locked):
+            self.assertEqual(again("Three.")[0], 2)
+            self.assertEqual(self.run_command("# New\n\nWords.\n", "-", "--layout", "report", "--output", "other.html")[0], 2)
+        self.assertEqual((page.read_bytes(), notes.read_bytes(), (self.folder / "other.facts.md").exists()), (shown, said, False), "a refused run leaves everything as it was")
+        self.assertEqual(again("Three.")[0], 0)
+
+    def test_changed_notes_get_a_page_beside_them_when_no_name_is_given(self):
+        first = "# Sales up 8%\n\nOne.\nTwo.\n"
+        self.run_command(first, "-", "--layout", "report")
+        notes = self.folder / "report.facts.md"
+        notes.write_text(notes.read_text(encoding="utf-8").replace("Two.", "Two, by hand."), encoding="utf-8")
+        self.assertIn("Page: report-2.html ", self.run_command(first, "-", "--layout", "report")[1])
+        self.assertIn("by hand", notes.read_text(encoding="utf-8"))
 
     def test_the_same_notes_twice_make_one_page_and_others_a_second(self):
         for title, expected in (("One", "notice.html"), ("One", "notice.html"), ("Two", "notice-2.html")):
@@ -205,7 +248,7 @@ class PageTests(unittest.TestCase):
             self.assertEqual(facts._in_english(facts.read_facts(text), language), [], text)
 
     def test_a_funeral_shows_no_smiling_people(self):
-        for asked, shown in (("people", "candle"), ("sea", "sea")):
+        for asked, shown in (("people", "none"), ("books", "none"), ("candle", "candle"), ("none", "none")):
             made = content(f"picture: {asked}\n# Walter Brandvold, 1944 to 2026\nThe service is on Tuesday.\n", "memorial")
             self.assertEqual(made["picture"], shown)
 
@@ -443,7 +486,7 @@ class RealRequestTests(unittest.TestCase):
                 chart = sections("# Blood pressure is going down\n\n## Readings\n" + notes)[0]
                 self.assertEqual((chart["type"], chart["kind"], chart["points"][0]), ("chart", "line", ["8 Nov", 94, 152]))
         html = page_of("# Blood pressure is going down\n\n## Readings\n- 8 Nov: 152/94\n- 15 Nov: 149/92\n- 22 Nov: 138/86\n", "report")
-        self.assertIn("<details class=\"data\" open", html)
+        self.assertRegex(html, r'<details class="data[^>]* open')
         self.assertIn(">80</span>", html)       # the axis does not begin at zero, or nobody sees the change
         for other in ("- 8 Nov: 3/4 done\n- 15 Nov: 4/4 done\n- 22 Nov: 1/4 done\n", "- Ali: 152/94\n- Sara: 149/92\n- Reza: 138/86\n", "- 4 March: 88/74\n- 11 March: 92/81\n- 18 March: 101/77\n"):
             self.assertNotEqual(sections("# T\n\n## R\n" + other)[0].get("kind"), "line")
@@ -488,7 +531,7 @@ class ShortCvTests(unittest.TestCase):
     def test_a_cv_of_short_facts_has_no_empty_middle(self):
         html = page_of("# Marcus Tully\n\n## Training\n- First aid: 2023\n- Forklift licence: valid to March 2028\n\n## Contact\n- Phone: 01632 960142\n", "person")
         self.assertNotIn('<div class="wrap halves"><div></div>', html)
-        self.assertIn("<aside><section id=\"contact\"", html)
+        self.assertIn('<dl class="reach"><div><dt>Phone</dt><dd><a href="tel:01632960142">', html)
 
     def test_a_lost_cat_has_a_place_for_its_photo_in_every_form_of_the_word(self):
         for title, language, photo in (("Se ha perdido Luna, gata gris", "es", "Foto"), ("Notre chatte Minou a disparu", "fr", "Photo"), ("Cadela desaparecida", "pt", "Foto")):
@@ -649,7 +692,7 @@ class ReviewTests(unittest.TestCase):
     def test_the_number_behind_the_name_of_a_person_can_be_called(self):
         """A bicycle for sale: "Contato: Rodrigo, 43 99555-0127" was text, so a buyer could not tap it."""
         for line, language, kind, wanted in (("Contato: Rodrigo, 43 99555-0127", "pt", "product", ("tel:43995550127", "Telefone (Rodrigo): 43 99555-0127")),
-                                             ("Contact: Grace, 0700 000 418", "en", "notice", ("tel:0700000418", "Phone (Grace): 0700 000 418")),
+                                             ("Contact: Grace, 0700 000 418", "en", "notice", ("tel:0700000418", "Phone (Grace) 0700 000 418")),
                                              ("Contact: Maria (555) 010-7788", "en", "business", ("tel:5550107788", "Phone (Maria): (555) 010-7788"))):
             html = rendered(f"# For sale\n## Where\n- Place: Vila\n- {line}\n", kind, language).html
             self.assertIn(wanted[0], html)
@@ -695,7 +738,7 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(budget=budget, left=left):
                 html, parts, wrong = self.made(f"# Party\n\n## Costs\n- {budget}: $500\n- A: $150\n- B: $65\n- C: $140\n- D: $40\n- {left}: $105\n", "plan", language)
                 self.assertEqual((len(parts[0]["points"]), parts[0].get("total"), wrong), (4, True, []))
-                self.assertIn(f"{left}: $105", words(html))
+                self.assertIn(f"{left}: $105", re.sub(r"\s:", ":", words(html)), "French sets a space before a colon")
         self.assertEqual(len(sections("# Party\n\n## Costs\n- Hall: $150\n- Cake: $65\n- Food: $140\n- Reserve: $50\n", "plan")[0]["points"]), 4)       # without a budget it is money to spend
 
     def test_a_sum_is_known_in_other_languages(self):
@@ -736,7 +779,7 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("0701 555 012 (day), 0701 555 013 (night)", words(html))
         self.assertTrue('href="tel:0701555012"' in html and 'href="tel:0701555013"' in html)
         html = self.made("# New numbers\n- Office: 030 555 01 23 (Mon-Fri 9-16)\n- Caretaker: 0171 555 01 24, emergencies only\n", "notice")[0]
-        self.assertTrue("Caretaker: emergencies only" in words(html) and "Caretaker: 0171 555 01 24" in words(html))
+        self.assertTrue("Caretaker 0171 555 01 24 Emergencies only" in words(html) and "Office 030 555 01 23 Mon-Fri 9-16" in words(html), words(html))
 
     def test_a_number_is_found_in_any_line(self):
         for line, shown in (("24/7: 555 0100", "tel:5550100"), ("Call 912 555 012", "tel:912555012"), ("Order: WhatsApp 0300 555 0123", "tel:03005550123"), ("Office: (555) 014-2222, Mon-Thu 9am-1pm", "tel:5550142222"), ("Rosa: 07700 900 777", "tel:07700900777")):
@@ -830,7 +873,7 @@ class FinishedPageTests(unittest.TestCase):
         top = html[html.index("<h1"):html.index("<section")]
         self.assertIn('href="tel:0639984127"', top)
         self.assertNotIn("04 65 71 23 08", top)
-        self.assertIn("Camille: à toute heure, même la nuit", words(html))
+        self.assertIn("Camille 06 39 98 41 27 à toute heure, même la nuit", words(html))
         self.assertEqual(content("# Filou est perdu depuis mardi\nNotre chien s'est sauvé.\n", "notice", "fr")["look"]["color"], "brick")
 
     def test_the_photo_is_a_frame_and_no_line_in_a_list(self):
@@ -842,8 +885,8 @@ class FinishedPageTests(unittest.TestCase):
         notes = "name: Basisschool De Wilgenhoek, Dorpsstraat 41, Lierwoude\ndate: zaterdag 12 juni 2027\n# {}\nHelp het nieuwe klimrek.\n## Meenemen\n- Eigen bord\n- Contant geld\n"
         html = page_of(notes.format("Schoolfeest"), "invitation", "nl")
         top = words(html[html.index("<h1") - 400:html.index("<h1")])
-        self.assertTrue("zaterdag 12 juni 2027" in top and "Dorpsstraat 41" in top)
-        self.assertEqual(words(html).count("zaterdag 12 juni 2027"), 1)
+        self.assertTrue("Zaterdag 12 juni 2027" in top and "Dorpsstraat 41" in top)
+        self.assertEqual(words(html).casefold().count("zaterdag 12 juni 2027"), 1)
         self.assertNotIn('class="eyebrow"', page_of("date: Saturday 12 June\n# Party on Saturday 12 June\nCome at 3.\n", "invitation"))
 
     def test_a_long_invitation_stands_in_two_columns(self):
@@ -859,7 +902,7 @@ class FinishedPageTests(unittest.TestCase):
         chart = lambda title: next(section for section in sections(notes.format(title)) if section["type"] == "chart")
         self.assertEqual(chart("Sales fell to $241 in September")["highlight"], "September")
         self.assertNotIn("highlight", chart("Sales fell from June to September"))
-        self.assertRegex(words(page_of(notes.format("Sales fell to $241 in September"), "report")), r"Average \$338 September 14%")
+        self.assertRegex(words(page_of(notes.format("Sales fell to $241 in September"), "report")), r"Average \$338 September / Total 14%")
         self.assertNotRegex(words(page_of(notes.format("Our sales fell"), "report")), r"June 24%")
 
     def test_a_phone_shows_every_number_of_a_chart(self):
@@ -913,6 +956,411 @@ class GuideTests(unittest.TestCase):
         for drawing in ART:
             if drawing not in ("none", "pattern"):
                 self.assertEqual(content(f"picture: {drawing}\n# T\n\nWords.", "explainer")["picture"], drawing)
+
+
+class IndependentReviewTests(unittest.TestCase):
+    """What an independent review of the finished pages found on 24 December 2026, apart from the bills."""
+
+    LOST = "name: Ellie\ndate: Saturday 9 January\n# Lost tortoise: Doris, Mill Lane\nShe got out on Saturday.\n! A reward of £50 is offered for her safe return.\n\n## If you see her\n1. Do not feed her.\n2. Ring Ellie on 07700 900 341. If there is no answer, ring her dad on 07700 900 868.\n"
+
+    def test_a_lost_animal_has_a_photo_a_reward_and_a_number_to_call(self):
+        made = content(self.LOST, "notice")
+        self.assertEqual(made["picture"], "[photo]")
+        self.assertEqual(made["sections"][0], {"type": "big", "value": "£50", "text": "A reward of £50 is offered for her safe return."})
+        self.assertEqual(made["buttons"], [{"label": "Ellie: 07700 900 341", "link": "07700 900 341"}])
+        self.assertEqual([section["type"] for section in made["sections"]], ["big", "steps"], "the number stands large below the animal, once, and both can be called where a step names them")
+        self.assertIn("[07700 900 868](tel:07700900868)", str(made["sections"][1]))
+        self.assertNotIn("note", [section["type"] for section in made["sections"]])
+        self.assertEqual(made["eyebrow"], "Saturday 9 January")
+
+    def test_the_reward_is_read_as_it_is_written(self):
+        for language, line, value, text in (("de", "- Finderlohn: 100 €", "100 €", "Finderlohn"), ("pt", "- Recompensa: R$ 300", "R$ 300", "Recompensa"), ("ms", "- Ganjaran: RM50", "RM50", "Ganjaran"),
+                                            ("es", "! Se ofrece una recompensa de 200 € a quien lo encuentre.", "200 €", "Se ofrece una recompensa de 200 € a quien lo encuentre."),
+                                            ("en", "! $1,500 reward, no questions asked", "$1,500", "$1,500 reward, no questions asked"), ("id", "! Imbalan Rp 500.000 untuk penemu", "Rp 500.000", "Imbalan Rp 500.000 untuk penemu"),
+                                            ("fa", "! مژدگانی ۵۰۰ هزار تومان به یابنده", "۵۰۰ هزار تومان", "مژدگانی ۵۰۰ هزار تومان به یابنده")):
+            with self.subTest(line):
+                title = {"fa": "طوطی ما گم شده است", "de": "Kater Moritz entlaufen", "es": "Perro perdido: Toby", "pt": "Cão perdido: Bidu", "ms": "Kucing hilang: Comot", "id": "Kucing hilang: Oyen"}.get(language, "Lost dog: Rex")
+                self.assertEqual(content(f"# {title}\n\n{line}\n", "notice", language)["sections"][0], {"type": "big", "value": value, "text": text})
+
+    def test_only_a_notice_about_something_lost_has_a_reward(self):
+        self.assertNotIn("big", str(content("# Help us paint the hall\n\n! A reward of £50 waits for the best idea.\n", "notice")["sections"]))
+
+    def test_a_number_in_a_sentence_can_be_called(self):
+        said = lambda notes, kind="explainer", language="en": str(content(notes, kind, language))
+        self.assertIn("[0800 123 4567](tel:08001234567)", said("# Help\nCall 0800 123 4567 for free.\n"))
+        self.assertIn("([0705550199](tel:0705550199))", said("# Guides\n- Our guide: Sharon (0705550199) meets us\n- Meals: at noon\n"))
+        self.assertIn("[612 345 678](tel:612345678)", said("# Aviso\nLlame a Lucía al 612 345 678 si falta agua.\n", "notice", "es"))
+        self.assertIn("[۰۹۱۲ ۰۰۰ ۴۵۶۷](tel:09120004567)", said("# خبر\nبا شماره ۰۹۱۲ ۰۰۰ ۴۵۶۷ تماس بگیرید.\n", "explainer", "fa"))
+        for text in ("Pay to account 0123456789 at the bank.", "Note the ISBN 0-306-40615-2 first.", "Closed 09.01.2027 - 12.01.2027 for repairs.", "The town has 612 345 678 stars above it.", "Order 0987654321 is on its way."):
+            self.assertNotIn("tel:", said(f"# T\n{text}\n"), text)
+        self.assertNotIn("tel:", str(content("# Invoice 4\nQuestions: 0800 123 4567 at any time.\n- Doors: 2 x $100\n", "invoice")))
+
+    def test_steps_with_a_number_stay_steps(self):
+        self.assertEqual(sections("# T\n\n## Steps\n1. Write down the code.\n2. Call us on 0800 123 4567.\n", "explainer")[0]["type"], "steps")
+        self.assertEqual(sections("# T\n\n## Orders\n1. WhatsApp: 013-555 0142\n2. Tell us a day before\n", "business")[0]["type"], "contact")
+
+    def test_a_shop_that_names_its_number_in_a_sentence_has_a_button(self):
+        made = content("name: Kiosk\n# Solar lamps\nSend a message to 0754 555 012 to order.\n\n## Lamps\n- Small: $9\n- Large: $19\n", "business")
+        self.assertEqual(made["buttons"][0]["link"], "0754 555 012")
+        self.assertEqual(content("# Voda\nZavolejte 602 555 013.\n", "notice", "cs")["sections"][-1]["button"][0]["label"], "602 555 013", "no English word on a page in another language")
+
+    def test_a_memorial_shows_no_drawing_and_its_order_of_the_day(self):
+        made = content("picture: books\ndate: 9 January 2027\n# Helena, 1935 to 2027\nA teacher.\n\n## Funeral\n- 11:00: Mass at St. Anne's\n- After the mass: Burial\n- Then: Lunch at the hall\n", "memorial")
+        self.assertEqual((made["picture"], made["sections"][0]["text"], made["sections"][0]["type"]), ("none", "9 January 2027", "timeline"))
+        self.assertNotIn("eyebrow", made, "above the name it would read like the day of her death")
+        self.assertEqual([item["when"] for item in made["sections"][0]["items"]], ["11:00", "After the mass", "Then"])
+        self.assertNotEqual(sections("# T\n\n## R\n- After the mass: Burial\n- Then: Lunch\n", "memorial")[0]["type"], "timeline")
+
+    def test_the_date_stands_above_the_headline_once(self):
+        for kind, notes, shown in (("notice", "date: 14 March\n# Bring a book\nWe swap.\n", True), ("notice", "date: 14 March\n# Bring a book on 14 March\nWe swap.\n", False), ("notice", "date: [date]\n# Bring a book\n", False),
+                                   ("invitation", "date: Saturday 12 June\n# Leo turns 6\nCome on Saturday 12 June.\n", False), ("invitation", "date: Saturday 12 June\n# Leo turns 6\nCome and swim.\n", True), ("invitation", "date: Saturday 12 June\n# Leo turns 6\nCome.\n\n## When\n- When: Saturday 12 June, 14:00\n- Where: 4 Mill Lane\n", False)):
+            with self.subTest(notes):
+                self.assertEqual("eyebrow" in content(notes, kind), shown)
+
+    def test_short_pairs_on_a_card_stand_below_each_other(self):
+        notes = "# T\n\n## What she looks like\n- Shell: dark brown, with a white number painted on the back of it\n- Size: about 25 cm long, as wide as a hand\n"
+        self.assertEqual((sections(notes, "notice")[0]["type"], sections(notes, "explainer")[0]["type"]), ("facts", "cards"))
+
+    def test_lines_to_write_on(self):
+        made = content("# Invoice 4\n- To: Mrs Lee\n- Doors: 2 x $100\n\n## Payment\n- Terms: 30 days\n- Bank details: [to be written in by hand]\n", "invoice")
+        self.assertEqual(made["sections"][-1], {"type": "text", "title": "Bank details", "text": "____________\n____________\n____________"})
+        page = facts.render_starter(made, ".")
+        self.assertEqual((page.html.count('class="ruled"'), page.blanks), (3, ()))
+        self.assertIn('class="ruled"', rendered("# Slip\n\n## Sign here\n- Child: [to be filled in by hand]\n- Signature: ____________\n", "notice").html)
+        self.assertIn("[number]", content("# T\n\n## A\n- Phone: [number]\n- Name: Jo\n", "notice")["sections"][0]["items"][0])
+
+    def test_an_equals_sign_does_not_split_a_warning(self):
+        self.assertEqual(sections("# T\n\n! Der Kurs 1 CHF = 1,06 Euro ist nur ungefähr.\n", "trip", "de")[0], {"type": "note", "text": "Der Kurs 1 CHF = 1,06 Euro ist nur ungefähr."})
+        self.assertEqual(sections("# T\n\n! Achtung: Der Preis gilt bis Mai.\n", "trip", "de")[0]["title"], "Achtung")
+
+    def test_prices_without_a_currency_are_no_chart(self):
+        notes = "# Laundry\n\n## {}\n- Wash: 6.000 per kg\n- Iron: 5.000 per kg\n- Express: 9.000 per kg\n"
+        self.assertEqual(sections(notes.format("Harga"), "business", "id")[0]["type"], "prices")
+        self.assertEqual(sections("# Yoga\n\n## Class sizes\n- Mon: 12\n- Tue: 18\n- Wed: 9\n", "business")[0]["type"], "chart")
+
+    def test_work_with_its_employer_beside_the_years(self):
+        items = sections("# Barista\n\n## Work\n- 2022 - today, Caffè Portici: Barista\n- 2019 - 2022, St. Mary's, Leeds: Waiter\n", "person")[0]["items"]
+        self.assertEqual([(item["when"], item["title"], item["text"]) for item in items], [("2022 - today", "Barista", "Caffè Portici"), ("2019 - 2022", "Waiter", "St. Mary's, Leeds")])
+
+    def test_a_sentence_right_below_the_customer_is_no_address(self):
+        made = content("# Quote\n- To: Mrs Rossi\n  4 High Street\nWork starts on 20 January.\n\n- Doors: 2 x $100\n", "invoice")
+        self.assertEqual(made["text"], "Work starts on 20 January.")
+        self.assertIn(["To", "Mrs Rossi\n4 High Street"], made["sections"][0]["items"])
+
+    def test_the_heading_is_not_said_twice(self):
+        self.assertEqual(sections("# T\n\n## Payment\nPayment: half now and half when the work is done.\n", "report")[0]["text"], "Half now and half when the work is done.")
+
+
+class PinnedUpTests(unittest.TestCase):
+    """What blind readers missed on the pages people print and pin up."""
+
+    def test_the_reward_is_one_block_with_its_own_sentence(self):
+        made = content("# Pluis is vermist\nEen grijze kat.\n\n## Laatst gezien\n- Waar: Tuinstraat\n- Bel: 06 1234 5670\n\n## Beloning\nWe geven 75 euro beloning aan wie hem terugbrengt.\n", "notice", "nl")
+        self.assertEqual([section for section in made["sections"] if section["type"] == "big"], [{"type": "big", "value": "75 euro", "text": "We geven 75 euro beloning aan wie hem terugbrengt."}])
+        self.assertNotIn("Beloning", [section.get("title") for section in made["sections"]])
+
+    def test_a_reward_beside_other_news_keeps_its_part(self):
+        made = content("# Lost: our cat Tom\n- Phone: 07700 900 341\n\n## Reward\nThere is a $50 reward.\n\n- He is shy: do not run after him\n", "notice")
+        self.assertIn("Reward", [section.get("title") for section in made["sections"]])
+
+    def test_the_day_above_a_list_of_hours_is_the_date_of_the_page(self):
+        notes = "# Rosa turns 60\nCome!\n\n## When\n- Day: Saturday 20 February\n- 14:00: Guests arrive\n- 15:00: Lunch\n"
+        made = content(notes, "invitation")
+        self.assertEqual((made["eyebrow"], [item["when"] for item in made["sections"][0]["items"]]), ("Saturday 20 February", ["14:00", "15:00"]))
+        self.assertEqual(content(notes, "plan")["sections"][0]["text"], "Saturday 20 February")
+        self.assertEqual([item["when"] for item in content(notes.replace("Day: Saturday 20 February", "13:00: Doors open"), "invitation")["sections"][0]["items"]], ["13:00", "14:00", "15:00"])
+        self.assertNotIn("eyebrow", content(notes.replace("20 February", "or Sunday"), "invitation"), "that is no date yet")
+
+    def test_the_day_of_a_funeral_loses_only_an_hour_that_stands_below(self):
+        notes = "date: jeudi 14 janvier 2027, 10:30\n# Jean-Marc Delvaux\nFacteur.\n\n## Cérémonies\n- 10:30: Messe\n- Enterrement: Belgrade\n- Café: salle paroissiale\n"
+        self.assertEqual(content(notes, "memorial", "fr")["sections"][0]["text"], "Jeudi 14 janvier 2027")
+        self.assertEqual(content(notes.replace("- 10:30: Messe", "- Messe: Saint-Loup"), "memorial", "fr")["sections"][0]["text"], "Jeudi 14 janvier 2027, 10:30")
+        self.assertEqual(rendered(notes, "memorial", "fr").html.count("14 janvier 2027"), 1)
+        self.assertEqual(content("date: 14 January\n# Jean Delvaux\nA postman.\n", "memorial")["eyebrow"], "14 January")
+
+    def test_a_cv_has_its_ways_to_reach_somebody_below_the_name(self):
+        notes = "name: Marlene Tavares\n# Seamstress since 2004\n- Phone: 912 555 018\n- E-mail: marlene@correio.example\n- Home: Braga\n\n## Work\n- 2016 to now: Silva & Sons, shirts and uniforms, some 30 pieces a day for the shops\n- 2009 to 2016: Ponto Certo, hems\n- 2004 to 2009: Tailor Ltd\n"
+        made = content(notes, "person")
+        self.assertEqual([row["label"] if isinstance(row, dict) else row[0] for row in made["contact"]], ["Phone", "E-mail", "Home"])
+        self.assertEqual([section["type"] for section in made["sections"]], ["timeline"])
+        self.assertEqual([item["title"] for item in made["sections"][0]["items"]], ["Silva & Sons", "Ponto Certo", "Tailor Ltd"])
+        self.assertIn('<dl class="reach">', rendered(notes, "person").html.split("</header>")[0])
+        self.assertNotIn("contact", content(notes, "report"))
+
+    def test_a_cv_with_long_ways_to_reach_somebody_keeps_their_section(self):
+        made = content("name: Ada Cole\n# Cook\n\n## Contact\nBest in the morning.\n\n- Phone: 0161 496 0123\n\n## Work\n- 2019 to now: Cook\n- 2015 to 2019: Waiter\n", "person")
+        self.assertNotIn("contact", made)
+        self.assertIn("contact", [section["type"] for section in made["sections"]])
+
+    def test_water_or_power_that_is_cut_off_has_its_own_drawing(self):
+        for title, asked, shown in (("No water on Thursday", "water", "tap"), ("Power cut on Monday", "energy", "plug"), ("14 Ocak'ta su kesik olacak", "water", "tap"), ("We are closed on Monday", "shop", "shop")):
+            with self.subTest(title):
+                self.assertEqual(content(f"picture: {asked}\n# {title}\nFrom 9:00 to 15:30.\n", "notice")["picture"], shown)
+                self.assertEqual(match_brief(title, "notice").picture or shown, shown)
+        for title, shown in (("No water on Thursday", "tap"), ("Corte de luz el lunes", "plug"), ("قطعی آب در روز دوشنبه", "tap"), ("Bekalan air terputus esok", "tap"), ("Stromausfall am Montag", "plug")):
+            with self.subTest(title):
+                self.assertEqual(match_brief(title, "notice").picture, shown)
+        self.assertEqual(content("picture: water\n# Where rain comes from\nThe sun warms the sea.\n", "explainer")["picture"], "water")
+
+    def test_a_number_in_groups_of_its_country_is_a_button_on_a_card(self):
+        made = content("# Rosa cumple 60\nVen.\n\n## Confirmar\n- Con Lupita: 33 5555 0162\n- Antes del 10 de febrero\n", "invitation", "es")
+        self.assertEqual(made["sections"][-1]["button"], [{"label": "Con Lupita: 33 5555 0162", "link": "33 5555 0162"}])
+        self.assertNotIn("button", str(content("# Visitors\n\n## Weeks\n- Total: 33 5555 0162\n- Mean: 12\n", "report")))
+
+
+class SoberPageTests(unittest.TestCase):
+    """What blind judges named on finished notices, CVs and death notices."""
+
+    def test_a_cv_shows_no_drawing(self):
+        self.assertEqual(content("picture: plug\n# Sam Reed\nElectrician\n\n## Work\n- Hallam Fixings, fitter: 2014 to 2021. Wired 90 houses.\n", "person")["picture"], "none")
+
+    def test_the_trade_behind_the_name_is_the_role(self):
+        page = content("name: Sam Reed\n# Sam Reed, electrician\nLooking for work in Leeds.\n\n## Skills\n- Wiring\n", "person")
+        self.assertEqual((page["title"], page["role"]), ("Sam Reed", "Electrician"))
+
+    def test_years_in_front_of_a_job_stand_beside_it(self):
+        page = content("# Youssef El Amrani\nÉlectricien\n\n## Expérience\n- Depuis 2019, société à Rabat: tableaux électriques et panneaux solaires, chef d'une équipe de 3\n- 2015 à 2019, artisan à Salé: installations électriques dans les maisons\n", "person", "fr")
+        self.assertEqual([(item["when"], item["title"]) for item in page["sections"][-1]["items"]], [("Depuis 2019", "Société à Rabat"), ("2015 à 2019", "Artisan à Salé")])
+
+    def test_a_notice_says_whose_it_is_above_the_headline(self):
+        notes = "name: Biblioteca San Rocco, Arezzo\ndate: 5 aprile\n# Chiusi dal 5 al 25 aprile\nRiapriamo lunedì 26 aprile.\n"
+        self.assertEqual(content(notes, "notice", "it")["eyebrow"].split("\n")[0], "Biblioteca San Rocco, Arezzo")
+        self.assertNotIn("eyebrow", content("name: Carla\ndate: 6 de marzo\n# ¡Se perdió Toby!\nToby es un perro mestizo. Se fue el 6 de marzo.\n", "notice", "es"), "the first lines tell the day of a lost dog")
+
+    def test_nobody_ticks_off_a_line_on_a_wall(self):
+        notes = "# No power on Monday\nFrom 9 to 3.\n\n## Before\n- [ ] Fill a bucket with water\n- [ ] Keep the fridge closed\n"
+        self.assertEqual(content(notes, "notice")["sections"][-1]["type"], "points")
+        self.assertEqual(content(notes, "plan")["sections"][-1]["type"], "checklist")
+
+
+class PinnedUpTests(unittest.TestCase):
+    """The second round of blind judges, on pages that hang on a wall or go into an envelope."""
+
+    def test_the_day_leaves_the_headline_of_a_lost_animal(self):
+        page = content("language: pl\n# Zaginął kot Bazyli: sobota 8 maja 2027, ok. 21:00\nUciekł przez balkon.\n\n## Kontakt\n- Telefon: 600 555 018\n", "notice", "pl")
+        self.assertEqual((page["title"], page["eyebrow"]), ("Zaginął kot Bazyli", "Sobota 8 maja 2027, ok. 21:00"))
+        for whole in ("Lost: Tom", "Lost near the park: Tom, our cat", "Servis durağı 6 Eylül 2027 Pazartesi'den itibaren Gül Sokak'ta", "No water: Monday 4 May, 9 to 3"):
+            self.assertEqual(content(f"# {whole}\nPlease read this.\n", "notice")["title"], whole)
+
+    def test_an_invitation_says_its_day_once(self):
+        notes = "date: sábado, 19 de junho de 2027, 16h às 22h\n# Festa junina da rua: sábado, 19 de junho, a partir das 16h\nVem com a gente!\n"
+        page = content(notes, "invitation", "pt")
+        self.assertEqual((page["title"], page["eyebrow"]), ("Festa junina da rua", "Sábado, 19 de junho de 2027, 16h às 22h"))
+        self.assertEqual(page["picture"], "party", "and not the lanterns of Ramadan")
+        self.assertEqual(content(notes.split("\n", 1)[1], "invitation", "pt")["eyebrow"], "Sábado, 19 de junho, a partir das 16h")
+        self.assertEqual(content("# Lunch with Ann: Saturday 5 June at the old mill\nCome!\n", "invitation")["title"], "Lunch with Ann: Saturday 5 June at the old mill", "the place would be lost in a line above")
+
+    def test_lantern_was_no_name_for_a_ramadan_night(self):
+        self.assertNotIn("lantern", ART)
+        self.assertEqual(content("picture: lantern\n# Street party in Oak Road\nCome!\n", "invitation")["picture"], "party")
+        self.assertEqual(content("picture: lantern\n# Iftar at our house\nCome!\n", "invitation")["picture"], "ramadan")
+
+    def test_a_place_is_no_hour_of_the_day(self):
+        parts = content("# Street party\nCome!\n\n## Where and when\n- Place: Oak Road 12\n- 16:00: Start\n- 19:00: Dance\n", "invitation")["sections"]
+        self.assertEqual((parts[0]["text"], [item["when"] for item in parts[0]["items"]]), ("Place: **Oak Road 12**", ["16:00", "19:00"]))
+        parts = content("# A day out\nCome!\n\n## Plan\n- Saturday 5 June: Arrival\n- 16:00: Start\n- 19:00: Dance\n", "trip")["sections"]
+        self.assertNotIn("Arrival**", str(parts))
+
+    def test_a_notice_shows_its_days_and_hours_in_bold(self):
+        page = content("# The bus stop moves to Rose Street\nFrom Monday 6 September 2027 the bus leaves in front of the chemist.\n\n## What to do\nBe there at 07:35, five minutes early. Hand in the form by 3 September, with $12.50.\n\n## Questions\nCall 0212 555 00 47 from 8.30 am.\n", "notice")
+        self.assertIn("**Monday\u00a06\u00a0September\u00a02027**", page["text"], "and a day does not break into two lines")
+        said = str(page["sections"])
+        self.assertIn("**07:35**", said)
+        self.assertIn("**3 September**", said.replace("\\xa0", " "))
+        self.assertNotIn("**12.50", said)
+        self.assertNotRegex(said, r"\*\*0?212|55\*\*")
+        self.assertNotIn("**", str(content("# Sales\nFrom Monday 6 September 2027 we sell more.\n\n## A\nB at 07:35 is fine.\n", "report")))
+
+    def test_a_card_of_mourning_is_signed_and_has_no_drawing(self):
+        notes = ("name: Truus, Marieke en Jeroen\n# Henk van der Meer\nGeboren op 3 maart 1941, overleden op 13 april 2027.\n\n## Afscheid\nNamens Truus, Marieke en Jeroen.\n"
+                 "- maandag 19 april, 11:00: Uitvaartdienst\n- daarna: Begrafenis\n\n! Liever geen bloemen.\n")
+        page = content(notes, "memorial", "nl")
+        self.assertEqual((page["picture"], page["site"]["footer"]), ("none", "Namens Truus, Marieke en Jeroen."))
+        html = render_starter(page, ".").html
+        self.assertIn('<svg class="sprig"', html)
+        self.assertEqual(html.split("</head>")[1].count("Marieke"), 1)
+        self.assertIn('<svg class="sprig"', render_starter({"language": "en", "page": "memorial", "title": "Ann", "sections": [{"type": "text", "text": "Yes."}]}, ".").html)
+        self.assertNotIn('<svg class="sprig"', render_starter({"language": "en", "page": "notice", "title": "Ann", "sections": [{"type": "text", "text": "Yes."}]}, ".").html)
+
+    def test_strips_to_tear_off_carry_the_number(self):
+        notes = "strips: {}\n# Lost: our cat Tom\nHe is grey.\n\n## Contact\n- Phone: 0161 496 0123\n"
+        for asked, shown in (("Tom, 0161 496 0123", "Tom, 0161 496 0123"), ("yes", "0161 496 0123")):
+            page = render_starter(content(notes.format(asked), "notice"), ".")
+            self.assertEqual(re.sub(r"\s", "", re.sub(r"<[^>]+>", "", page.html.split('<div class="strips" aria-hidden="true">')[1].split("</div>")[0])), re.sub(r"\s", "", shown) * 9)
+            self.assertEqual([note for note in page.notes if "strips" in note], [])
+        told = render_starter({"language": "en", "page": "report", "title": "Sales", "strips": "0161 496 0123", "sections": [{"type": "text", "text": "Yes."}]}, ".").notes
+        self.assertTrue(any("strips" in note for note in told))
+
+
+class RewardTests(unittest.TestCase):
+    def test_a_reward_is_large_in_every_currency(self):
+        for title, said, amount in (("¡Se perdió Toby!", "Hay recompensa de 50.000 pesos.", "50.000 pesos"), ("Lost dog: Rex", "Reward of 5,000 shillings", "5,000 shillings"),
+                                    ("Chien perdu : Rex", "Récompense de 100 dirhams", "100 dirhams"), ("Lost dog: Rex", "Reward: £50", "£50")):
+            with self.subTest(said):
+                section = next(part for part in content(f"# {title}\nA brown dog.\n\n## {said.split()[0 if said[0] == 'R' else 1].strip(':').capitalize()}\n{said}\n", "notice")["sections"] if part["type"] == "big")
+                self.assertEqual(section["value"], amount)
+
+    def test_a_drawing_is_crossed_out_on_a_notice_only(self):
+        from template_starter_art import art_svg
+        for name in ("tap", "plug"):
+            self.assertIn("M476 156L556 76", art_svg(name))
+            self.assertNotIn("M476 156L556 76", art_svg(name, "", False))
+            page = lambda kind: render_starter({"language": "en", "page": kind, "title": "Sam Reed", "picture": name, "sections": [{"type": "text", "text": "One."}]}, ".").html
+            self.assertIn("M476 156L556 76", page("notice"))
+            self.assertNotIn("M476 156L556 76", page("person"))
+
+
+class KeptWordsTests(unittest.TestCase):
+    """Words of the notes that an earlier version dropped or misread."""
+
+    def test_money_in_the_headline_says_nothing_about_visitors(self):
+        notes = "# Keep the £4,500 council grant\n\n## Visitors\n- Jan: 1500\n- Feb: 1500\n- Mar: 1700\n- Total: 4700, an average of 1567 a month. March was the busiest\n"
+        made, maker = facts.content_of(facts.read_facts(notes), "report", "en")
+        self.assertTrue(made["sections"][0]["total"])
+        self.assertEqual((maker.tips, made["sections"][0]["text"]), ([], "An average of 1567 a month. March was the busiest."))
+
+    def test_a_share_per_head_is_no_cost(self):
+        made = sections("# Three days in Gdańsk\n\n## Costs\n- Train: 1200 zł\n- Hotel: 952 zł\n- What is it per head? 538 zł\n", "trip")[0]
+        self.assertNotIn("538", str(made["items" if "items" in made else "rows"]))
+        self.assertIn("What is it per head? 538 zł", str(made))
+
+    def test_a_line_that_the_page_does_not_show_is_named(self):
+        self.assertEqual(facts._left_out("- Bring your own cup and a warm coat", "<p>Something else</p>", []), ["Bring your own cup and a warm coat"])
+        self.assertEqual(facts._left_out("- Bring your own cup and a warm coat", "<p>Bring your own cup, and a warm coat</p>", []), [])
+        self.assertEqual(facts._left_out("- Bring your own cup and a warm coat", "<p></p>", ['Fix: "Bring your own cup and a warm coat" …']), [])
+
+
+class CardAndCvDesignTests(unittest.TestCase):
+    """Blind judges named these faults on printed pages: numbers below everything else, names said twice, half a sheet left empty, and columns of very different length."""
+
+    LOST = "name: Camille\n# Perdu : Filou, chat roux\nIl a disparu mardi près du parc.\nAppelez Camille au 06 39 98 41 27, même la nuit.\n"
+
+    def test_the_first_word_of_a_lost_notice_is_huge_and_its_number_stands_once(self):
+        html = page_of(self.LOST, "notice", "fr")
+        self.assertRegex(html, r'<span class="shout"[^>]*><span>Perdu')
+        self.assertIn('<span class="then">Filou, chat roux', html)
+        self.assertEqual(words(html).count("06 39 98 41 27"), 1)
+        self.assertEqual(words(html).count("Camille"), 1)
+        self.assertRegex(words(html), r"06 39 98 41 27\s+Même la nuit")
+
+    def test_only_one_or_two_words_before_a_colon_are_huge(self):
+        for title in ("The big summer party: come along", "Room 12: closed", "No water on Monday"):
+            with self.subTest(title):
+                self.assertNotIn('class="shout"', page_of(f"# {title}\nPlease read.\n", "notice"))
+
+    def test_the_number_of_somebody_else_never_gets_the_name_of_the_first_person(self):
+        html = page_of("name: Ellie\npicture: [photo]\n# Lost dog: Rex\nHe got out on Saturday.\n\n## If you see him\n1. Do not chase him.\n2. Ring Ellie on 07700 900 341. If there is no answer, ring her dad on 07700 900 868.\n", "notice")
+        self.assertEqual(words(html).count("07700 900 868"), 1, "it stands in its sentence, and needs no box of its own")
+        self.assertRegex(words(html), r"Ellie\s+07700 900 341")
+        self.assertIn('href="tel:07700900868"', html)
+
+    def test_a_question_before_the_call_becomes_the_heading_of_the_number(self):
+        made = content("# Hall closed for repairs\nFrom 2 to 20 March.\n\nQuestions? Call Ruth on 01632 960 555.\n", "notice")
+        contact = made["sections"][-1]
+        self.assertEqual((contact["title"], contact["button"][0]["label"]), ("Questions?", "Call Ruth: 01632 960 555"))
+        self.assertNotIn("text", contact)
+
+    def test_two_ways_behind_one_name_are_two_rows(self):
+        html = page_of("# No water on Monday\nFill a bucket.\n\n## Contact\n- Janet: 01632 960 555, office@hall.example\n", "notice")
+        self.assertTrue('href="tel:01632960555"' in html and 'href="mailto:office@hall.example"' in html)
+
+    def test_a_line_above_the_name_stays_there_and_the_family_signs(self):
+        html = page_of("name: The Rojas family\nWith great sadness we announce the death of\n# Rosa Rojas\n1948 – 2026\n\n- Service: Saturday 5 December, 11:00\n", "memorial")
+        shown = words(html)
+        self.assertLess(shown.index("With great sadness"), shown.rindex("Rosa Rojas"))
+        self.assertEqual(shown.count("The Rojas family"), 1)
+        self.assertGreater(shown.index("The Rojas family"), shown.index("Service"))
+
+    def test_the_first_line_of_a_notice_above_its_title_is_text(self):
+        made = content("Dear neighbours,\n# No water on Monday\nFill a bucket.\n", "notice")
+        self.assertIn("Dear neighbours,", made["text"])
+
+    def test_a_memorial_is_quiet_in_its_colours(self):
+        for title in ("In memory of Lucia", "Remembering Tom, 1938 to 2026"):
+            with self.subTest(title):
+                self.assertIn(content(f"# {title}\nShe taught us to read.\n", "memorial")["look"]["color"], ("slate", "ink"))
+        self.assertEqual(content("color: green\n# In memory of Lucia\nShe taught us to read.\n", "memorial")["look"]["color"], "green", "the family decides")
+
+    def test_a_cv_has_a_side_only_where_the_side_is_filled_and_not_the_longer_one(self):
+        work = "## Work\n- 2022 to now: Driver\n- 2016 to 2022: Truck driver at Maju\n"
+        short = page_of(f"# Budi Santoso\nDriver\n- Phone: 0812 5550 0198\n\n{work}\n## School\n- 2011: Technical school\n\n## Skills\n- Licence B1: valid until 2029\n- Routes: knows the city\n- Record: no accident\n- Start: 1 June 2027\n- Shifts: also at night\n", "person")
+        self.assertIn('class="wrap halves sole"', short)
+        self.assertNotIn("<aside>", short)
+        html = page_of(f"# Budi Santoso\nDriver\n\n{work}- 2010 to 2016: Mechanic at Sentosa, engines and brakes\n- 2008 to 2010: Apprentice, tyres\n\n## Languages\n- Indonesian\n- English\n\n## Skills\n- Driving\n- Repairs\n- Tyres\n", "person")
+        self.assertIn("<aside>", html)
+        self.assertEqual([len(re.findall(rf">{word}<", page)) for page in (short,) for word in ("Work", "School", "Skills")], [1, 1, 1])
+
+    def test_every_heading_keeps_its_own_ways_to_reach_somebody(self):
+        cv = words(page_of("# Emre Kaya\nWarehouse worker\n- Phone: 0332 555 01 42\n- Born: 14 March 2005\n\n## Work\n- 2023 to now: Loader at Akin\n\n## References\n- Hakan Duman, former boss: 0332 555 01 78\n", "person"))
+        self.assertLess(cv.index("0332 555 01 42"), cv.index("Loader at Akin"))
+        self.assertRegex(cv, r"References\s+Hakan Duman, former boss\s+0332 555 01 78")
+        notes = "# Peggy Linnane\nDied at home on Tuesday.\n\n## Funeral arrangements\n- Reposing at home: Thursday 11 November, 4 to 8pm\n- Funeral Mass: Friday 12 November at 11am\n- Mass streamed on: stbrigids.example\n\n## Undertaker\n- Hehir's: 020 912 0143" + chr(10)
+        first, last = content(notes, "memorial")["sections"]
+        self.assertEqual((first["type"], first["items"][-1][0], last["type"], last["title"]), ("facts", "Mass streamed on", "contact", "Undertaker"))
+        self.assertEqual(words(page_of(notes, "memorial")).count("020 912 0143"), 1)
+
+    def test_the_hours_of_a_week_are_no_timetable(self):
+        made = content("# Novo horário\n\n- Segunda a quinta: das 7h às 19h\n- Sexta: das 7h às 16h\n- Sábado: fechado\n", "notice", "pt")
+        self.assertEqual([section["type"] for section in made["sections"]], ["facts"])
+
+    def test_a_reward_stands_once_in_its_box(self):
+        made = content("# Vermisst: Frieda\nWeggelaufen am Samstag.\n- Telefon: 0221 4710 386\n\n## Was tun\n1. Anrufen, auch abends\n2. An frieda@brandt.example schreiben\n\nEs gibt 50 Euro Finderlohn.\n", "notice", "de")
+        self.assertEqual([(section["value"], section["text"]) for section in made["sections"] if section["type"] == "big"], [("50 Euro", "Finderlohn")])
+        self.assertEqual(str(made).count("Finderlohn"), 1)
+        self.assertIn("[frieda@brandt.example](mailto:frieda@brandt.example)", str(made))
+
+    def test_the_day_of_an_invitation_stands_once(self):
+        for text, left in (("Saturday 18 September, behind the fire station.", "Behind the fire station."), ("Saturday 18 September 2027 at the allotments on Mill Lane.", "At the allotments on Mill Lane."), ("Saturday 18 September is the day.", "Saturday 18 September is the day."), ("Come on Friday 17 September, and bring a chair.", "Come on Friday 17 September, and bring a chair.")):
+            with self.subTest(text):
+                self.assertEqual(re.sub("[*]", "", content("date: Saturday 18 September 2027, 15:00\n# Potato festival\n" + text + "\n", "invitation")["text"]).replace(chr(160), " "), left)
+
+    def test_a_card_of_mourning_has_no_dots_and_one_line_for_each_sentence(self):
+        html = page_of("# Peggy Linnane (née Devane)\nDied at home on Tuesday, aged 87. Wife of the late Tom. She was postmistress for 31 years.\n\n## Flowers\n- Family flowers only\n- Donations to the hospice\n", "memorial")
+        self.assertIn('Linnane <span class="also">(née Devane)</span>', html)
+        self.assertRegex(html, r"aged 87\.<br>\s*Wife of the late Tom\.<br>")
+        self.assertIn("html .bullets li>:is(i,svg){display:none}", html)
+
+    def test_black_and_white_has_no_hue_at_all(self):
+        for name in ("black and white", "Black", "b/w", "monochrome"):
+            for mode in ("light", "dark"):
+                with self.subTest(name, mode=mode):
+                    colors = {key: value for key, value in look.color_tokens(look.resolve_color(name), mode).items() if re.fullmatch("#[0-9A-Fa-f]{6}", value) and key != "focus" and not key.startswith("p-")}
+                    self.assertEqual({key: value for key, value in colors.items() if not value[1:3].lower() == value[3:5].lower() == value[5:].lower()}, {})
+
+    def test_months_and_weekends_of_a_job_stay_whole(self):
+        jobs = lambda *lines: content("# Dimas Prasetyo\nMechanic\n\n## Work\n" + "\n".join(f"- {line}" for line in lines) + "\n", "person")["sections"][0]["items"]
+        for months in ("Januari sampai Maret 2027", "Jan - Mar 2027", "June to August 2025", "from June to August 2025", "enero a marzo 2027", "Juni bis August 2025"):
+            with self.subTest(months):
+                self.assertEqual(jobs(f"{months}: PKL di Bengkel Maju, ganti oli", "2024 to 2026: Baker")[0].get("when"), months)
+        self.assertEqual(jobs("Akhir pekan, sejak 2023: Bantu bapak di warung, biasa pegang kasir", "2024 to 2026: Baker")[0], {"when": "Akhir pekan, sejak 2023", "title": "Bantu bapak di warung", "text": "Biasa pegang kasir"})
+        self.assertEqual(jobs("Nurse, City Hospital (2016 - 2019): night shifts", "Baker (2014 to 2016): bread")[0]["when"], "2016 - 2019")
+
+    def test_something_stolen_is_looked_for_like_something_lost(self):
+        made = content("name: Graciela Montes\n# Robado: triciclo de tamales\nMe lo robaron el sábado.\n\n## Si lo ves\n- Graciela Montes: 222 555 0142\n- Itzel, su hija: 222 555 0178\n\n! Doy 1,500 pesos de recompensa, sin hacer preguntas.\n", "notice", "es")
+        self.assertEqual(made["sections"][0], {"type": "big", "value": "1,500 pesos", "text": "Doy 1,500 pesos de recompensa, sin hacer preguntas."})
+        self.assertFalse([section for section in made["sections"] if section["type"] == "note"])
+
+    def test_the_colours_follow_the_drawing_that_the_notes_name(self):
+        color = lambda more: content(more + "# Apple Day at the allotments\nCome along.\n", "invitation")["look"]["color"]
+        self.assertEqual([color("picture: bonfire\n"), color("picture: plant\n"), color("picture: plant\ncolor: navy\n")], ["brick", "forest", "navy"])
+        for word in ("navy", "autumn", "#B8500C", "black and white"):
+            with self.subTest(word):
+                look.resolve_color(word)
+
+    def test_a_number_in_other_digits_gets_its_box_too(self):
+        html = page_of("# جشن تولد عزیزجون\nپنجشنبه منتظر شما هستیم.\n\n## خبر بدهید\n- تلفن: 021 555 0134\n- ایمیل: negar@sadeghi.example\n", "invitation", "fa")
+        self.assertRegex(html, r'<a class="btn[^"]* call" href="tel:0215550134"')
+        self.assertRegex(html, r'<a class="btn[^"]* call post" href="mailto:negar@sadeghi.example"')
+
+    def test_a_colour_that_is_obeyed_is_not_called_missing(self):
+        with TemporaryDirectory() as folder:
+            said = subprocess.run([sys.executable, str(SCRIPTS / "render_page.py"), "--layout", "person", "--facts", "-"], input="color: black and white\n# Dimas Prasetyo\nMechanic\n\n## Work\n- 2024 to 2026: Baker\n", capture_output=True, text=True, encoding="utf-8", cwd=folder)
+        self.assertEqual((said.returncode, "does not show" in said.stdout), (0, False), said.stdout + said.stderr)
+
+    def test_flowers_and_a_fire_are_found_by_their_words(self):
+        for title, drawing in (("हमारी पोती के नामकरण पर आपका स्वागत है", "flowers"), ("Come to our naming ceremony", "flowers"), ("Zapraszamy na Święto Pieczonego Ziemniaka", "bonfire"), ("جشن چهارشنبه سوری", "bonfire"), ("Summer party", "party")):
+            with self.subTest(title):
+                self.assertEqual(match_brief(title, "invitation").picture, drawing)
 
 
 if __name__ == "__main__":
